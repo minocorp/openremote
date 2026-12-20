@@ -50,6 +50,7 @@ jobs:
     runs-on: xcode-27
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      TEST_RUNNER_SNAPSHOT_ENVIRONMENT: required
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -58,15 +59,7 @@ jobs:
       - run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote Mac" -destination "platform=macOS" -resultBundlePath "$RUNNER_TEMP/apple/mac.xcresult"
       - id: simulators
         if: ${{ !cancelled() && steps.framework.outcome == 'success' }}
-        run: |
-          xcodebuild -downloadPlatform iOS -buildVersion 27.3
-          create() {
-            xcrun simctl list devices available --json \
-              | jq -e --arg name "$1" '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-3"] // [] | any(.name == $name)' > /dev/null \
-              || xcrun simctl create "$1" "com.apple.CoreSimulator.SimDeviceType.$2" com.apple.CoreSimulator.SimRuntime.iOS-27-3
-          }
-          create "iPhone 17" iPhone-17
-          create "iPad Pro 13-inch (M5)" iPad-Pro-13-inch-M5-12GB
+        uses: ./.github/actions/ios-simulators
       - if: ${{ !cancelled() && steps.simulators.outcome == 'success' }}
         run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "platform=iOS Simulator,OS=27.3,name=iPhone 17" -resultBundlePath "$RUNNER_TEMP/apple/iphone.xcresult"
       - if: ${{ !cancelled() && steps.simulators.outcome == 'success' }}

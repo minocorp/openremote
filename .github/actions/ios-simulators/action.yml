@@ -1,0 +1,15 @@
+name: iOS snapshot simulators
+description: Installs the iOS 27.3 simulator runtime and the iPhone 17 and iPad Pro 13-inch (M5) devices that the snapshot references are rendered on
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        xcodebuild -downloadPlatform iOS -buildVersion 27.3
+        create() {
+          xcrun simctl list devices available --json \
+            | jq -e --arg name "$1" '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-3"] // [] | any(.name == $name)' > /dev/null \
+            || xcrun simctl create "$1" "com.apple.CoreSimulator.SimDeviceType.$2" com.apple.CoreSimulator.SimRuntime.iOS-27-3
+        }
+        create "iPhone 17" iPhone-17
+        create "iPad Pro 13-inch (M5)" iPad-Pro-13-inch-M5-12GB

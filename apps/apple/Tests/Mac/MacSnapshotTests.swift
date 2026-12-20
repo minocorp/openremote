@@ -5,7 +5,21 @@ import Testing
 
 @MainActor
 struct MacSnapshotTests {
-    @Test("Every fixture looks the same on the Mac in both languages and both appearances", arguments: SnapshotCase.all { !$0.hasPrefix("pairing-") })
+    nonisolated static let references = SnapshotReferences(folder: "mac", current: .mac)
+
+    @Test(
+        "The Mac references were rendered on this macOS build",
+        .enabled(if: MacSnapshotTests.references.checksEnvironment, MacSnapshotTests.references.reason)
+    )
+    func referencesMatchThisMac() throws {
+        try Self.references.requireRecordedEnvironment()
+    }
+
+    @Test(
+        "Every fixture looks the same on the Mac in both languages and both appearances",
+        .enabled(if: MacSnapshotTests.references.compares, MacSnapshotTests.references.reason),
+        arguments: SnapshotCase.all { !$0.hasPrefix("pairing-") }
+    )
     func fixtureMatchesReference(_ snapshot: SnapshotCase) throws {
         let (store, _) = try Fixtures.store(snapshot.fixture, language: snapshot.language)
         let scene = SnapshotScene(snapshot.fixture, state: store.state)
@@ -16,7 +30,20 @@ struct MacSnapshotTests {
             snapshot: snapshot,
             store: store
         )
-        try SnapshotStore.verify(image, folder: "mac", name: snapshot.name)
+        try SnapshotStore.verify(image, in: Self.references, name: snapshot.name)
+    }
+}
+
+extension SnapshotEnvironment {
+    static var mac: SnapshotEnvironment {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        let patch = version.patchVersion > 0 ? ".\(version.patchVersion)" : ""
+        let build = ProcessInfo.processInfo.operatingSystemVersionString.firstMatch(of: /\(Build (\w+)\)/)?.1
+        return SnapshotEnvironment(
+            system: "macOS",
+            version: "\(version.majorVersion).\(version.minorVersion)\(patch)",
+            build: build.map(String.init) ?? "unknown"
+        )
     }
 }
 

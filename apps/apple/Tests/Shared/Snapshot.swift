@@ -101,13 +101,17 @@ enum SnapshotStore {
         .deletingLastPathComponent()
         .appending(path: "Snapshots")
 
-    static func verify(_ image: CGImage, folder: String, name: String) throws {
-        let url = root.appending(path: folder).appending(path: "\(name).png")
+    static var recording: Bool {
+        ProcessInfo.processInfo.environment["SNAPSHOT_RECORD"] == "1"
+    }
+
+    static func verify(_ image: CGImage, in references: SnapshotReferences, name: String) throws {
+        let url = references.url.appending(path: "\(name).png")
         let actual = try SnapshotPixels(image)
-        let recording = ProcessInfo.processInfo.environment["SNAPSHOT_RECORD"] == "1"
         guard !recording, FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
             try write(actual.image(), to: url)
             if recording {
+                try references.recordEnvironment()
                 return
             }
             Attachment.record(try actual.image(), named: "\(name)-actual", as: .png)

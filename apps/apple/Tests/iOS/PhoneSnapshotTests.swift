@@ -5,17 +5,48 @@ import UIKit
 
 @MainActor
 struct PhoneSnapshotTests {
+    nonisolated static let references = SnapshotReferences(
+        folder: SnapshotEnvironment.simulator.device?.hasPrefix("iPad") == true ? "ipad" : "iphone",
+        current: .simulator
+    )
+
     nonisolated static let cases = SnapshotCase.all { name in
         !name.hasPrefix("onboarding-") && !name.hasPrefix("host-") && (!name.hasPrefix("settings-") || name == "settings-host-ready")
     }
 
-    @Test("Every viewer fixture looks the same on this device in both languages and both appearances", arguments: cases)
+    @Test(
+        "The references for this simulator were rendered on the same runtime and device",
+        .enabled(if: PhoneSnapshotTests.references.checksEnvironment, PhoneSnapshotTests.references.reason)
+    )
+    func referencesMatchThisSimulator() throws {
+        try Self.references.requireRecordedEnvironment()
+    }
+
+    @Test(
+        "Every viewer fixture looks the same on this device in both languages and both appearances",
+        .enabled(if: PhoneSnapshotTests.references.compares, PhoneSnapshotTests.references.reason),
+        arguments: cases
+    )
     func fixtureMatchesReference(_ snapshot: SnapshotCase) throws {
         let (store, _) = try Fixtures.store(snapshot.fixture, language: snapshot.language)
         let scene = SnapshotScene(snapshot.fixture, state: store.state)
         let image = try PhoneRenderer.render(PhoneScene.view(scene, store: store), fitted: PhoneScene.fitted(scene), snapshot: snapshot, store: store)
-        let folder = UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
-        try SnapshotStore.verify(image, folder: folder, name: snapshot.name)
+        try SnapshotStore.verify(image, in: Self.references, name: snapshot.name)
+    }
+}
+
+extension SnapshotEnvironment {
+    static var simulator: SnapshotEnvironment {
+        let environment = ProcessInfo.processInfo.environment
+        let deviceType = environment["SIMULATOR_CAPABILITIES"].flatMap { path in
+            URL(filePath: path).pathComponents.first { $0.hasSuffix(".simdevicetype") }
+        }
+        return SnapshotEnvironment(
+            system: "iOS Simulator",
+            version: environment["SIMULATOR_RUNTIME_VERSION"] ?? "unknown",
+            build: environment["SIMULATOR_RUNTIME_BUILD_VERSION"] ?? "unknown",
+            device: deviceType.map { String($0.dropLast(".simdevicetype".count)) } ?? "unknown"
+        )
     }
 }
 
