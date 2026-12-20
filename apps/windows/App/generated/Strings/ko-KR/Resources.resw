@@ -624,6 +624,12 @@
   <data name="settings.approved_devices" xml:space="preserve">
     <value>승인된 기기</value>
   </data>
+  <data name="settings.check_for_updates" xml:space="preserve">
+    <value>업데이트 자동 확인</value>
+  </data>
+  <data name="settings.check_now" xml:space="preserve">
+    <value>업데이트 확인…</value>
+  </data>
   <data name="settings.copy_diagnostics" xml:space="preserve">
     <value>진단 정보 복사</value>
   </data>
@@ -665,6 +671,9 @@
   </data>
   <data name="settings.title" xml:space="preserve">
     <value>설정</value>
+  </data>
+  <data name="settings.updates" xml:space="preserve">
+    <value>업데이트</value>
   </data>
   <data name="settings.verify" xml:space="preserve">
     <value>확인</value>

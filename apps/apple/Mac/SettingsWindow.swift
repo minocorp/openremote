@@ -17,6 +17,13 @@ struct SettingsWindow: View {
                     Toggle(labels("settings.data_saver"), isOn: dataSaver)
                 }
             }
+            LabeledContent(labels("settings.updates")) {
+                VStack(alignment: .leading) {
+                    Toggle(labels("settings.check_for_updates"), isOn: checkForUpdates)
+                    Button(labels("settings.check_now")) { Updates.checkNow() }
+                        .buttonStyle(.link)
+                }
+            }
             LabeledContent(labels("settings.version")) {
                 VStack(alignment: .leading) {
                     Text(verbatim: AppVersion.current)
@@ -38,6 +45,17 @@ struct SettingsWindow: View {
             set: { on in
                 var settings = store.state.settings
                 settings.saveLastScreen = on
+                store.send(.settings(settings))
+            }
+        )
+    }
+
+    private var checkForUpdates: Binding<Bool> {
+        Binding(
+            get: { store.state.settings.checkForUpdates },
+            set: { on in
+                var settings = store.state.settings
+                settings.checkForUpdates = on
                 store.send(.settings(settings))
             }
         )
