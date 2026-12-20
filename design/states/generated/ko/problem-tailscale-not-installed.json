@@ -5,7 +5,8 @@
     "settings": {}
   },
   "settings": {
-    "saveLastScreen": true
+    "saveLastScreen": true,
+    "checkForUpdates": true
   },
   "problem": {
     "remedy": {

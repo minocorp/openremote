@@ -171,12 +171,14 @@ impl Settings {
         let group = adw::PreferencesGroup::new();
         let keep = self.switch("settings.save_last_screen", settings.save_last_screen);
         let saver = self.switch("settings.data_saver", settings.data_saver);
+        let check_for_updates = settings.check_for_updates;
         for row in [&keep, &saver] {
             let (link, keep, saver) = (self.link.clone(), keep.clone(), saver.clone());
             row.connect_active_notify(move |_| {
                 link.send(ui::intent::Intent::SetSettings(ui::Settings {
                     save_last_screen: keep.is_active(),
                     data_saver: saver.is_active(),
+                    check_for_updates,
                 }));
             });
             group.add(row);

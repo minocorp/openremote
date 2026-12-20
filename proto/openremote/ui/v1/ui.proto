@@ -292,6 +292,7 @@ message KeyboardPrefs {
 message Settings {
   bool save_last_screen = 1;   // Keeps the last screen as the card thumbnail
   bool data_saver = 2;
+  bool check_for_updates = 3;  // Lets the app look for a newer version by itself. Only a shell with an in-app updater shows it (Mac)
 }
 
 // A problem the user sees. Each value has one string key and one remedy button

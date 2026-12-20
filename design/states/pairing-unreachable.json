@@ -2,7 +2,8 @@
   "tailnet": "TAILNET_STATUS_UNAVAILABLE",
   "settings": {
     "saveLastScreen": true,
-    "dataSaver": false
+    "dataSaver": false,
+    "checkForUpdates": true
   },
   "machines": [],
   "pairing": {

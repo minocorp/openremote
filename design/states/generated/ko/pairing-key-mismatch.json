@@ -1,7 +1,8 @@
 {
   "tailnet": "TAILNET_STATUS_UNAVAILABLE",
   "settings": {
-    "saveLastScreen": true
+    "saveLastScreen": true,
+    "checkForUpdates": true
   },
   "pairing": {
     "problem": {

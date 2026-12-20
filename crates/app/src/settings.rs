@@ -9,9 +9,11 @@ const RECENT_LIMIT: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
+#[allow(clippy::struct_excessive_bools)]
 pub(crate) struct ViewerSettings {
     pub(crate) save_last_screen: bool,
     pub(crate) data_saver: bool,
+    pub(crate) check_for_updates: bool,
     pub(crate) host_question_answered: bool,
     pub(crate) marked_steps: Vec<i32>,
     pub(crate) recent: Vec<String>,
@@ -22,6 +24,7 @@ impl Default for ViewerSettings {
         Self {
             save_last_screen: true,
             data_saver: false,
+            check_for_updates: true,
             host_question_answered: false,
             marked_steps: Vec::new(),
             recent: Vec::new(),
@@ -42,6 +45,7 @@ impl ViewerSettings {
         ui::Settings {
             save_last_screen: self.save_last_screen,
             data_saver: self.data_saver,
+            check_for_updates: self.check_for_updates,
         }
     }
 
@@ -80,16 +84,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_fresh_install_keeps_the_last_screen_and_does_not_save_data() {
+    fn a_fresh_install_keeps_the_last_screen_checks_for_updates_and_does_not_save_data() {
         let settings = ViewerSettings::default();
         assert_eq!(
             settings.view(),
             ui::Settings {
                 save_last_screen: true,
                 data_saver: false,
+                check_for_updates: true,
             }
         );
         assert!(!settings.host_question_answered);
+    }
+
+    #[test]
+    fn settings_saved_before_update_checks_existed_check_for_updates() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        std::fs::write(
+            &path,
+            r#"{"schema": 1, "save_last_screen": false, "data_saver": true}"#,
+        )
+        .unwrap();
+        let settings: ViewerSettings = openremote_store::load(&path).unwrap();
+        assert!(settings.check_for_updates);
+        assert!(!settings.save_last_screen);
+        assert!(settings.data_saver);
     }
 
     #[test]
