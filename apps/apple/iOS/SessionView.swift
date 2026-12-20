@@ -13,29 +13,27 @@ struct SessionView: View {
 
     var body: some View {
         if let session = store.state.session(id) ?? last {
-            SessionScreen(session: session)
-                .ignoresSafeArea()
-                .overlay(alignment: .top) {
-                    if capsuleShown {
-                        SessionCapsule(session: session, showsPaste: true)
-                            .padding(.top, Tokens.Space.s)
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                    }
+            SessionScreen(session: session, fullBleed: .all) {
+                if capsuleShown {
+                    SessionCapsule(session: session, showsPaste: true)
+                        .padding(.top, Tokens.Space.s)
+                        .transition(.move(edge: .top).combined(with: .opacity))
                 }
-                .simultaneousGesture(edgeSwipe)
-                .defersSystemGestures(on: .top)
-                .statusBarHidden()
-                .persistentSystemOverlays(.hidden)
-                .onChange(of: store.state.session(id), initial: true) { _, listed in
-                    if let listed {
-                        last = listed
-                    }
+            }
+            .simultaneousGesture(edgeSwipe)
+            .defersSystemGestures(on: .top)
+            .statusBarHidden()
+            .persistentSystemOverlays(.hidden)
+            .onChange(of: store.state.session(id), initial: true) { _, listed in
+                if let listed {
+                    last = listed
                 }
+            }
         }
     }
 
     private var edgeSwipe: some Gesture {
-        DragGesture(minimumDistance: Tokens.Space.xl)
+        DragGesture(minimumDistance: Tokens.Space.xl, coordinateSpace: .global)
             .onEnded { drag in
                 guard drag.startLocation.y <= Tokens.Space.xxl else { return }
                 withAnimation(.easeOut(duration: Tokens.Motion.Capsule.duration)) {

@@ -45,40 +45,39 @@ struct SessionWindowContent: View {
     }
 
     var body: some View {
-        SessionScreen(session: session)
-            .overlay(alignment: .top) {
-                if capsuleShown {
-                    SessionCapsule(session: session)
-                        .padding(.top, Tokens.Space.s)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+        SessionScreen(session: session) {
+            if capsuleShown {
+                SessionCapsule(session: session)
+                    .padding(.top, Tokens.Space.s)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .toolbar {
+            if !fullScreen {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    SessionToolButtons(session: session)
                 }
             }
-            .toolbar {
-                if !fullScreen {
-                    ToolbarItemGroup(placement: .primaryAction) {
-                        SessionToolButtons(session: session)
-                    }
-                }
+        }
+        .navigationTitle(session.title)
+        .background(FullScreenReader(fullScreen: $fullScreen))
+        .onContinuousHover(perform: hover)
+        .onChange(of: session.incoming.count) { old, new in
+            if fullScreen, new > old {
+                show(for: Tokens.Capsule.filesReveal)
             }
-            .navigationTitle(session.title)
-            .background(FullScreenReader(fullScreen: $fullScreen))
-            .onContinuousHover(perform: hover)
-            .onChange(of: session.incoming.count) { old, new in
-                if fullScreen, new > old {
-                    show(for: Tokens.Capsule.filesReveal)
-                }
-            }
-            .onChange(of: fullScreen) { _, on in
-                capsuleShown = false
-                KeyboardCapture.apply(session.capture, fullScreen: on)
-            }
-            .onChange(of: session.capture) { _, capture in
-                KeyboardCapture.apply(capture, fullScreen: fullScreen)
-            }
-            .dropDestination(for: URL.self) { files, _ in
-                store.send(.sendFiles(session.id, paths: files.map { $0.path(percentEncoded: false) }))
-                return true
-            }
+        }
+        .onChange(of: fullScreen) { _, on in
+            capsuleShown = false
+            KeyboardCapture.apply(session.capture, fullScreen: on)
+        }
+        .onChange(of: session.capture) { _, capture in
+            KeyboardCapture.apply(capture, fullScreen: fullScreen)
+        }
+        .dropDestination(for: URL.self) { files, _ in
+            store.send(.sendFiles(session.id, paths: files.map { $0.path(percentEncoded: false) }))
+            return true
+        }
     }
 
     private func hover(_ phase: HoverPhase) {

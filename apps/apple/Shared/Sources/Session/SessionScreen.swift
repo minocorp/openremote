@@ -1,7 +1,15 @@
 import SwiftUI
 
-struct SessionScreen: View {
+struct SessionScreen<TopBar: View>: View {
     let session: Session
+    let fullBleed: Edge.Set
+    let topBar: TopBar
+
+    init(session: Session, fullBleed: Edge.Set = [], @ViewBuilder topBar: () -> TopBar) {
+        self.session = session
+        self.fullBleed = fullBleed
+        self.topBar = topBar()
+    }
 
     var body: some View {
         ZStack {
@@ -14,11 +22,15 @@ struct SessionScreen: View {
                 .accessibilityLabel(session.screenLabel)
             StageOverlay(session: session)
         }
-        .overlay(alignment: .top) {
-            NoticeBand(session: session)
-        }
         .overlay(alignment: .bottomLeading) {
             StatsOverlayPanel(session: session)
+        }
+        .ignoresSafeArea(edges: fullBleed)
+        .overlay(alignment: .top) {
+            VStack(spacing: 0) {
+                topBar
+                NoticeBand(session: session)
+            }
         }
         .onChange(of: session.stage.text, initial: true) { _, text in
             if !text.isEmpty {
@@ -161,6 +173,7 @@ private struct NoticeBand: View {
             .padding(.horizontal, Tokens.Space.l)
             .padding(.vertical, Tokens.Space.s)
             .background(.regularMaterial, in: .capsule)
+            .padding(.horizontal, Tokens.Space.l)
             .padding(.top, Tokens.Space.m)
             .onAppear { AccessibilityNotification.Announcement(notice.title).post() }
             .task {
@@ -168,6 +181,12 @@ private struct NoticeBand: View {
                 withAnimation(.easeOut(duration: Tokens.Motion.Capsule.duration)) { collapsed = true }
             }
         }
+    }
+}
+
+extension SessionScreen where TopBar == EmptyView {
+    init(session: Session) {
+        self.init(session: session) { EmptyView() }
     }
 }
 
