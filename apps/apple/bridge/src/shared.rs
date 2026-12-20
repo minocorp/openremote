@@ -5,7 +5,7 @@ use openremote_app::SystemNetwork;
 use openremote_media::Clock;
 use openremote_platform_apple::{ApplePaths, KeychainSecretStore, keychain_access_group, monotonic_us};
 
-const KEYCHAIN_GROUP: &str = "io.minocorp.openremote";
+const KEYCHAIN_GROUP: &str = "ai.minocorp.openremote";
 
 #[derive(Debug)]
 pub(crate) struct Shared {

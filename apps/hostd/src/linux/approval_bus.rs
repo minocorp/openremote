@@ -12,7 +12,7 @@ use super::{
     approvals::{ApprovalAction, ApprovalEvent, Approvals},
 };
 
-const APP_ID: &str = "io.minocorp.openremote";
+const APP_ID: &str = "ai.minocorp.openremote";
 const APP_NAME: &str = "OpenRemote";
 const APPROVALS_ACTION: &str = "approvals";
 const DEFAULT_ACTION: &str = "default";
@@ -49,7 +49,7 @@ trait Notifications {
 
 #[zbus::proxy(
     interface = "org.freedesktop.Application",
-    default_service = "io.minocorp.openremote",
+    default_service = "ai.minocorp.openremote",
     default_path = "/io/minocorp/openremote"
 )]
 trait Application {

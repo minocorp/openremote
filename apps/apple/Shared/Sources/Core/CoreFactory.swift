@@ -28,7 +28,7 @@ enum CoreFactory {
         if let core = OpenRemoteCore() {
             return core
         }
-        Logger(subsystem: "io.minocorp.openremote", category: "shell").fault("the core did not start")
+        Logger(subsystem: "ai.minocorp.openremote", category: "shell").fault("the core did not start")
         return FixtureCore(state: AppState())
     }
 

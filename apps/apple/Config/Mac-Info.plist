@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>OpenRemoteKeychainAccessGroup</key>
-	<string>$(AppIdentifierPrefix)io.minocorp.openremote</string>
+	<string>$(AppIdentifierPrefix)ai.minocorp.openremote</string>
 </dict>
 </plist>

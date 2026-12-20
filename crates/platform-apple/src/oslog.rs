@@ -1,4 +1,4 @@
-pub const LOG_SUBSYSTEM: &str = "io.minocorp.openremote";
+pub const LOG_SUBSYSTEM: &str = "ai.minocorp.openremote";
 
 pub fn os_log_layer(category: &str) -> tracing_oslog::OsLogger {
     tracing_oslog::OsLogger::new(LOG_SUBSYSTEM, category)

@@ -4,7 +4,7 @@
 <dict>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)io.minocorp.openremote</string>
+		<string>$(AppIdentifierPrefix)ai.minocorp.openremote</string>
 	</array>
 </dict>
 </plist>
