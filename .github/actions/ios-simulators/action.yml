@@ -1,15 +1,22 @@
 name: iOS snapshot simulators
-description: Installs the iOS 27.3 simulator runtime and the iPhone 17 and iPad Pro 13-inch (M5) devices that the snapshot references are rendered on
+description: Installs the iOS 27.3 simulator runtime and creates the iPhone 17 and iPad Pro 13-inch (M5) simulators that the snapshot references are rendered on
+outputs:
+  iphone:
+    description: Identifier of the new iPhone 17 simulator
+    value: ${{ steps.create.outputs.iphone }}
+  ipad:
+    description: Identifier of the new iPad Pro 13-inch (M5) simulator
+    value: ${{ steps.create.outputs.ipad }}
 runs:
   using: composite
   steps:
-    - shell: bash
+    - id: create
+      shell: bash
       run: |
         xcodebuild -downloadPlatform iOS -buildVersion 27.3
         create() {
-          xcrun simctl list devices available --json \
-            | jq -e --arg name "$1" '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-3"] // [] | any(.name == $name)' > /dev/null \
-            || xcrun simctl create "$1" "com.apple.CoreSimulator.SimDeviceType.$2" com.apple.CoreSimulator.SimRuntime.iOS-27-3
+          xcrun simctl create "Snapshot $1" "com.apple.CoreSimulator.SimDeviceType.$1" com.apple.CoreSimulator.SimRuntime.iOS-27-3
         }
-        create "iPhone 17" iPhone-17
-        create "iPad Pro 13-inch (M5)" iPad-Pro-13-inch-M5-12GB
+        iphone=$(create iPhone-17)
+        ipad=$(create iPad-Pro-13-inch-M5-12GB)
+        printf 'iphone=%s\nipad=%s\n' "$iphone" "$ipad" >> "$GITHUB_OUTPUT"

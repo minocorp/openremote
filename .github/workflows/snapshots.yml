@@ -28,9 +28,13 @@ jobs:
         if: ${{ !cancelled() && steps.framework.outcome == 'success' }}
         uses: ./.github/actions/ios-simulators
       - if: ${{ !cancelled() && steps.simulators.outcome == 'success' }}
-        run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "platform=iOS Simulator,OS=27.3,name=iPhone 17" -only-testing:"OpenRemote iOS Tests/PhoneSnapshotTests"
+        env:
+          SIMULATOR: ${{ steps.simulators.outputs.iphone }}
+        run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "id=$SIMULATOR" -only-testing:"OpenRemote iOS Tests/PhoneSnapshotTests"
       - if: ${{ !cancelled() && steps.simulators.outcome == 'success' }}
-        run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "platform=iOS Simulator,OS=27.3,name=iPad Pro 13-inch (M5)" -only-testing:"OpenRemote iOS Tests/PhoneSnapshotTests"
+        env:
+          SIMULATOR: ${{ steps.simulators.outputs.ipad }}
+        run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "id=$SIMULATOR" -only-testing:"OpenRemote iOS Tests/PhoneSnapshotTests"
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
