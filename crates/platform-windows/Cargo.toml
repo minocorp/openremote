@@ -12,7 +12,6 @@ biometric = ["dep:openremote-auth"]
 [dependencies]
 bytes.workspace = true
 futures.workspace = true
-openremote-auth = { workspace = true, optional = true }
 openremote-ipc.workspace = true
 openremote-media = { workspace = true, features = ["remote"] }
 postcard.workspace = true
@@ -21,6 +20,7 @@ thiserror.workspace = true
 tokio = { workspace = true, features = ["rt"] }
 
 [target.'cfg(windows)'.dependencies]
+openremote-auth = { workspace = true, optional = true }
 openremote-store.workspace = true
 openremote-tailnet.workspace = true
 png.workspace = true
@@ -32,6 +32,7 @@ windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_System_P
 windows-core = "0.101.0"
 
 [dev-dependencies]
+openremote-auth.workspace = true
 openremote-media = { workspace = true, features = ["remote", "keyframes"] }
 openremote-store.workspace = true
 png.workspace = true

@@ -22,6 +22,7 @@ mod image;
 mod indicator;
 #[cfg_attr(not(target_os = "linux"), allow(dead_code, unused_imports))]
 mod keys;
+#[cfg(unix)]
 #[cfg_attr(not(target_os = "linux"), allow(dead_code, unused_imports))]
 mod mime;
 #[cfg_attr(not(target_os = "linux"), allow(dead_code, unused_imports))]
