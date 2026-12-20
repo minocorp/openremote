@@ -7,3 +7,6 @@ CODE_SIGN_ENTITLEMENTS[config=Release] = Config/Mac.entitlements
 INFOPLIST_FILE = Config/Mac-Info.plist
 COMBINE_HIDPI_IMAGES = YES
 LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks
+CODE_SIGN_STYLE[config=Release] = Manual
+CODE_SIGN_IDENTITY[config=Release] = Developer ID Application
+PROVISIONING_PROFILE_SPECIFIER[config=Release] = ai.minocorp.openremote Developer ID
