@@ -17,7 +17,7 @@ const USER_SOCKET: &str = "hostd.sock";
 const SYSTEM_SOCKET: &str = "/run/openremote/system.sock";
 const SYSTEM_UNIT: &str = "/usr/lib/systemd/system/openremote-system.service";
 const READ_GROUP: &str = "openremote";
-const MANAGE_ACTION: &str = "io.minocorp.openremote.manage";
+const MANAGE_ACTION: &str = "ai.minocorp.openremote.manage";
 const ALLOW_USER_INTERACTION: u32 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

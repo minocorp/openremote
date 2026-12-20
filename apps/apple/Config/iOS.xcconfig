@@ -5,6 +5,11 @@ SUPPORTED_PLATFORMS = iphoneos iphonesimulator
 TARGETED_DEVICE_FAMILY = 1,2
 CODE_SIGN_ENTITLEMENTS = Config/iOS.entitlements
 INFOPLIST_FILE = Config/iOS-Info.plist
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
+CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Development
+CODE_SIGN_STYLE[config=Release][sdk=iphoneos*] = Manual
+CODE_SIGN_IDENTITY[config=Release][sdk=iphoneos*] = Apple Distribution
+PROVISIONING_PROFILE_SPECIFIER[config=Release][sdk=iphoneos*] = ai.minocorp.openremote App Store
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
 INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES
 INFOPLIST_KEY_UILaunchScreen_Generation = YES

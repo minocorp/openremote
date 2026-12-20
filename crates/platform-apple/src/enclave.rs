@@ -21,7 +21,7 @@ use openremote_auth::{BiometricError, BiometricKey, SignFuture};
 
 use crate::{cf, error::AppleError};
 
-const TAG: &[u8] = b"io.minocorp.openremote.biometric";
+const TAG: &[u8] = b"ai.minocorp.openremote.biometric";
 const KEY_BITS: i64 = 256;
 const UNCOMPRESSED_POINT: usize = 65;
 const SPKI_PREFIX: [u8; 26] = [

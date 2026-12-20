@@ -11,7 +11,7 @@ use openremote_store::{SecretStore, StoreError};
 
 use crate::{cf, error::AppleError};
 
-const SERVICE: &str = "io.minocorp.openremote";
+const SERVICE: &str = "ai.minocorp.openremote";
 const ITEM_NOT_FOUND: i32 = -25_300;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -214,7 +214,7 @@ mod entitlement {
 mod tests {
     use super::*;
 
-    const GROUP: &str = "ABCDE12345.io.minocorp.openremote";
+    const GROUP: &str = "ABCDE12345.ai.minocorp.openremote";
 
     #[test]
     fn a_missing_item_is_not_an_error() {
@@ -248,7 +248,7 @@ mod tests {
                 },
             ),
             (entitled(&[]), Keychain::Login),
-            (entitled(&["ZZZZZ99999.io.minocorp.openremote"]), Keychain::Login),
+            (entitled(&["ZZZZZ99999.ai.minocorp.openremote"]), Keychain::Login),
         ];
         for (groups, expected) in cases {
             assert_eq!(

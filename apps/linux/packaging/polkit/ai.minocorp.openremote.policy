@@ -3,7 +3,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>OpenRemote</vendor>
-  <action id="io.minocorp.openremote.manage">
+  <action id="ai.minocorp.openremote.manage">
     <description>Change OpenRemote host settings</description>
     <message>Authentication is required to change who can reach this computer with OpenRemote</message>
     <defaults>

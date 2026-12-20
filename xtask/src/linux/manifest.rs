@@ -7,7 +7,7 @@ use anyhow::{Context, Result};
 
 pub(crate) const MAIN: &str = "openremote";
 pub(crate) const SYSTEM: &str = "openremote-system";
-const APP_ID: &str = "io.minocorp.openremote";
+const APP_ID: &str = "ai.minocorp.openremote";
 const PACKAGING: &str = "apps/linux/packaging";
 const ICON_PREFIX: &str = "openremote-";
 
@@ -201,8 +201,8 @@ mod tests {
         let dests: Vec<&str> = main.files.iter().map(|entry| entry.dest.as_str()).collect();
         assert!(dests.contains(&"/usr/bin/openremote"));
         assert!(dests.contains(&"/usr/libexec/openremote-hostd"));
-        assert!(dests.contains(&"/usr/share/icons/hicolor/512x512/apps/io.minocorp.openremote.png"));
-        assert!(dests.contains(&"/usr/share/icons/hicolor/16x16/apps/io.minocorp.openremote.png"));
+        assert!(dests.contains(&"/usr/share/icons/hicolor/512x512/apps/ai.minocorp.openremote.png"));
+        assert!(dests.contains(&"/usr/share/icons/hicolor/16x16/apps/ai.minocorp.openremote.png"));
         assert_eq!(main.files.iter().filter(|entry| entry.mode == 0o755).count(), 2);
     }
 

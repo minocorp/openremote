@@ -16,7 +16,7 @@ use crate::logging;
 use crate::unavailable::NoPresenter;
 
 const FALLBACK_NAME: &str = "Windows";
-const HELLO_KEY: &str = "io.minocorp.openremote";
+const HELLO_KEY: &str = "ai.minocorp.openremote";
 
 pub(crate) fn windows_platform() -> Platform {
     let paths = WindowsPaths::from_env().unwrap_or_else(|_| temporary_paths());

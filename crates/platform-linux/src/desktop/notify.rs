@@ -12,7 +12,7 @@ use crate::{
 };
 
 const APP_NAME: &str = "OpenRemote";
-const DESKTOP_ENTRY: &str = "io.minocorp.openremote";
+const DESKTOP_ENTRY: &str = "ai.minocorp.openremote";
 const CRITICAL: u8 = 2;
 const NEVER_EXPIRES: i32 = 0;
 

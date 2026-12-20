@@ -27,8 +27,8 @@ use crate::{
     words::Words,
 };
 
-const APP_ID: &str = "io.minocorp.openremote";
-const FIXTURE_ID: &str = "io.minocorp.openremote.Fixture";
+const APP_ID: &str = "ai.minocorp.openremote";
+const FIXTURE_ID: &str = "ai.minocorp.openremote.Fixture";
 const STYLE: &str = include_str!("style.css");
 
 #[derive(Debug, thiserror::Error)]

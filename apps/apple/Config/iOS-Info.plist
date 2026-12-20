@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
 	<key>OpenRemoteKeychainAccessGroup</key>
-	<string>$(AppIdentifierPrefix)io.minocorp.openremote</string>
+	<string>$(AppIdentifierPrefix)ai.minocorp.openremote</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>io.minocorp.openremote.pair</string>
+			<string>ai.minocorp.openremote.pair</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>openremote</string>

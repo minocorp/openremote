@@ -13,7 +13,7 @@ use openremote_media::{
 
 use super::{FILE_URL, HTML, PNG, TEXT, promisable, type_identifier};
 
-const ERROR_DOMAIN: &str = "io.minocorp.openremote.clipboard";
+const ERROR_DOMAIN: &str = "ai.minocorp.openremote.clipboard";
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct PasteButtonClipboard;
