@@ -81,6 +81,7 @@ mod viewer;
 mod wlroots;
 #[cfg(target_os = "linux")]
 mod x11;
+#[cfg(unix)]
 #[cfg_attr(not(target_os = "linux"), allow(dead_code, unused_imports))]
 mod xdg;
 
@@ -110,4 +111,5 @@ pub use system_mode::open_system_host;
 pub use tailscale::TailscaledSocket;
 #[cfg(target_os = "linux")]
 pub use viewer::{GtkPresenterFactory, decode_caps};
+#[cfg(unix)]
 pub use xdg::LinuxPaths;
