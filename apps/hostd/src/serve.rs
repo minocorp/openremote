@@ -417,7 +417,7 @@ mod tests {
         .await;
         assert_eq!(replies.0, Ok(done()));
         assert!(matches!(replies.1, Ok(hostd_message::Msg::Diagnostics(_))));
-        assert_eq!(futures::FutureExt::now_or_never(events.next()), None);
+        assert_eq!(events.next().await, None);
         rig.host.shutdown().await;
     }
 
