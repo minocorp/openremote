@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>OpenRemoteKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)io.minocorp.openremote</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.minocorp.openremote.pair</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>openremote</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>OpenRemote uses the camera to scan the code shown on your computer.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>OpenRemote uses Face ID to confirm it’s you before connecting to a computer that asks for it.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>OpenRemote connects to your computers over your Tailscale network.</string>
+</dict>
+</plist>

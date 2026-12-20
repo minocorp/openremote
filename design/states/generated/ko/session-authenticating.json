@@ -1,0 +1,144 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "card": {
+        "status": "바로 연결 · 4ms",
+        "label": "Mac mini, macOS, 바로 연결 · 4ms",
+        "tooltip": "Mac mini · 바로 연결 · 4ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "id": "7",
+      "machine": "nMacMiniCNTRL",
+      "phase": {
+        "authenticating": {}
+      },
+      "displays": [
+        {
+          "id": 1,
+          "name": "내장 디스플레이",
+          "pixelSize": {
+            "width": 2560,
+            "height": 1600
+          },
+          "logicalSize": {
+            "width": 1280,
+            "height": 800
+          },
+          "scaleMilli": 2000,
+          "refreshMillihz": 60000,
+          "primary": true,
+          "kind": "DISPLAY_KIND_PHYSICAL"
+        }
+      ],
+      "activeDisplay": 1,
+      "keyboard": {},
+      "screenLabel": "원격 화면, Mac mini",
+      "stage": {
+        "text": "생체 인증으로 확인하는 중",
+        "backdrop": "STAGE_BACKDROP_CLEAR"
+      },
+      "tools": {
+        "display": "디스플레이",
+        "files": "파일",
+        "keyboard": true
+      },
+      "connection": [
+        {
+          "label": "경로",
+          "value": "바로 연결"
+        }
+      ],
+      "title": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "close": {
+        "cancelConnect": "7"
+      }
+    }
+  ],
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "settings": {
+      "requireBiometric": true
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        },
+        "title": "화면 기록",
+        "sentence": "다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요",
+        "button": "허용…"
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        },
+        "title": "손쉬운 사용",
+        "sentence": "다른 기기에서 조작하려면 손쉬운 사용을 허용해 주세요",
+        "button": "허용…"
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "done": true,
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        },
+        "title": "원격 데스크톱",
+        "sentence": "사람이 없을 때도 접속하려면 시스템 설정에서 원격 데스크톱을 켜 주세요",
+        "button": "했어요"
+      }
+    ]
+  },
+  "language": "ko",
+  "hosting": {
+    "readiness": "준비됨",
+    "activity": "들어와 있는 기기 없음",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID"
+}

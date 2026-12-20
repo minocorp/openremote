@@ -1,0 +1,25 @@
+[package]
+name = "openremote-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+test = false
+doctest = false
+
+[dependencies]
+openremote-app.workspace = true
+openremote-media.workspace = true
+openremote-proto.workspace = true
+
+[dev-dependencies]
+openremote-store = { workspace = true, features = ["testing"] }
+openremote-testkit.workspace = true
+openremote-viewer.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

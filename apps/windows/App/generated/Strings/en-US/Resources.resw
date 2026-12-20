@@ -1,0 +1,777 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="approval.approve" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="approval.deny" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="approval.header" xml:space="preserve">
+    <value>Approval Request</value>
+  </data>
+  <data name="approval.request" xml:space="preserve">
+    <value>{user}’s {device} wants to connect</value>
+  </data>
+  <data name="approval.request_from_device" xml:space="preserve">
+    <value>{device} wants to connect</value>
+  </data>
+  <data name="approval.subtitle" xml:space="preserve">
+    <value>Wants to sign in with biometrics</value>
+  </data>
+  <data name="card.busy.control" xml:space="preserve">
+    <value>Controlled from {user}’s {device}</value>
+  </data>
+  <data name="card.busy.device_control" xml:space="preserve">
+    <value>Controlled from {device}</value>
+  </data>
+  <data name="card.busy.device_view" xml:space="preserve">
+    <value>Viewed from {device}</value>
+  </data>
+  <data name="card.busy.mine_control" xml:space="preserve">
+    <value>Controlled from your {device}</value>
+  </data>
+  <data name="card.busy.mine_view" xml:space="preserve">
+    <value>Viewed from your {device}</value>
+  </data>
+  <data name="card.busy.view" xml:space="preserve">
+    <value>Viewed from {user}’s {device}</value>
+  </data>
+  <data name="card.locked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
+  <data name="card.menu.forget_host_key" xml:space="preserve">
+    <value>Forget Host Key</value>
+  </data>
+  <data name="card.menu.forget_machine" xml:space="preserve">
+    <value>Remove from List</value>
+  </data>
+  <data name="card.menu.view_only" xml:space="preserve">
+    <value>Connect View-Only</value>
+  </data>
+  <data name="card.offline" xml:space="preserve">
+    <value>Turned off {ago}</value>
+  </data>
+  <data name="card.offline_unknown" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="codec.h264" xml:space="preserve">
+    <value>H.264</value>
+  </data>
+  <data name="codec.hevc" xml:space="preserve">
+    <value>HEVC</value>
+  </data>
+  <data name="common.close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="deny_hint.host_tagged.short" xml:space="preserve">
+    <value>Needs policy</value>
+  </data>
+  <data name="deny_hint.other_owner.short" xml:space="preserve">
+    <value>Needs {owner}’s OK</value>
+  </data>
+  <data name="deny_hint.unknown.short" xml:space="preserve">
+    <value>No access</value>
+  </data>
+  <data name="diagnostics.events" xml:space="preserve">
+    <value>Recent events</value>
+  </data>
+  <data name="diagnostics.sessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="diagnostics.title" xml:space="preserve">
+    <value>OpenRemote diagnostics</value>
+  </data>
+  <data name="end.access_revoked.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="end.access_revoked.title" xml:space="preserve">
+    <value>You no longer have access to {name}</value>
+  </data>
+  <data name="end.capture_lost.action" xml:space="preserve">
+    <value>Reconnect</value>
+  </data>
+  <data name="end.capture_lost.title" xml:space="preserve">
+    <value>{name}’s screen is no longer available</value>
+  </data>
+  <data name="end.host_disabled.action" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="end.host_disabled.title" xml:space="preserve">
+    <value>{name} turned off remote access</value>
+  </data>
+  <data name="end.host_ended.action" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="end.host_ended.title" xml:space="preserve">
+    <value>Someone at {name} ended the session</value>
+  </data>
+  <data name="end.host_shutting_down.action" xml:space="preserve">
+    <value>Notify Me When It’s On</value>
+  </data>
+  <data name="end.host_shutting_down.title" xml:space="preserve">
+    <value>{name} is restarting</value>
+  </data>
+  <data name="end.taken_over.action" xml:space="preserve">
+    <value>View Here Again</value>
+  </data>
+  <data name="end.taken_over.title" xml:space="preserve">
+    <value>Now viewing on {device}</value>
+  </data>
+  <data name="file_refusal.invalid_name.title" xml:space="preserve">
+    <value>This name can’t be sent</value>
+  </data>
+  <data name="file_refusal.no_space.title" xml:space="preserve">
+    <value>{name} is out of space</value>
+  </data>
+  <data name="file_refusal.not_allowed.title" xml:space="preserve">
+    <value>View-only sessions can’t send files</value>
+  </data>
+  <data name="file_refusal.unavailable.title" xml:space="preserve">
+    <value>{name} doesn’t accept files</value>
+  </data>
+  <data name="home.add" xml:space="preserve">
+    <value>Add Computer</value>
+  </data>
+  <data name="home.card" xml:space="preserve">
+    <value>{name}, {os}, {status}</value>
+  </data>
+  <data name="home.connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="home.empty" xml:space="preserve">
+    <value>Install OpenRemote on your other computers and they’ll show up here</value>
+  </data>
+  <data name="home.hidden" xml:space="preserve">
+    <value>Not Reachable Yet</value>
+  </data>
+  <data name="home.install" xml:space="preserve">
+    <value>Install on Another Device…</value>
+  </data>
+  <data name="home.title" xml:space="preserve">
+    <value>Computers</value>
+  </data>
+  <data name="home.tooltip" xml:space="preserve">
+    <value>{name} · {status}</value>
+  </data>
+  <data name="host.end" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="host.idle" xml:space="preserve">
+    <value>No devices connected</value>
+  </data>
+  <data name="host.open" xml:space="preserve">
+    <value>Open OpenRemote</value>
+  </data>
+  <data name="host.quit" xml:space="preserve">
+    <value>Quit OpenRemote</value>
+  </data>
+  <data name="host.settings" xml:space="preserve">
+    <value>Settings…</value>
+  </data>
+  <data name="keyboard.caps_lock_switches_input" xml:space="preserve">
+    <value>Caps Lock Switches Input Language</value>
+  </data>
+  <data name="keyboard.send_ctrl_alt_del" xml:space="preserve">
+    <value>Send Ctrl+Alt+Del</value>
+  </data>
+  <data name="keyboard.swap_command_control" xml:space="preserve">
+    <value>Swap ⌘ and Ctrl</value>
+  </data>
+  <data name="machine.status.checking" xml:space="preserve">
+    <value>Checking</value>
+  </data>
+  <data name="machine.status.online.derp" xml:space="preserve">
+    <value>Relayed · {rtt} ms</value>
+  </data>
+  <data name="machine.status.online.direct" xml:space="preserve">
+    <value>Direct · {rtt} ms</value>
+  </data>
+  <data name="machine.status.online.peer_relay" xml:space="preserve">
+    <value>Nearby relay · {rtt} ms</value>
+  </data>
+  <data name="notice.approval_requested.device_title" xml:space="preserve">
+    <value>{device} wants to connect · {code}</value>
+  </data>
+  <data name="notice.approval_requested.title" xml:space="preserve">
+    <value>{user}’s {device} wants to connect · {code}</value>
+  </data>
+  <data name="notice.machine_online.title" xml:space="preserve">
+    <value>{name} is on</value>
+  </data>
+  <data name="notice.transfer_done.title" xml:space="preserve">
+    <value>Files received: {count}</value>
+  </data>
+  <data name="onboarding.ask" xml:space="preserve">
+    <value>Let your other devices connect to this computer too?</value>
+  </data>
+  <data name="onboarding.done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="onboarding.enable" xml:space="preserve">
+    <value>Turn On</value>
+  </data>
+  <data name="onboarding.later" xml:space="preserve">
+    <value>Not Now</value>
+  </data>
+  <data name="onboarding.title" xml:space="preserve">
+    <value>Remote Access</value>
+  </data>
+  <data name="onboarding.warning" xml:space="preserve">
+    <value>What the system will show</value>
+  </data>
+  <data name="os.ios" xml:space="preserve">
+    <value>iOS</value>
+  </data>
+  <data name="os.ipados" xml:space="preserve">
+    <value>iPadOS</value>
+  </data>
+  <data name="os.linux" xml:space="preserve">
+    <value>Linux</value>
+  </data>
+  <data name="os.macos" xml:space="preserve">
+    <value>macOS</value>
+  </data>
+  <data name="os.windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="pairing.add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="pairing.checking" xml:space="preserve">
+    <value>Checking {name}…</value>
+  </data>
+  <data name="pairing.hint" xml:space="preserve">
+    <value>On the computer, open OpenRemote Settings and choose Connect from iPhone or iPad</value>
+  </data>
+  <data name="pairing.name" xml:space="preserve">
+    <value>Computer name</value>
+  </data>
+  <data name="pairing.scan" xml:space="preserve">
+    <value>Scan Code</value>
+  </data>
+  <data name="pairing.title" xml:space="preserve">
+    <value>Add a Computer</value>
+  </data>
+  <data name="path.derp" xml:space="preserve">
+    <value>Relayed</value>
+  </data>
+  <data name="path.direct" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="path.peer_relay" xml:space="preserve">
+    <value>Nearby relay</value>
+  </data>
+  <data name="phase.authenticating.title" xml:space="preserve">
+    <value>Confirming with biometrics</value>
+  </data>
+  <data name="phase.awaiting_approval.action" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="phase.awaiting_approval.code" xml:space="preserve">
+    <value>Approval code {digits}</value>
+  </data>
+  <data name="phase.awaiting_approval.prompt" xml:space="preserve">
+    <value>Approve this device on {name}</value>
+  </data>
+  <data name="phase.awaiting_approval.title" xml:space="preserve">
+    <value>Approve this device on {name} · {code}</value>
+  </data>
+  <data name="phase.awaiting_take_over.action" xml:space="preserve">
+    <value>Continue Here</value>
+  </data>
+  <data name="phase.awaiting_take_over.cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="phase.awaiting_take_over.title" xml:space="preserve">
+    <value>{device} is viewing it. Continue here?</value>
+  </data>
+  <data name="phase.reconnecting.action" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="phase.reconnecting.title" xml:space="preserve">
+    <value>Reconnecting</value>
+  </data>
+  <data name="phase.starting.title" xml:space="preserve">
+    <value>Connecting to {name}</value>
+  </data>
+  <data name="phase.streaming.title" xml:space="preserve">
+    <value>Connected to {name}</value>
+  </data>
+  <data name="problem.approval_denied.action" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="problem.approval_denied.title" xml:space="preserve">
+    <value>{name} didn’t approve this device</value>
+  </data>
+  <data name="problem.approval_expired.action" xml:space="preserve">
+    <value>Ask Again</value>
+  </data>
+  <data name="problem.approval_expired.title" xml:space="preserve">
+    <value>The approval request timed out</value>
+  </data>
+  <data name="problem.biometric_invalid.action" xml:space="preserve">
+    <value>Try Again</value>
+  </data>
+  <data name="problem.biometric_invalid.title" xml:space="preserve">
+    <value>Couldn’t confirm your biometrics</value>
+  </data>
+  <data name="problem.biometric_unsupported.action" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="problem.biometric_unsupported.title" xml:space="preserve">
+    <value>{name} only lets in devices with biometric sign-in</value>
+  </data>
+  <data name="problem.capture_failed.action" xml:space="preserve">
+    <value>Try Again</value>
+  </data>
+  <data name="problem.capture_failed.title" xml:space="preserve">
+    <value>Couldn’t get {name}’s screen</value>
+  </data>
+  <data name="problem.connection_lost.action" xml:space="preserve">
+    <value>Reconnect</value>
+  </data>
+  <data name="problem.connection_lost.title" xml:space="preserve">
+    <value>Lost the connection to {name}</value>
+  </data>
+  <data name="problem.host_busy.action" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="problem.host_busy.device_title" xml:space="preserve">
+    <value>Being viewed from {device}</value>
+  </data>
+  <data name="problem.host_busy.title" xml:space="preserve">
+    <value>Being viewed from {user}’s {device}</value>
+  </data>
+  <data name="problem.host_disabled.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.host_disabled.title" xml:space="preserve">
+    <value>Remote access is turned off on {name}</value>
+  </data>
+  <data name="problem.host_key_changed.action" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="problem.host_key_changed.forget" xml:space="preserve">
+    <value>Forget Saved Identity</value>
+  </data>
+  <data name="problem.host_key_changed.pinned" xml:space="preserve">
+    <value>Saved identity</value>
+  </data>
+  <data name="problem.host_key_changed.title" xml:space="preserve">
+    <value>{name}’s identity changed. Don’t connect unless it was reinstalled</value>
+  </data>
+  <data name="problem.host_needs_consent.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.host_needs_consent.title" xml:space="preserve">
+    <value>Allow screen sharing on {name} once more</value>
+  </data>
+  <data name="problem.host_not_manageable.action" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="problem.host_not_manageable.title" xml:space="preserve">
+    <value>This computer’s host can’t be managed from this session</value>
+  </data>
+  <data name="problem.host_offline.action" xml:space="preserve">
+    <value>Notify Me When It’s On</value>
+  </data>
+  <data name="problem.host_offline.title" xml:space="preserve">
+    <value>{name} is off or asleep</value>
+  </data>
+  <data name="problem.host_unreachable.action" xml:space="preserve">
+    <value>Try Again</value>
+  </data>
+  <data name="problem.host_unreachable.title" xml:space="preserve">
+    <value>{name} didn’t answer. Check that both devices are connected to Tailscale</value>
+  </data>
+  <data name="problem.locked_unviewable.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.locked_unviewable.action_linux" xml:space="preserve">
+    <value>About System Mode</value>
+  </data>
+  <data name="problem.locked_unviewable.title" xml:space="preserve">
+    <value>{name} is locked, so its screen can’t be shown</value>
+  </data>
+  <data name="problem.name_not_found.action" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="problem.name_not_found.title" xml:space="preserve">
+    <value>Couldn’t find a computer named {name}</value>
+  </data>
+  <data name="problem.no_usable_codec.action" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="problem.no_usable_codec.title" xml:space="preserve">
+    <value>This device and {name} have no video format in common</value>
+  </data>
+  <data name="problem.not_allowed.host_tagged.action" xml:space="preserve">
+    <value>Copy Policy</value>
+  </data>
+  <data name="problem.not_allowed.host_tagged.title" xml:space="preserve">
+    <value>{name} needs one line in your Tailscale policy</value>
+  </data>
+  <data name="problem.not_allowed.other_owner.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.not_allowed.other_owner.title" xml:space="preserve">
+    <value>This is {owner}’s computer. {owner} needs to let you in</value>
+  </data>
+  <data name="problem.not_allowed.unknown.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.not_allowed.unknown.title" xml:space="preserve">
+    <value>You don’t have access to this computer</value>
+  </data>
+  <data name="problem.pairing_code_invalid.action" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="problem.pairing_code_invalid.title" xml:space="preserve">
+    <value>This isn’t an OpenRemote code</value>
+  </data>
+  <data name="problem.pairing_key_mismatch.action" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="problem.pairing_key_mismatch.title" xml:space="preserve">
+    <value>{name} doesn’t match this code, so it wasn’t added</value>
+  </data>
+  <data name="problem.permission_missing.input.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.permission_missing.input.title" xml:space="preserve">
+    <value>{name} doesn’t allow control, so you can only view</value>
+  </data>
+  <data name="problem.permission_missing.screen.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.permission_missing.screen.title" xml:space="preserve">
+    <value>Allow screen recording on {name}</value>
+  </data>
+  <data name="problem.relayed.action" xml:space="preserve">
+    <value>Why</value>
+  </data>
+  <data name="problem.relayed.title" xml:space="preserve">
+    <value>Going through a relay, so it may be slow</value>
+  </data>
+  <data name="problem.tailscale_needs_login.action" xml:space="preserve">
+    <value>Open Tailscale</value>
+  </data>
+  <data name="problem.tailscale_needs_login.title" xml:space="preserve">
+    <value>Sign in to Tailscale to continue</value>
+  </data>
+  <data name="problem.tailscale_not_installed.action" xml:space="preserve">
+    <value>Get Tailscale</value>
+  </data>
+  <data name="problem.tailscale_not_installed.title" xml:space="preserve">
+    <value>OpenRemote needs Tailscale</value>
+  </data>
+  <data name="problem.tailscale_stopped.action" xml:space="preserve">
+    <value>Open Tailscale</value>
+  </data>
+  <data name="problem.tailscale_stopped.title" xml:space="preserve">
+    <value>Tailscale is turned off</value>
+  </data>
+  <data name="problem.unattended_required.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.unattended_required.title" xml:space="preserve">
+    <value>Turn on Tailscale unattended mode on {name}</value>
+  </data>
+  <data name="problem.unexpected.action" xml:space="preserve">
+    <value>Copy Diagnostics</value>
+  </data>
+  <data name="problem.unexpected.title" xml:space="preserve">
+    <value>Something unexpected went wrong</value>
+  </data>
+  <data name="problem.update_required.host.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="problem.update_required.host.title" xml:space="preserve">
+    <value>Update OpenRemote on {name}</value>
+  </data>
+  <data name="problem.update_required.viewer.action" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="problem.update_required.viewer.title" xml:space="preserve">
+    <value>Update OpenRemote on this device</value>
+  </data>
+  <data name="readiness.needs_setup" xml:space="preserve">
+    <value>Setup isn’t finished</value>
+  </data>
+  <data name="readiness.ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="readiness.unsupported" xml:space="preserve">
+    <value>This computer can’t be a host</value>
+  </data>
+  <data name="readiness.view_only" xml:space="preserve">
+    <value>Ready for viewing only</value>
+  </data>
+  <data name="readiness.waiting_for_tailnet" xml:space="preserve">
+    <value>Waiting for Tailscale</value>
+  </data>
+  <data name="session.connection.bitrate" xml:space="preserve">
+    <value>Bitrate</value>
+  </data>
+  <data name="session.connection.codec" xml:space="preserve">
+    <value>Codec</value>
+  </data>
+  <data name="session.connection.latency" xml:space="preserve">
+    <value>Input to screen</value>
+  </data>
+  <data name="session.connection.latency_split" xml:space="preserve">
+    <value>Host {host} · Network {network} · Decode {decode} · Display {present}</value>
+  </data>
+  <data name="session.connection.megabits" xml:space="preserve">
+    <value>{value} Mbps</value>
+  </data>
+  <data name="session.connection.milliseconds" xml:space="preserve">
+    <value>{value} ms</value>
+  </data>
+  <data name="session.connection.overlay" xml:space="preserve">
+    <value>Show Stats Overlay</value>
+  </data>
+  <data name="session.connection.path" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="session.connection.pixels" xml:space="preserve">
+    <value>{width}×{height} · {fps} fps</value>
+  </data>
+  <data name="session.connection.rtt" xml:space="preserve">
+    <value>Round trip</value>
+  </data>
+  <data name="session.connection.screen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="session.files.header" xml:space="preserve">
+    <value>Files to Receive</value>
+  </data>
+  <data name="session.files.receive_all" xml:space="preserve">
+    <value>Receive All</value>
+  </data>
+  <data name="session.files.receiving" xml:space="preserve">
+    <value>Receiving {file}</value>
+  </data>
+  <data name="session.files.receiving_many" xml:space="preserve">
+    <value>Receiving {count} files</value>
+  </data>
+  <data name="session.files.send" xml:space="preserve">
+    <value>Send Files…</value>
+  </data>
+  <data name="session.files.sending" xml:space="preserve">
+    <value>Sending {file}</value>
+  </data>
+  <data name="session.files.sending_many" xml:space="preserve">
+    <value>Sending {count} files</value>
+  </data>
+  <data name="session.files.transferring_many" xml:space="preserve">
+    <value>Transferring {count} files</value>
+  </data>
+  <data name="session.remote_screen" xml:space="preserve">
+    <value>Remote screen, {name}</value>
+  </data>
+  <data name="session.toolbar" xml:space="preserve">
+    <value>Session tools</value>
+  </data>
+  <data name="session.tools.connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="session.tools.disconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="session.tools.display" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="session.tools.display_number" xml:space="preserve">
+    <value>Display {number}</value>
+  </data>
+  <data name="session.tools.files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="session.tools.files_incoming" xml:space="preserve">
+    <value>Files, {count} to receive</value>
+  </data>
+  <data name="session.tools.full_keyboard" xml:space="preserve">
+    <value>Full Keyboard</value>
+  </data>
+  <data name="session.tools.keyboard" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="session.tools.paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="session.tools.view_only" xml:space="preserve">
+    <value>View Only</value>
+  </data>
+  <data name="settings.add_device" xml:space="preserve">
+    <value>Add Device</value>
+  </data>
+  <data name="settings.allow_remote_access" xml:space="preserve">
+    <value>Allow other devices to connect to this computer</value>
+  </data>
+  <data name="settings.approved_devices" xml:space="preserve">
+    <value>Approved devices</value>
+  </data>
+  <data name="settings.copy_diagnostics" xml:space="preserve">
+    <value>Copy Diagnostics</value>
+  </data>
+  <data name="settings.data_saver" xml:space="preserve">
+    <value>Data saver</value>
+  </data>
+  <data name="settings.licenses" xml:space="preserve">
+    <value>Licenses</value>
+  </data>
+  <data name="settings.lock_on_end" xml:space="preserve">
+    <value>Lock the screen when a session ends</value>
+  </data>
+  <data name="settings.pairing" xml:space="preserve">
+    <value>Connect from iPhone or iPad</value>
+  </data>
+  <data name="settings.pairing_hint" xml:space="preserve">
+    <value>Scan with OpenRemote on your iPhone or iPad</value>
+  </data>
+  <data name="settings.permission_allow" xml:space="preserve">
+    <value>Allow…</value>
+  </data>
+  <data name="settings.permission_granted" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
+  <data name="settings.permissions" xml:space="preserve">
+    <value>Permissions</value>
+  </data>
+  <data name="settings.remote_access" xml:space="preserve">
+    <value>Remote access</value>
+  </data>
+  <data name="settings.remove_device" xml:space="preserve">
+    <value>Revoke Approval</value>
+  </data>
+  <data name="settings.require_biometric" xml:space="preserve">
+    <value>Require biometrics to connect</value>
+  </data>
+  <data name="settings.save_last_screen" xml:space="preserve">
+    <value>Keep last screen</value>
+  </data>
+  <data name="settings.title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="settings.verify" xml:space="preserve">
+    <value>Verification</value>
+  </data>
+  <data name="settings.version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="settings.view" xml:space="preserve">
+    <value>Viewing</value>
+  </data>
+  <data name="setup_step.input_permission.action" xml:space="preserve">
+    <value>Allow…</value>
+  </data>
+  <data name="setup_step.input_permission.sentence" xml:space="preserve">
+    <value>Allow Accessibility so your other devices can control this computer</value>
+  </data>
+  <data name="setup_step.input_permission.title" xml:space="preserve">
+    <value>Accessibility</value>
+  </data>
+  <data name="setup_step.portal_consent.action" xml:space="preserve">
+    <value>Allow…</value>
+  </data>
+  <data name="setup_step.portal_consent.sentence" xml:space="preserve">
+    <value>Allow screen sharing now so remote sessions won’t ask again</value>
+  </data>
+  <data name="setup_step.portal_consent.title" xml:space="preserve">
+    <value>Screen sharing consent</value>
+  </data>
+  <data name="setup_step.remote_desktop_permission.action" xml:space="preserve">
+    <value>Done It</value>
+  </data>
+  <data name="setup_step.remote_desktop_permission.sentence" xml:space="preserve">
+    <value>To connect when nobody is here, turn on Remote Desktop in System Settings</value>
+  </data>
+  <data name="setup_step.remote_desktop_permission.title" xml:space="preserve">
+    <value>Remote Desktop</value>
+  </data>
+  <data name="setup_step.screen_permission.action" xml:space="preserve">
+    <value>Allow…</value>
+  </data>
+  <data name="setup_step.screen_permission.sentence" xml:space="preserve">
+    <value>Allow screen recording so your other devices can see this screen</value>
+  </data>
+  <data name="setup_step.screen_permission.title" xml:space="preserve">
+    <value>Screen Recording</value>
+  </data>
+  <data name="setup_step.service.action" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="setup_step.service.sentence" xml:space="preserve">
+    <value>The OpenRemote service isn’t running</value>
+  </data>
+  <data name="setup_step.service.title" xml:space="preserve">
+    <value>OpenRemote service</value>
+  </data>
+  <data name="setup_step.tailscale_unattended.action" xml:space="preserve">
+    <value>Show Me How</value>
+  </data>
+  <data name="setup_step.tailscale_unattended.sentence" xml:space="preserve">
+    <value>Signing out or restarting will disconnect remote access</value>
+  </data>
+  <data name="setup_step.tailscale_unattended.title" xml:space="preserve">
+    <value>Tailscale unattended mode</value>
+  </data>
+  <data name="setup_step.virtual_monitor.action" xml:space="preserve">
+    <value>Turn On Virtual Monitor</value>
+  </data>
+  <data name="setup_step.virtual_monitor.sentence" xml:space="preserve">
+    <value>No monitor is connected. Turn on a virtual monitor and restart</value>
+  </data>
+  <data name="setup_step.virtual_monitor.title" xml:space="preserve">
+    <value>Virtual monitor</value>
+  </data>
+  <data name="size.byte" xml:space="preserve">
+    <value>1 byte</value>
+  </data>
+  <data name="size.bytes" xml:space="preserve">
+    <value>{value} bytes</value>
+  </data>
+  <data name="size.gigabytes" xml:space="preserve">
+    <value>{value} GB</value>
+  </data>
+  <data name="size.kilobytes" xml:space="preserve">
+    <value>{value} KB</value>
+  </data>
+  <data name="size.megabytes" xml:space="preserve">
+    <value>{value} MB</value>
+  </data>
+  <data name="time.day" xml:space="preserve">
+    <value>a day ago</value>
+  </data>
+  <data name="time.days" xml:space="preserve">
+    <value>{count} days ago</value>
+  </data>
+  <data name="time.hour" xml:space="preserve">
+    <value>an hour ago</value>
+  </data>
+  <data name="time.hours" xml:space="preserve">
+    <value>{count} hours ago</value>
+  </data>
+  <data name="time.just_now" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="time.minute" xml:space="preserve">
+    <value>a minute ago</value>
+  </data>
+  <data name="time.minutes" xml:space="preserve">
+    <value>{count} minutes ago</value>
+  </data>
+</root>

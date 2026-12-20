@@ -1,0 +1,20 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "machines": [],
+  "pairing": {
+    "name": "Mac mini",
+    "problem": {
+      "hostUnreachable": {},
+      "remedy": {
+        "label": "problem.host_unreachable.action",
+        "send": {
+          "pair": "openremote://pair?n=Mac%20mini&id=nMacMiniCNTRL&a=100.64.0.2&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+[package]
+name = "openremote-viewer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+openremote-auth.workspace = true
+openremote-media.workspace = true
+openremote-proto.workspace = true
+openremote-store.workspace = true
+openremote-tailnet.workspace = true
+openremote-transport.workspace = true
+quinn.workspace = true
+rusty-opus = "1.2.1"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs"] }
+
+[dev-dependencies]
+openremote-store = { workspace = true, features = ["testing"] }
+openremote-testkit.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

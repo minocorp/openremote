@@ -1,0 +1,26 @@
+{
+  "tailnet": "TAILNET_STATUS_NOT_INSTALLED",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "host": {
+    "enabled": false,
+    "backend": "BACKEND_MACOS",
+    "readiness": "READINESS_UNSPECIFIED",
+    "settings": {
+      "requireBiometric": false,
+      "lockOnEnd": false
+    }
+  },
+  "problem": {
+    "tailscaleNotInstalled": {},
+    "remedy": {
+      "label": "problem.tailscale_not_installed.action",
+      "send": {
+        "openHelp": "problem.tailscale_not_installed"
+      }
+    }
+  },
+  "setup": {}
+}

@@ -1,0 +1,70 @@
+gridview.machine-grid {
+  background: none;
+}
+
+.machine-grid > child {
+  padding: @card_gap_halfpx;
+  border-radius: @popover_radiuspx;
+}
+
+.machine-card .thumb {
+  border-radius: @thumb_radiuspx;
+}
+
+.machine-card .thumb-empty {
+  background-color: alpha(currentColor, 0.12);
+}
+
+.machine-card .attention {
+  background-color: white;
+  color: black;
+  border-radius: @capsule_radiuspx;
+  min-width: @chippx;
+  min-height: @chippx;
+  font-weight: 800;
+}
+
+.machine-card .presence-ring {
+  color: @accent_bg_color;
+}
+
+.machine-card .presence-mark {
+  color: black;
+  font-weight: 800;
+}
+
+headerbar.capsule {
+  margin: 8px 96px;
+  border-radius: @capsule_radiuspx;
+  box-shadow: 0 2px 8px alpha(black, 0.3);
+}
+
+.remote-surface {
+  background-color: black;
+}
+
+.remote-surface .blurred {
+  filter: blur(16px);
+}
+
+.remote-surface .faded {
+  opacity: 0.5;
+}
+
+.remote-surface .osd {
+  padding: 24px;
+  border-radius: @popover_radiuspx;
+}
+
+.notice-pill {
+  padding: 4px 12px;
+  border-radius: @capsule_radiuspx;
+  background-color: alpha(black, 0.7);
+  color: white;
+}
+
+.badge {
+  font-size: smaller;
+  font-weight: 800;
+  color: @accent_color;
+}

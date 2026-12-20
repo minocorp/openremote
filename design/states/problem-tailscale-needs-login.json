@@ -1,0 +1,26 @@
+{
+  "tailnet": "TAILNET_STATUS_NEEDS_LOGIN",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "host": {
+    "enabled": false,
+    "backend": "BACKEND_MACOS",
+    "readiness": "READINESS_UNSPECIFIED",
+    "settings": {
+      "requireBiometric": false,
+      "lockOnEnd": false
+    }
+  },
+  "problem": {
+    "tailscaleNeedsLogin": {},
+    "remedy": {
+      "label": "problem.tailscale_needs_login.action",
+      "send": {
+        "openHelp": "problem.tailscale_needs_login"
+      }
+    }
+  },
+  "setup": {}
+}

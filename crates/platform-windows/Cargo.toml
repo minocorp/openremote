@@ -1,0 +1,43 @@
+[package]
+name = "openremote-platform-windows"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+biometric = ["dep:openremote-auth"]
+
+[dependencies]
+bytes.workspace = true
+futures.workspace = true
+openremote-auth = { workspace = true, optional = true }
+openremote-ipc.workspace = true
+openremote-media = { workspace = true, features = ["remote"] }
+postcard.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+[target.'cfg(windows)'.dependencies]
+openremote-store.workspace = true
+openremote-tailnet.workspace = true
+png.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_System_Performance", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography", "Win32_Security_Authentication_Identity", "Win32_Storage_FileSystem", "Win32_System_Pipes", "Win32_System_RemoteDesktop", "Win32_System_Threading", "Win32_System_Power", "Win32_System_Shutdown", "Win32_System_StationsAndDesktops", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_UI_Shell", "Win32_Graphics_Gdi", "Win32_Devices_Display", "Win32_Devices_Properties", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Direct3D12", "Win32_Media_MediaFoundation", "Win32_Graphics_Direct3D_Fxc", "Win32_Media_Audio", "Win32_System_Com", "Win32_System_WinRT", "Win32_System_WinRT_Graphics_Capture", "Win32_System_WinRT_Direct3D11", "Graphics_Capture", "Graphics_DirectX_Direct3D11", "Security_Credentials", "Security_Cryptography", "Security_Cryptography_Core", "Storage_Streams", "Foundation", "Win32_System_LibraryLoader", "Win32_System_IO", "Win32_Media", "Win32_System_Variant", "Win32_System_Com_StructuredStorage", "Win32_Media_KernelStreaming", "Win32_Media_Multimedia", "Win32_System_Diagnostics_Debug", "Win32_System_SystemInformation", "Win32_UI_HiDpi", "Win32_Globalization", "Win32_System_Registry", "Win32_Devices_DeviceAndDriverInstallation", "Win32_Graphics_DirectComposition", "Win32_System_Console", "Win32_System_ProcessStatus"] }
+windows-core = "0.101.0"
+
+[dev-dependencies]
+openremote-media = { workspace = true, features = ["remote", "keyframes"] }
+openremote-store.workspace = true
+png.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { workspace = true, features = ["rt", "macros", "io-util"] }
+
+[lints]
+workspace = true

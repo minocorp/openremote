@@ -1,0 +1,107 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "card": {
+        "status": "Direct · 4 ms",
+        "label": "Mac mini, macOS, Direct · 4 ms",
+        "tooltip": "Mac mini · Direct · 4 ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      },
+      "ending": {
+        "cause": {
+          "remedy": {
+            "send": {
+              "notifyWhenOnline": "nMacMiniCNTRL"
+            },
+            "text": "Notify Me When It’s On"
+          },
+          "title": "Mac mini is restarting"
+        },
+        "dismiss": {
+          "dismissSession": "7"
+        }
+      }
+    }
+  ],
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "settings": {
+      "requireBiometric": true
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        },
+        "title": "Screen Recording",
+        "sentence": "Allow screen recording so your other devices can see this screen",
+        "button": "Allow…"
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        },
+        "title": "Accessibility",
+        "sentence": "Allow Accessibility so your other devices can control this computer",
+        "button": "Allow…"
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "done": true,
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        },
+        "title": "Remote Desktop",
+        "sentence": "To connect when nobody is here, turn on Remote Desktop in System Settings",
+        "button": "Done It"
+      }
+    ]
+  },
+  "language": "en",
+  "hosting": {
+    "readiness": "Ready",
+    "activity": "No devices connected",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID"
+}

@@ -1,0 +1,16 @@
+name: Linux build dependencies
+description: Installs the system libraries that openremote-platform-linux and the GTK app link against
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q --no-install-recommends \
+          build-essential pkg-config clang libclang-dev \
+          libpipewire-0.3-dev libspa-0.2-dev libgtk-4-dev libadwaita-1-dev \
+          libva-dev libdrm-dev libei-dev libegl-dev libgbm-dev libvulkan-dev \
+          libxcb1-dev libx11-dev libxext-dev libxfixes-dev libxtst-dev libxdamage-dev libxrandr-dev \
+          libxcb-shm0-dev libxcb-xfixes0-dev libxcb-damage0-dev libxcb-randr0-dev libxcb-xtest0-dev \
+          libdbus-1-dev libudev-dev libsystemd-dev \
+          libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libffmpeg-nvenc-dev

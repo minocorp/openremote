@@ -1,0 +1,162 @@
+// OpenRemote local IPC: app ↔ host daemon (Windows, Linux)
+//
+// On macOS the host lives inside the app, which makes the same calls directly in Rust instead of these messages.
+// Framing matches the wire: varint length + protobuf, at most 1MiB.
+
+syntax = "proto3";
+package openremote.ipc.v1;
+
+import "openremote/wire/v1/wire.proto";
+
+// App → daemon. The daemon checks who may send each request
+message AppMessage {
+  uint64 request_id = 1;   // Nonzero; echoed back in the reply's request_id
+  oneof msg {
+    Subscribe subscribe = 2;
+    SetEnabled set_enabled = 3;
+    SetHostSettings set_host_settings = 4;
+    DecideApproval decide_approval = 5;
+    RemoveApprovedDevice remove_approved_device = 6;
+    EndSession end_session = 7;
+    RunSetupStep run_setup_step = 8;
+    GetDiagnostics get_diagnostics = 9;
+  }
+}
+
+// Daemon → app
+message HostdMessage {
+  uint64 request_id = 1;   // 0 for notifications not tied to a request
+  oneof msg {
+    Done done = 2;
+    Failed failed = 3;
+    HostStatus status = 4;          // Full snapshot on every change after Subscribe
+    Diagnostics diagnostics = 5;
+  }
+}
+
+message Subscribe {}
+
+message SetEnabled {
+  bool enabled = 1;
+}
+
+message SetHostSettings {
+  HostSettings settings = 1;
+}
+
+message DecideApproval {
+  bytes key_sha256 = 1;   // ApprovalRequest.key_sha256
+  bool approve = 2;
+}
+
+message RemoveApprovedDevice {
+  bytes key_sha256 = 1;
+}
+
+message EndSession {}
+
+// Runs one onboarding step now (get portal consent, turn on the virtual monitor, restart the service).
+// Only meaningful when someone is at the host.
+message RunSetupStep {
+  SetupStep step = 1;
+}
+
+message GetDiagnostics {}
+
+message Done {}
+
+enum FailedReason {
+  FAILED_REASON_UNSPECIFIED = 0;
+  FAILED_REASON_NOT_CONSOLE_SESSION = 1;   // Windows: the request did not come from the console session
+  FAILED_REASON_NOT_AUTHORIZED = 2;        // Linux system mode: polkit denied it
+  FAILED_REASON_NOT_FOUND = 3;             // No such device or session
+  FAILED_REASON_INTERNAL = 4;
+}
+
+message Failed {
+  FailedReason reason = 1;
+  string detail = 2;   // For diagnostics; not shown verbatim in the UI
+}
+
+message Diagnostics {
+  string text = 1;
+}
+
+message HostSettings {
+  bool require_biometric = 1;
+  bool lock_on_end = 2;
+}
+
+enum Backend {
+  BACKEND_UNSPECIFIED = 0;
+  BACKEND_MACOS = 1;
+  BACKEND_WINDOWS = 2;
+  BACKEND_LINUX_PORTAL = 3;     // Portal + libei
+  BACKEND_LINUX_WLROOTS = 4;    // Portal capture + virtual input protocol
+  BACKEND_LINUX_X11 = 5;
+  BACKEND_LINUX_SYSTEM = 6;     // KMS + uinput
+}
+
+enum Readiness {
+  READINESS_UNSPECIFIED = 0;
+  READINESS_WAITING_FOR_TAILNET = 1;   // Tailscale is off or has no address yet
+  READINESS_NEEDS_SETUP = 2;           // pending_steps is not empty
+  READINESS_VIEW_ONLY = 3;             // Screen works, control does not
+  READINESS_READY = 4;
+  READINESS_UNSUPPORTED = 5;           // Reason is in unsupported
+}
+
+enum SetupStep {
+  SETUP_STEP_UNSPECIFIED = 0;
+  SETUP_STEP_SCREEN_PERMISSION = 1;        // macOS
+  SETUP_STEP_INPUT_PERMISSION = 2;         // macOS
+  SETUP_STEP_REMOTE_DESKTOP_PERMISSION = 3; // macOS 27.3+. No API to check it, so the user marks it done
+  SETUP_STEP_SERVICE = 4;                  // Windows: the service is not running
+  SETUP_STEP_TAILSCALE_UNATTENDED = 5;     // Windows
+  SETUP_STEP_PORTAL_CONSENT = 6;           // Linux portal backend
+  SETUP_STEP_VIRTUAL_MONITOR = 7;          // Linux system mode: no monitor is connected. Adds a kernel EDID override and reboots
+}
+
+enum UnsupportedReason {
+  UNSUPPORTED_REASON_UNSPECIFIED = 0;
+  UNSUPPORTED_REASON_NO_HARDWARE_ENCODER = 1;
+  UNSUPPORTED_REASON_NO_SUPPORTED_SESSION = 2;   // Linux: a session that is neither portal nor X11
+}
+
+message CurrentSession {
+  string device_name = 1;
+  string user_name = 2;
+  openremote.wire.v1.Os device_os = 3;
+  openremote.wire.v1.Role role = 4;
+  uint64 elapsed_ms = 5;
+}
+
+message ApprovedDevice {
+  bytes key_sha256 = 1;
+  string device_name = 2;
+  string user_name = 3;
+  uint64 approved_unix_s = 4;   // This device's clock; for display only
+}
+
+// A device not in the approval list asked to start a session on a host that requires a biometric check
+message ApprovalRequest {
+  bytes key_sha256 = 1;
+  string device_name = 2;
+  string user_name = 3;
+  openremote.wire.v1.Os device_os = 4;
+  string code = 5;   // 6 digits; must match the code on the viewer's screen
+}
+
+message HostStatus {
+  bool enabled = 1;
+  Backend backend = 2;
+  Readiness readiness = 3;
+  repeated SetupStep pending_steps = 4;
+  UnsupportedReason unsupported = 5;
+  repeated openremote.wire.v1.HostCondition conditions = 6;
+  CurrentSession current = 7;                   // Empty when there is no session
+  HostSettings settings = 8;
+  repeated ApprovedDevice approved_devices = 9;
+  repeated ApprovalRequest approval_requests = 10;
+  string pairing_url = 11;   // QR contents for iPhone and iPad. The daemon builds it because only the daemon reads the host key
+}

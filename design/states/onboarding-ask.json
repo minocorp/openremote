@@ -1,0 +1,45 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "host": {
+    "enabled": false,
+    "backend": "BACKEND_MACOS",
+    "readiness": "READINESS_UNSPECIFIED",
+    "settings": {
+      "requireBiometric": false,
+      "lockOnEnd": false
+    }
+  },
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "os": "OS_MACOS",
+      "status": {
+        "online": {
+          "path": "PATH_DIRECT",
+          "rttMs": 4
+        }
+      },
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      },
+      "thumbnailPath": "thumbnails/code.png",
+      "thumbnailVersion": "1"
+    }
+  ],
+  "setup": {
+    "askHosting": true
+  }
+}

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=OpenRemote
+GenericName=Remote Desktop
+GenericName[ko]=원격 데스크톱
+Comment=See and control your computers over Tailscale
+Comment[ko]=Tailscale로 내 컴퓨터를 보고 조작해요
+Exec=openremote
+Icon=io.minocorp.openremote
+Terminal=false
+Categories=Network;RemoteAccess;GTK;
+Keywords=remote;desktop;screen;tailscale;
+StartupNotify=true
+DBusActivatable=true
+X-GNOME-UsesNotifications=true

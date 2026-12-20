@@ -1,0 +1,575 @@
+// OpenRemote wire protocol: stream messages (ALPN openremote/1)
+//
+// This file is the source of the message definitions.
+// Datagrams are not protobuf and are not defined here.
+//
+// Rules
+// - Field numbers are never reused. Unknown fields and unknown enum values are ignored.
+// - Enum value 0 is UNSPECIFIED and is never sent. On receipt, the field counts as absent.
+// - Coordinates 0..65535 are normalized over the whole display.
+// - epoch is a 16-bit value in a uint32 (0..65535, wraps to 0).
+
+syntax = "proto3";
+package openremote.wire.v1;
+
+// ─── Common ────────────────────────────────────────────────────────
+
+enum Os {
+  OS_UNSPECIFIED = 0;
+  OS_MACOS = 1;
+  OS_IOS = 2;
+  OS_IPADOS = 3;
+  OS_WINDOWS = 4;
+  OS_LINUX = 5;
+}
+
+// VIEW gets screen and audio; CONTROL also gets input, clipboard, files and host display changes
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_VIEW = 1;
+  ROLE_CONTROL = 2;
+}
+
+// Only features both sides advertise are used
+enum Feature {
+  FEATURE_UNSPECIFIED = 0;
+  FEATURE_LTR_RECOVERY = 1;
+  FEATURE_FEC = 2;
+  FEATURE_REFINE = 3;
+  FEATURE_AUDIO = 4;
+  FEATURE_CLIPBOARD_RICH = 5;   // HTML, PNG. Without it, text only
+  FEATURE_FILES = 6;
+  FEATURE_VIRTUAL_DISPLAY = 7;
+  FEATURE_BIOMETRIC = 8;
+}
+
+enum Codec {
+  CODEC_UNSPECIFIED = 0;
+  CODEC_H264 = 1;
+  CODEC_HEVC = 2;
+}
+
+enum Chroma {
+  CHROMA_UNSPECIFIED = 0;
+  CHROMA_420 = 1;
+  CHROMA_422 = 2;
+  CHROMA_444 = 3;
+}
+
+enum Recovery {
+  RECOVERY_UNSPECIFIED = 0;
+  RECOVERY_KEYFRAME = 1;
+  RECOVERY_LTR = 2;
+}
+
+enum ColorSpace {
+  COLOR_SPACE_UNSPECIFIED = 0;
+  COLOR_SPACE_SRGB = 1;
+  COLOR_SPACE_DISPLAY_P3 = 2;
+}
+
+enum PermissionKind {
+  PERMISSION_KIND_UNSPECIFIED = 0;
+  PERMISSION_KIND_SCREEN = 1;   // Screen and audio recording
+  PERMISSION_KIND_INPUT = 2;    // Keyboard and mouse control
+}
+
+// Host state reported before connecting. Several can hold at once.
+enum HostCondition {
+  HOST_CONDITION_UNSPECIFIED = 0;
+  HOST_CONDITION_SCREEN_PERMISSION_MISSING = 1;  // Cannot view
+  HOST_CONDITION_INPUT_PERMISSION_MISSING = 2;   // View-only
+  HOST_CONDITION_LOCKED_UNVIEWABLE = 3;          // Locked, and this host cannot view the lock screen
+  HOST_CONDITION_CONSENT_REQUIRED = 4;           // Linux portal consent must be given again at the host
+  HOST_CONDITION_UNATTENDED_OFF = 5;             // Windows: Tailscale disconnects on logout
+}
+
+message Size {
+  uint32 width = 1;
+  uint32 height = 2;
+}
+
+message Rect {
+  uint32 x = 1;
+  uint32 y = 2;
+  uint32 width = 3;
+  uint32 height = 4;
+}
+
+message CodecCap {
+  Codec codec = 1;
+  Chroma chroma = 2;
+  uint32 bit_depth = 3;
+  Size max_size = 4;
+  uint32 max_fps = 5;   // Encode only. Ceiling measured on this device
+  bool ltr = 6;         // Encode only
+}
+
+message CodecCaps {
+  repeated CodecCap caps = 1;
+  string probed_with = 2;   // GPU and driver. For diagnostics
+}
+
+message Screen {
+  Size logical_size = 1;
+  uint32 scale_milli = 2;       // 2000 = 2x
+  uint32 refresh_millihz = 3;
+}
+
+enum DisplayKind {
+  DISPLAY_KIND_UNSPECIFIED = 0;
+  DISPLAY_KIND_PHYSICAL = 1;
+  DISPLAY_KIND_RESIDENT_VIRTUAL = 2;   // Kept by the host on a machine with no monitor
+  DISPLAY_KIND_SESSION_VIRTUAL = 3;    // Created by this session. Removed when the session ends
+}
+
+message Display {
+  uint32 id = 1;                // 1..65535 (datagrams carry it as u16). Meaningful only within one host
+  string name = 2;
+  Size pixel_size = 3;
+  Size logical_size = 4;
+  uint32 scale_milli = 5;
+  uint32 refresh_millihz = 6;
+  sint32 origin_x = 7;          // Logical coordinates
+  sint32 origin_y = 8;
+  bool primary = 9;
+  DisplayKind kind = 10;
+}
+
+message Busy {
+  string device_name = 1;
+  string user_name = 2;     // Tailscale user display name
+  uint64 elapsed_ms = 3;    // Time since that session started
+  bool can_take_over = 4;   // Whether the requesting device may take over (same Tailscale user as that session)
+  Role role = 5;            // That session's role. The card in the home window draws a ring for CONTROL
+  Os device_os = 6;         // OS of the connected device. The card draws its icon when the device is the user's own
+}
+
+// Full current state, sent on a WATCH connection whenever the host changes
+message Presence {
+  Busy busy = 1;                            // Only when another session exists
+  repeated HostCondition conditions = 2;
+  uint64 input_seq = 3;                     // Rises when remote input reaches the session. At most once per 800 ms
+}
+
+// ─── Control stream ────────────────────────────────────────────────
+// Bidirectional stream the viewer opens right after connecting. The viewer sends only ClientMessage, the host only ServerMessage.
+
+message ClientMessage {
+  oneof msg {
+    Hello hello = 1;
+    Start start = 2;
+    Configure configure = 3;
+    KeyframeRequest keyframe_request = 4;
+    ViewerReport viewer_report = 5;
+    ClipboardOffer clipboard_offer = 6;
+    FileOffer file_offer = 7;
+    DirectoryRequest directory_request = 8;
+    Goodbye goodbye = 15;
+  }
+}
+
+message ServerMessage {
+  oneof msg {
+    Welcome welcome = 1;
+    Reject reject = 2;
+    SessionStarted session_started = 3;
+    StartRefused start_refused = 4;
+    StreamStarted stream_started = 5;
+    ApprovalDecided approval_decided = 6;
+    Directory directory = 7;
+    FileOfferAnswer file_offer_answer = 8;
+    Presence presence = 9;
+    Ended ended = 15;
+  }
+}
+
+enum Purpose {
+  PURPOSE_UNSPECIFIED = 0;
+  PURPOSE_PROBE = 1;     // Discovery. The viewer closes after Welcome. It may send DirectoryRequest before closing
+  PURPOSE_SESSION = 2;   // Intends to start a session. The host prepares capture
+  PURPOSE_WATCH = 3;     // Kept open while the home window is visible. After Welcome, the host sends Presence on every change
+}
+
+message Hello {
+  uint32 protocol_minor = 1;
+  string app_version = 2;
+  string device_name = 3;
+  Os device_os = 4;
+  Purpose purpose = 5;
+  CodecCaps decode_caps = 6;
+  Screen viewer_screen = 7;
+  repeated Feature features = 8;
+  bytes resume_token = 9;            // SESSION only. If present, that session resumes and Start is not sent
+  bytes biometric_public_key = 10;   // Only devices with a biometric signing key. SubjectPublicKeyInfo DER: P-256 (Apple) or RSA-2048 (Windows Hello)
+  uint32 prepare_display_id = 11;    // Display to prepare in advance for SESSION. 0 means the primary display
+}
+
+message Welcome {
+  uint32 protocol_minor = 1;
+  string app_version = 2;
+  string host_name = 3;
+  Os host_os = 4;
+  string stable_node_id = 5;
+  Role role = 6;
+  repeated Display displays = 7;
+  CodecCaps encode_caps = 8;
+  repeated Feature features = 9;
+  bool biometric_required = 10;
+  Busy busy = 11;                           // Only when another session exists
+  repeated HostCondition conditions = 12;
+  bool resumed = 13;                       // resume_token was accepted. SessionStarted and StreamStarted follow
+  bool biometric_approved = 14;            // When biometric_required: whether this connection's biometric key is on the approval list
+}
+
+enum RejectReason {
+  REJECT_REASON_UNSPECIFIED = 0;
+  REJECT_REASON_NOT_ALLOWED = 1;     // Carries no other information
+  REJECT_REASON_HOST_DISABLED = 2;   // Sent only to allowed devices
+  REJECT_REASON_VIEWER_TOO_OLD = 3;  // protocol_minor is below the host's minimum
+  REJECT_REASON_RATE_LIMITED = 4;
+  REJECT_REASON_INTERNAL = 5;
+}
+
+// The host closes the connection right after sending Reject
+message Reject {
+  RejectReason reason = 1;
+}
+
+message Start {
+  Configure configure = 1;
+  bool take_over = 2;               // Take over another session if one exists
+  bytes biometric_signature = 3;    // Only for hosts that require a biometric check. Signs the connection's 32-byte TLS exporter value (label EXPORTER-openremote-biometric)
+  uint32 start_bitrate_bps = 4;     // Bitrate this host last settled on (BitrateSettled). 0 means unknown
+}
+
+message SessionStarted {
+  bytes session_id = 1;      // 16 bytes
+  bytes resume_token = 2;    // 32 bytes. Bound to this connection's device certificate
+  Role role = 3;
+}
+
+enum StartRefusedReason {
+  START_REFUSED_REASON_UNSPECIFIED = 0;
+  START_REFUSED_REASON_BUSY = 1;                    // Sent without take_over, or take-over is not allowed
+  START_REFUSED_REASON_BIOMETRIC_REQUIRED = 2;      // No signature
+  START_REFUSED_REASON_BIOMETRIC_NOT_APPROVED = 3;  // Not on the approval list. The host shows an approval request
+  START_REFUSED_REASON_BIOMETRIC_INVALID = 4;
+  START_REFUSED_REASON_PERMISSION_MISSING = 5;
+  START_REFUSED_REASON_LOCKED_UNVIEWABLE = 6;
+  START_REFUSED_REASON_CONSENT_REQUIRED = 7;
+  START_REFUSED_REASON_CAPTURE_FAILED = 8;
+  START_REFUSED_REASON_NO_USABLE_CODEC = 9;
+}
+
+// The connection stays open. After fixing the cause, the viewer may send Start again on the same connection.
+message StartRefused {
+  StartRefusedReason reason = 1;
+  Busy busy = 2;                     // When BUSY
+  PermissionKind permission = 3;     // When PERMISSION_MISSING
+}
+
+enum ApprovalOutcome {
+  APPROVAL_OUTCOME_UNSPECIFIED = 0;
+  APPROVAL_OUTCOME_APPROVED = 1;   // The viewer signs and sends Start again
+  APPROVAL_OUTCOME_DENIED = 2;
+  APPROVAL_OUTCOME_EXPIRED = 3;    // No answer within 5 minutes
+}
+
+// Reports the decision made at the host if the connection is still open after BIOMETRIC_NOT_APPROVED
+message ApprovalDecided {
+  ApprovalOutcome outcome = 1;
+}
+
+message Configure {
+  uint32 display_id = 1;           // 0 means the primary display
+  Size window_size = 2;            // Logical size of the viewer window
+  uint32 window_scale_milli = 3;
+  bool follow_window = 4;          // Match the remote resolution to the window
+  bool separate_display = 5;       // Create a virtual display for this session and view it
+  uint32 max_fps = 6;              // 0 means the viewer screen's refresh rate
+  bool data_saver = 7;
+}
+
+message StreamStarted {
+  uint32 epoch = 1;          // Increments by 1 whenever the stream settings change
+  uint32 display_id = 2;
+  Codec codec = 3;
+  Chroma chroma = 4;
+  uint32 bit_depth = 5;
+  Size pixel_size = 6;
+  uint32 max_fps = 7;
+  ColorSpace color = 8;
+  Recovery recovery = 9;
+  bool refine = 10;          // Refine tiles are sent
+}
+
+message KeyframeRequest {
+  uint32 epoch = 1;
+  uint32 last_good_frame = 2;   // Last decoded frame
+}
+
+// Sent every second
+message ViewerReport {
+  uint32 decode_us_p50 = 1;
+  uint32 present_us_p50 = 2;
+  uint32 frames_shown = 3;
+  uint32 frames_superseded = 4;   // Decoded but not drawn because a newer frame replaced them
+  uint32 decode_backlog_max = 5;  // Maximum number of frames waiting for decode
+}
+
+// May be sent after Welcome on a PROBE or SESSION connection, even without Start. It does not make the host prepare capture.
+// Only the owner (the same untagged Tailscale user as the host) gets entries. Others get an empty list.
+message DirectoryRequest {}
+
+message Directory {
+  repeated DirectoryEntry entries = 1;
+}
+
+// Peers in the host's LocalAPI whose OS is macOS, Windows or Linux. iOS probes each entry itself.
+message DirectoryEntry {
+  string stable_node_id = 1;
+  string name = 2;
+  Os os = 3;
+  repeated string addresses = 4;   // Tailscale IPv4, IPv6
+  bool online = 5;
+}
+
+message Goodbye {}
+
+enum EndReason {
+  END_REASON_UNSPECIFIED = 0;
+  END_REASON_VIEWER_LEFT = 1;
+  END_REASON_TAKEN_OVER = 2;
+  END_REASON_HOST_ENDED = 3;          // Ended by the person at the host
+  END_REASON_HOST_DISABLED = 4;
+  END_REASON_ACCESS_REVOKED = 5;      // Denied when whois was checked again
+  END_REASON_CAPTURE_LOST = 6;
+  END_REASON_HOST_SHUTTING_DOWN = 7;  // Reboot or update
+  END_REASON_ROLE_CHANGED = 8;        // Role changed during the session. The viewer starts a new one right away
+}
+
+message Ended {
+  EndReason reason = 1;
+  string by_device = 2;   // When TAKEN_OVER
+}
+
+// ─── Input stream (viewer → host, unidirectional) ──────────────────
+
+message InputEvent {
+  uint32 seq = 1;   // Same sequence as pointer-move datagrams. Increments by 1. Continues on resume; restarts at 1 for a new session or take-over
+  oneof event {
+    Key key = 2;
+    Button button = 3;
+    Scroll scroll = 4;
+    Text text = 5;
+    ReleaseAll release_all = 6;
+    SecureAttention secure_attention = 7;
+  }
+}
+
+message PointerPosition {
+  uint32 display = 1;
+  uint32 x = 2;   // 0..65535
+  uint32 y = 3;   // 0..65535
+}
+
+message Key {
+  uint32 usage = 1;           // (HID page << 16) | usage. The keyboard page is 0x07
+  bool down = 2;              // Only press and release are sent. The host generates key repeat
+  uint32 held_modifiers = 3;  // Bitmap of HID 0xE0..0xE7. bit0 = left Ctrl
+}
+
+enum ButtonKind {
+  BUTTON_KIND_UNSPECIFIED = 0;
+  BUTTON_KIND_LEFT = 1;
+  BUTTON_KIND_RIGHT = 2;
+  BUTTON_KIND_MIDDLE = 3;
+  BUTTON_KIND_BACK = 4;
+  BUTTON_KIND_FORWARD = 5;
+}
+
+message Button {
+  ButtonKind button = 1;
+  bool down = 2;
+  PointerPosition at = 3;
+}
+
+enum ScrollUnit {
+  SCROLL_UNIT_UNSPECIFIED = 0;
+  SCROLL_UNIT_LINE = 1;    // 1/120 of a line
+  SCROLL_UNIT_PIXEL = 2;   // Logical pixels
+}
+
+enum ScrollPhase {
+  SCROLL_PHASE_UNSPECIFIED = 0;   // Wheel without phases
+  SCROLL_PHASE_BEGAN = 1;
+  SCROLL_PHASE_CHANGED = 2;
+  SCROLL_PHASE_ENDED = 3;
+  SCROLL_PHASE_MOMENTUM_BEGAN = 4;
+  SCROLL_PHASE_MOMENTUM_CHANGED = 5;
+  SCROLL_PHASE_MOMENTUM_ENDED = 6;
+}
+
+// Direction: positive dy moves content down (revealing what is above); positive dx moves content right.
+// The viewer OS scroll direction setting is already applied. The host does not invert it.
+message Scroll {
+  sint32 dx = 1;
+  sint32 dy = 2;
+  ScrollUnit unit = 3;
+  ScrollPhase phase = 4;
+  PointerPosition at = 5;
+}
+
+// Input without physical keys, such as the iOS soft keyboard
+message Text {
+  string utf8 = 1;
+}
+
+message ReleaseAll {}
+
+// Ctrl+Alt+Del. Only Windows hosts act on it.
+message SecureAttention {}
+
+// ─── Event stream (host → viewer, unidirectional) ──────────────────
+
+message HostEvent {
+  oneof event {
+    CursorShape cursor_shape = 1;
+    CursorSet cursor_set = 2;
+    FrameDirty frame_dirty = 3;
+    DisplaysChanged displays_changed = 4;
+    ClipboardOffer clipboard_offer = 5;
+    ConditionsChanged conditions_changed = 6;
+    BitrateSettled bitrate_settled = 7;
+  }
+}
+
+// id is the first 8 bytes of the SHA-256 of the PNG bytes. Each id is sent once per connection.
+message CursorShape {
+  fixed64 id = 1;
+  bytes png = 2;            // RGBA
+  uint32 hotspot_x = 3;     // PNG pixel coordinates
+  uint32 hotspot_y = 4;
+  uint32 scale_milli = 5;   // Ratio of PNG pixels to logical pixels
+}
+
+message CursorSet {
+  fixed64 id = 1;
+  bool visible = 2;   // Only this value decides whether the cursor is visible
+}
+
+// Areas this frame changed. The viewer drops refine tiles in those areas.
+message FrameDirty {
+  uint32 epoch = 1;
+  uint32 frame = 2;
+  repeated Rect rects = 3;   // Pixel coordinates
+}
+
+message DisplaysChanged {
+  repeated Display displays = 1;
+}
+
+// All current conditions. An empty list means "no problems".
+message ConditionsChanged {
+  repeated HostCondition conditions = 1;
+}
+
+// The target bitrate has not dropped for 10 seconds. The viewer stores it and sends it in the next Start. Not sent while data saver is on.
+message BitrateSettled {
+  uint32 bps = 1;
+}
+
+// ─── Refine stream (host → viewer, one per still screen) ───────────
+// One RefineHeader, then RefineTiles; the stream closes once all are sent
+
+message RefineHeader {
+  uint32 epoch = 1;
+  uint32 frame = 2;   // The tiles hold the source pixels of the screen as of this frame
+}
+
+message RefineTile {
+  Rect rect = 1;      // Pixel coordinates. At most 256×256
+  bytes qoi = 2;      // RGBA compressed with QOI
+}
+
+// ─── Clipboard ─────────────────────────────────────────────────────
+
+enum ClipboardFormat {
+  CLIPBOARD_FORMAT_UNSPECIFIED = 0;
+  CLIPBOARD_FORMAT_TEXT = 1;    // UTF-8
+  CLIPBOARD_FORMAT_HTML = 2;    // UTF-8
+  CLIPBOARD_FORMAT_PNG = 3;
+  CLIPBOARD_FORMAT_FILES = 4;   // Content is a single FileList message
+}
+
+// On copy, only the list of formats is sent. Empty formats means the clipboard is empty.
+message ClipboardOffer {
+  uint64 offer_id = 1;
+  repeated ClipboardFormat formats = 2;
+}
+
+// Clipboard content stream: the receiver opens a bidirectional stream and sends ClipboardRequest.
+// The peer sends one ClipboardReply and, if ok, sends size bytes and closes.
+message ClipboardRequest {
+  uint64 offer_id = 1;
+  ClipboardFormat format = 2;
+}
+
+message ClipboardReply {
+  bool ok = 1;       // False if the offer is already stale
+  uint64 size = 2;
+}
+
+// ─── Files ─────────────────────────────────────────────────────────
+
+message FileEntry {
+  string path = 1;       // Path relative to the transfer. Separator is '/'. '..' and absolute paths are rejected
+  uint64 size = 2;
+  bool directory = 3;
+}
+
+message FileList {
+  uint64 transfer_id = 1;
+  repeated FileEntry entries = 2;
+}
+
+// Files the viewer dropped. The host answers with FileOfferAnswer and, if accepted, pulls them with FileRequest.
+message FileOffer {
+  FileList files = 1;
+}
+
+enum FileRefusal {
+  FILE_REFUSAL_UNSPECIFIED = 0;
+  FILE_REFUSAL_NOT_ALLOWED = 1;    // Not in the control role
+  FILE_REFUSAL_NO_SPACE = 2;
+  FILE_REFUSAL_INVALID_NAME = 3;   // Only '..', absolute paths or names the OS forbids
+  FILE_REFUSAL_UNAVAILABLE = 4;    // This host cannot receive files (Linux system mode)
+}
+
+message FileOfferAnswer {
+  uint64 transfer_id = 1;
+  bool accepted = 2;
+  FileRefusal refusal = 3;   // When accepted is false
+}
+
+// File stream: the receiver opens a bidirectional stream and sends FileRequest.
+// The peer sends one FileReply and, if ok, sends from offset to the end and closes.
+message FileRequest {
+  uint64 transfer_id = 1;
+  uint32 index = 2;
+  uint64 offset = 3;   // For resuming an interrupted transfer
+}
+
+message FileReply {
+  bool ok = 1;
+  uint64 remaining = 2;
+}
+
+// ─── Version check (ALPN openremote-version) ───────────────────────
+// When the major-version ALPN does not match, the viewer reconnects with this ALPN. The host sends one
+// VersionInfo on a unidirectional stream and closes. Every future version supports this message and ALPN unchanged.
+message VersionInfo {
+  string app_version = 1;
+  repeated uint32 majors = 2;   // Accepted major versions
+}

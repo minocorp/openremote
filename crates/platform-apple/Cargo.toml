@@ -1,0 +1,61 @@
+[package]
+name = "openremote-platform-apple"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+block2 = "0.6.2"
+bytes.workspace = true
+futures.workspace = true
+libc = "0.2.191"
+objc2 = "0.6.5"
+objc2-avf-audio = { version = "0.3.2", default-features = false, features = ["std", "block2", "objc2-core-audio-types", "AVAudioEngine", "AVAudioFormat", "AVAudioIONode", "AVAudioMixerNode", "AVAudioNode", "AVAudioSourceNode", "AVAudioTypes"] }
+objc2-core-audio-types = { version = "0.3.2", default-features = false, features = ["std", "CoreAudioBaseTypes"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "objc2", "CFArray", "CFData", "CFDictionary", "CFError", "CFNumber", "CFString"] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGColorSpace", "CGGeometry"] }
+objc2-core-media = { version = "0.3.2", default-features = false, features = ["std", "objc2", "bitflags", "objc2-core-video", "CMBlockBuffer", "CMFormatDescription", "CMSampleBuffer", "CMTime"] }
+objc2-core-video = { version = "0.3.2", default-features = false, features = ["std", "objc2", "bitflags", "objc2-metal", "objc2-io-surface", "CVBase", "CVImageBuffer", "CVMetalTexture", "CVMetalTextureCache", "CVPixelBuffer", "CVReturn"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSArray", "NSBundle", "NSData", "NSDictionary", "NSError", "NSFileManager", "NSLocale", "NSPathUtilities", "NSString", "NSURL", "NSValue"] }
+objc2-local-authentication = { version = "0.3.2", default-features = false, features = ["std", "block2", "objc2-security", "LAContext", "LAError"] }
+objc2-metal = { version = "0.3.2", default-features = false, features = ["std", "block2", "MTLCommandBuffer", "MTLCommandEncoder", "MTLCommandQueue", "MTLDevice", "MTLDrawable", "MTLLibrary", "MTLPixelFormat", "MTLRenderCommandEncoder", "MTLRenderPass", "MTLRenderPipeline", "MTLSampler", "MTLTexture", "MTLTypes"] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "objc2-metal", "objc2-core-foundation", "objc2-core-graphics", "CALayer", "CAMetalLayer", "CATransaction"] }
+objc2-security = { version = "0.3.2", default-features = false, features = ["std", "objc2", "SecAccessControl", "SecBase", "SecItem", "SecKey"] }
+objc2-video-toolbox = { version = "0.3.2", default-features = false, features = ["std", "objc2", "bitflags", "objc2-core-media", "objc2-core-video", "block2", "VTCompressionProperties", "VTCompressionSession", "VTDecompressionProperties", "VTDecompressionSession", "VTErrors", "VTSession"] }
+openremote-auth.workspace = true
+openremote-media = { workspace = true, features = ["keyframes"] }
+openremote-proto.workspace = true
+openremote-store.workspace = true
+png.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-oslog = "0.3.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+dispatch2 = { version = "0.3.1", default-features = false, features = ["std", "block2", "objc2"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-graphics", "NSBitmapImageRep", "NSCursor", "NSEvent", "NSImage", "NSImageRep", "NSPasteboard", "NSPasteboardItem", "NSScreen", "NSWorkspace"] }
+objc2-application-services = { version = "0.3.2", default-features = false, features = ["std", "HIServices", "AXUIElement"] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "libc", "CGEvent", "CGEventSource", "CGEventTypes", "CGDirectDisplay", "CGDisplayConfiguration", "CGError", "CGRemoteOperation", "CGSession", "CGWindow"] }
+objc2-core-media = { version = "0.3.2", default-features = false, features = ["std", "objc2", "objc2-core-audio-types", "CMBlockBuffer", "CMFormatDescription", "CMSampleBuffer"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSDistributedNotificationCenter", "NSNotification", "NSOperation", "NSURL"] }
+objc2-screen-capture-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "dispatch2", "objc2-core-foundation", "objc2-core-graphics", "objc2-core-media", "SCShareableContent", "SCStream"] }
+objc2-security = { version = "0.3.2", default-features = false, features = ["std", "objc2", "SecTask"] }
+openremote-tailnet.workspace = true
+sha2.workspace = true
+tokio = { workspace = true, features = ["net", "process"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "UIDevice", "UIPasteboard", "UIScreen"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSDate", "NSItemProvider", "NSProgress"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "macros"] }
+tracing-subscriber.workspace = true

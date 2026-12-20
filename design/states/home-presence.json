@@ -1,0 +1,188 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "readiness": "READINESS_READY",
+    "settings": {
+      "requireBiometric": true,
+      "lockOnEnd": false
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "machines": [
+    {
+      "id": "nPresenceMineViewCNTRL",
+      "name": "내 기기가 보는 중",
+      "os": "OS_WINDOWS",
+      "status": {
+        "online": {
+          "path": "PATH_PEER_RELAY",
+          "rttMs": 9
+        }
+      },
+      "primaryAction": {
+        "connect": "nPresenceMineViewCNTRL"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nPresenceMineViewCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nPresenceMineViewCNTRL"
+        }
+      },
+      "thumbnailPath": "thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "busy": {
+        "deviceName": "MacBook Air",
+        "userName": "지은",
+        "elapsedMs": "300000",
+        "canTakeOver": true,
+        "role": "ROLE_VIEW",
+        "deviceOs": "OS_MACOS"
+      }
+    },
+    {
+      "id": "nPresenceMineControlCNTRL",
+      "name": "내 기기가 조작 중",
+      "os": "OS_WINDOWS",
+      "status": {
+        "online": {
+          "path": "PATH_PEER_RELAY",
+          "rttMs": 9
+        }
+      },
+      "primaryAction": {
+        "connect": "nPresenceMineControlCNTRL"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nPresenceMineControlCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nPresenceMineControlCNTRL"
+        }
+      },
+      "thumbnailPath": "thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "busy": {
+        "deviceName": "MacBook Air",
+        "userName": "지은",
+        "elapsedMs": "300000",
+        "canTakeOver": true,
+        "role": "ROLE_CONTROL",
+        "deviceOs": "OS_MACOS"
+      },
+      "inputPulse": "17"
+    },
+    {
+      "id": "nPresenceOtherViewCNTRL",
+      "name": "다른 사람이 보는 중",
+      "os": "OS_WINDOWS",
+      "status": {
+        "online": {
+          "path": "PATH_PEER_RELAY",
+          "rttMs": 9
+        }
+      },
+      "primaryAction": {
+        "connect": "nPresenceOtherViewCNTRL"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nPresenceOtherViewCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nPresenceOtherViewCNTRL"
+        }
+      },
+      "thumbnailPath": "thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "busy": {
+        "deviceName": "iPad",
+        "userName": "민수",
+        "elapsedMs": "720000",
+        "canTakeOver": false,
+        "role": "ROLE_VIEW",
+        "deviceOs": "OS_IPADOS"
+      }
+    },
+    {
+      "id": "nPresenceOtherControlCNTRL",
+      "name": "다른 사람이 조작 중",
+      "os": "OS_WINDOWS",
+      "status": {
+        "online": {
+          "path": "PATH_PEER_RELAY",
+          "rttMs": 9
+        }
+      },
+      "primaryAction": {
+        "connect": "nPresenceOtherControlCNTRL"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nPresenceOtherControlCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nPresenceOtherControlCNTRL"
+        }
+      },
+      "thumbnailPath": "thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "busy": {
+        "deviceName": "iPad",
+        "userName": "민수",
+        "elapsedMs": "720000",
+        "canTakeOver": false,
+        "role": "ROLE_CONTROL",
+        "deviceOs": "OS_IPADOS"
+      },
+      "inputPulse": "99"
+    }
+  ],
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        }
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        }
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "done": true,
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        }
+      }
+    ]
+  }
+}

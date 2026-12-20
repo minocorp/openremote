@@ -1,0 +1,26 @@
+{
+  "tailnet": "TAILNET_STATUS_NOT_INSTALLED",
+  "host": {
+    "backend": "BACKEND_MACOS",
+    "settings": {}
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "problem": {
+    "remedy": {
+      "send": {
+        "openHelp": "problem.tailscale_not_installed"
+      },
+      "text": "Get Tailscale"
+    },
+    "title": "OpenRemote needs Tailscale"
+  },
+  "setup": {},
+  "language": "en",
+  "hosting": {
+    "activity": "No devices connected",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_PROBLEM"
+}

@@ -1,0 +1,12 @@
+[tools]
+protoc = "37.0"
+"spm:apple/swift-protobuf" = "1.44.0"
+buf = "1.76.0"
+node = "26.15.1"
+cargo-deny = "0.22.3"
+"cargo:cargo-fuzz" = "0.13.2"
+dotnet = "10.0.405"
+wix = "7.0.1"
+
+[tool_alias]
+wix = "dotnet:wix"

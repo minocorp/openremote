@@ -1,0 +1,99 @@
+{
+	"Version": "1.106.5-tdeadbeef-gcafebabe",
+	"TUN": true,
+	"BackendState": "Stopped",
+	"HaveNodeKey": true,
+	"AuthURL": "",
+	"TailscaleIPs": [
+		"100.64.0.1",
+		"fd7a:115c:a1e0::1"
+	],
+	"Self": {
+		"ID": "nMACMINI1CNTRL",
+		"PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000001",
+		"HostName": "Mac mini",
+		"DNSName": "mac-mini.example-tailnet.ts.net.",
+		"OS": "macOS",
+		"UserID": 1001,
+		"TailscaleIPs": [
+			"100.64.0.1",
+			"fd7a:115c:a1e0::1"
+		],
+		"AllowedIPs": [
+			"100.64.0.1/32",
+			"fd7a:115c:a1e0::1/128"
+		],
+		"Addrs": [
+			"192.0.2.1:41641"
+		],
+		"CurAddr": "",
+		"Relay": "tok",
+		"PeerRelay": "",
+		"RxBytes": 0,
+		"TxBytes": 0,
+		"Created": "2026-01-02T03:04:05.000000006Z",
+		"LastWrite": "0001-01-01T00:00:00Z",
+		"LastSeen": "0001-01-01T00:00:00Z",
+		"LastHandshake": "0001-01-01T00:00:00Z",
+		"Online": true,
+		"ExitNode": false,
+		"ExitNodeOption": false,
+		"Active": false,
+		"PeerAPIURL": [
+			"http://100.64.0.1:52342",
+			"http://[fd7a:115c:a1e0::1]:52342"
+		],
+		"TaildropTarget": 0,
+		"NoFileSharingReason": "",
+		"InNetworkMap": true,
+		"InMagicSock": false,
+		"InEngine": false,
+		"KeyExpiry": "2027-06-01T00:00:00Z",
+		"Capabilities": [
+			"https://tailscale.com/cap/file-sharing",
+			"https://tailscale.com/cap/is-admin"
+		],
+		"CapMap": {
+			"https://tailscale.com/cap/file-sharing": null,
+			"https://tailscale.com/cap/is-admin": null
+		}
+	},
+	"Health": [],
+	"MagicDNSSuffix": "example-tailnet.ts.net",
+	"CurrentTailnet": {
+		"Name": "alice@example.com",
+		"StableID": "TFAKE1CNTRL",
+		"MagicDNSSuffix": "example-tailnet.ts.net",
+		"MagicDNSEnabled": true
+	},
+	"CertDomains": null,
+	"ExtraRecords": null,
+	"Peer": null,
+	"User": {
+		"1001": {
+			"ID": 1001,
+			"LoginName": "alice@example.com",
+			"DisplayName": "Alice Example",
+			"ProfilePicURL": ""
+		},
+		"2002": {
+			"ID": 2002,
+			"LoginName": "bob@example.com",
+			"DisplayName": "Bob Example",
+			"ProfilePicURL": "https://example.com/bob.png"
+		},
+		"3003": {
+			"ID": 3003,
+			"LoginName": "carol@example.org",
+			"DisplayName": "Carol Example"
+		},
+		"9999": {
+			"ID": 9999,
+			"LoginName": "tagged-devices",
+			"DisplayName": "Tagged Devices"
+		}
+	},
+	"ClientVersion": {
+		"RunningLatest": true
+	}
+}

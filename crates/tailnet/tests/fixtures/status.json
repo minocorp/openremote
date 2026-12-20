@@ -1,0 +1,292 @@
+{
+	"Version": "1.106.5-tdeadbeef-gcafebabe",
+	"TUN": true,
+	"BackendState": "Running",
+	"HaveNodeKey": true,
+	"AuthURL": "",
+	"TailscaleIPs": [
+		"100.64.0.1",
+		"fd7a:115c:a1e0::1"
+	],
+	"Self": {
+		"ID": "nMACMINI1CNTRL",
+		"PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000001",
+		"HostName": "Mac mini",
+		"DNSName": "mac-mini.example-tailnet.ts.net.",
+		"OS": "macOS",
+		"UserID": 1001,
+		"TailscaleIPs": [
+			"100.64.0.1",
+			"fd7a:115c:a1e0::1"
+		],
+		"AllowedIPs": [
+			"100.64.0.1/32",
+			"fd7a:115c:a1e0::1/128"
+		],
+		"Addrs": [
+			"192.0.2.1:41641"
+		],
+		"CurAddr": "",
+		"Relay": "tok",
+		"PeerRelay": "",
+		"RxBytes": 0,
+		"TxBytes": 0,
+		"Created": "2026-01-02T03:04:05.000000006Z",
+		"LastWrite": "0001-01-01T00:00:00Z",
+		"LastSeen": "0001-01-01T00:00:00Z",
+		"LastHandshake": "0001-01-01T00:00:00Z",
+		"Online": true,
+		"ExitNode": false,
+		"ExitNodeOption": false,
+		"Active": false,
+		"PeerAPIURL": [
+			"http://100.64.0.1:52342",
+			"http://[fd7a:115c:a1e0::1]:52342"
+		],
+		"TaildropTarget": 0,
+		"NoFileSharingReason": "",
+		"InNetworkMap": true,
+		"InMagicSock": false,
+		"InEngine": false,
+		"KeyExpiry": "2027-06-01T00:00:00Z",
+		"Capabilities": [
+			"https://tailscale.com/cap/file-sharing",
+			"https://tailscale.com/cap/is-admin"
+		],
+		"CapMap": {
+			"https://tailscale.com/cap/file-sharing": null,
+			"https://tailscale.com/cap/is-admin": null
+		}
+	},
+	"Health": [],
+	"MagicDNSSuffix": "example-tailnet.ts.net",
+	"CurrentTailnet": {
+		"Name": "alice@example.com",
+		"StableID": "TFAKE1CNTRL",
+		"MagicDNSSuffix": "example-tailnet.ts.net",
+		"MagicDNSEnabled": true
+	},
+	"CertDomains": null,
+	"ExtraRecords": null,
+	"Peer": {
+		"nodekey:0000000000000000000000000000000000000000000000000000000000000002": {
+			"ID": "nTHINKPAD1CNTRL",
+			"PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000002",
+			"HostName": "ThinkPad",
+			"DNSName": "thinkpad.example-tailnet.ts.net.",
+			"OS": "windows",
+			"UserID": 1001,
+			"TailscaleIPs": [
+				"100.64.0.2",
+				"fd7a:115c:a1e0::2"
+			],
+			"AllowedIPs": [
+				"100.64.0.2/32",
+				"fd7a:115c:a1e0::2/128"
+			],
+			"Addrs": [
+				"192.0.2.2:41641"
+			],
+			"CurAddr": "192.0.2.2:41641",
+			"Relay": "tok",
+			"PeerRelay": "",
+			"RxBytes": 0,
+			"TxBytes": 0,
+			"Created": "2026-01-02T03:04:05.000000006Z",
+			"LastWrite": "0001-01-01T00:00:00Z",
+			"LastSeen": "2026-11-30T22:15:07.123456789Z",
+			"LastHandshake": "0001-01-01T00:00:00Z",
+			"Online": true,
+			"ExitNode": false,
+			"ExitNodeOption": false,
+			"Active": true,
+			"PeerAPIURL": [
+				"http://100.64.0.2:51234"
+			],
+			"TaildropTarget": 0,
+			"NoFileSharingReason": "",
+			"InNetworkMap": true,
+			"InMagicSock": true,
+			"InEngine": true,
+			"KeyExpiry": "2027-06-01T00:00:00Z"
+		},
+		"nodekey:0000000000000000000000000000000000000000000000000000000000000003": {
+			"ID": "nHOMESERVER1CNTRL",
+			"PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000003",
+			"HostName": "homeserver",
+			"DNSName": "homeserver.example-tailnet.ts.net.",
+			"OS": "linux",
+			"UserID": 9999,
+			"TailscaleIPs": [
+				"100.64.0.3",
+				"fd7a:115c:a1e0::3"
+			],
+			"AllowedIPs": [],
+			"Addrs": null,
+			"CurAddr": "",
+			"Relay": "fra",
+			"PeerRelay": "",
+			"RxBytes": 0,
+			"TxBytes": 0,
+			"Created": "2026-01-02T03:04:05.000000006Z",
+			"LastWrite": "0001-01-01T00:00:00Z",
+			"LastSeen": "0001-01-01T00:00:00Z",
+			"LastHandshake": "0001-01-01T00:00:00Z",
+			"Online": true,
+			"ExitNode": false,
+			"ExitNodeOption": false,
+			"Active": true,
+			"PeerAPIURL": null,
+			"TaildropTarget": 0,
+			"NoFileSharingReason": "",
+			"InNetworkMap": true,
+			"InMagicSock": true,
+			"InEngine": true,
+			"KeyExpiry": "2027-06-01T00:00:00Z",
+			"Tags": [
+				"tag:server",
+				"tag:home"
+			],
+			"sshHostKeys": [
+				"ssh-ed25519 AAAAC3NzaFAKE"
+			],
+			"PrimaryRoutes": [
+				"192.0.2.0/24"
+			]
+		},
+		"nodekey:0000000000000000000000000000000000000000000000000000000000000004": {
+			"ID": "nCAROLMAC1CNTRL",
+			"PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000004",
+			"HostName": "Carol's MacBook",
+			"DNSName": "carols-macbook.other-tailnet.ts.net.",
+			"OS": "macOS",
+			"UserID": 3003,
+			"TailscaleIPs": [
+				"100.64.0.4"
+			],
+			"AllowedIPs": [],
+			"Addrs": null,
+			"CurAddr": "",
+			"Relay": "nyc",
+			"PeerRelay": "100.64.0.9:7777:12",
+			"RxBytes": 0,
+			"TxBytes": 0,
+			"Created": "2026-01-02T03:04:05.000000006Z",
+			"LastWrite": "0001-01-01T00:00:00Z",
+			"LastSeen": "0001-01-01T00:00:00Z",
+			"LastHandshake": "0001-01-01T00:00:00Z",
+			"Online": true,
+			"ExitNode": false,
+			"ExitNodeOption": false,
+			"Active": true,
+			"PeerAPIURL": null,
+			"TaildropTarget": 0,
+			"NoFileSharingReason": "",
+			"InNetworkMap": true,
+			"InMagicSock": true,
+			"InEngine": true,
+			"KeyExpiry": "2027-06-01T00:00:00Z",
+			"AltSharerUserID": 2002
+		},
+		"nodekey:0000000000000000000000000000000000000000000000000000000000000005": {
+			"ID": "nBOBPHONE1CNTRL",
+			"PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000005",
+			"HostName": "Bob's iPhone",
+			"DNSName": "bobs-iphone.bob-tailnet.ts.net.",
+			"OS": "iOS",
+			"UserID": 2002,
+			"TailscaleIPs": [
+				"100.64.0.5"
+			],
+			"AllowedIPs": [],
+			"Addrs": null,
+			"CurAddr": "",
+			"Relay": "",
+			"PeerRelay": "",
+			"RxBytes": 0,
+			"TxBytes": 0,
+			"Created": "2026-01-02T03:04:05.000000006Z",
+			"LastWrite": "0001-01-01T00:00:00Z",
+			"LastSeen": "2026-12-01T00:00:00Z",
+			"LastHandshake": "0001-01-01T00:00:00Z",
+			"Online": false,
+			"ExitNode": false,
+			"ExitNodeOption": false,
+			"Active": false,
+			"PeerAPIURL": null,
+			"TaildropTarget": 0,
+			"NoFileSharingReason": "",
+			"InNetworkMap": true,
+			"InMagicSock": true,
+			"InEngine": true,
+			"KeyExpiry": "2027-06-01T00:00:00Z",
+			"ShareeNode": true
+		},
+		"nodekey:0000000000000000000000000000000000000000000000000000000000000006": {
+			"ID": "nPIXEL1CNTRL",
+			"PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000006",
+			"HostName": "Pixel",
+			"DNSName": "pixel.example-tailnet.ts.net.",
+			"OS": "android",
+			"UserID": 1001,
+			"TailscaleIPs": null,
+			"AllowedIPs": [],
+			"Addrs": null,
+			"CurAddr": "",
+			"Relay": "",
+			"PeerRelay": "",
+			"RxBytes": 0,
+			"TxBytes": 0,
+			"Created": "2026-01-02T03:04:05.000000006Z",
+			"LastWrite": "0001-01-01T00:00:00Z",
+			"LastSeen": "0001-01-01T00:00:00Z",
+			"LastHandshake": "0001-01-01T00:00:00Z",
+			"Online": false,
+			"ExitNode": false,
+			"ExitNodeOption": false,
+			"Active": false,
+			"PeerAPIURL": null,
+			"TaildropTarget": 0,
+			"NoFileSharingReason": "",
+			"InNetworkMap": true,
+			"InMagicSock": true,
+			"InEngine": true,
+			"KeyExpiry": "2027-06-01T00:00:00Z",
+			"CapMap": {
+				"minocorp.io/cap/openremote": [
+					{
+						"role": "view"
+					}
+				],
+				"https://tailscale.com/cap/funnel": null
+			}
+		}
+	},
+	"User": {
+		"1001": {
+			"ID": 1001,
+			"LoginName": "alice@example.com",
+			"DisplayName": "Alice Example",
+			"ProfilePicURL": ""
+		},
+		"2002": {
+			"ID": 2002,
+			"LoginName": "bob@example.com",
+			"DisplayName": "Bob Example",
+			"ProfilePicURL": "https://example.com/bob.png"
+		},
+		"3003": {
+			"ID": 3003,
+			"LoginName": "carol@example.org",
+			"DisplayName": "Carol Example"
+		},
+		"9999": {
+			"ID": 9999,
+			"LoginName": "tagged-devices",
+			"DisplayName": "Tagged Devices"
+		}
+	},
+	"ClientVersion": {
+		"RunningLatest": true
+	}
+}

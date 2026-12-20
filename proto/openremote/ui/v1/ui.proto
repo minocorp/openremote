@@ -1,0 +1,580 @@
+// OpenRemote shell ↔ core: every app (macOS, iOS, Windows, Linux) talks to the core with the same messages
+//
+// This file is the source of truth for the shapes the shell sees
+// - Shell → core: openremote_send(Intent), openremote_input(session, Input)
+// - Core → shell: FromCore through a callback
+// - The Linux app is Rust, so it exchanges the same messages as function calls without serialization
+//
+// Rules
+// - Sum types are oneofs. A case with no value is google.protobuf.Empty
+// - An empty message field means "none" (Option)
+// - Session IDs are uint64; device IDs are StableNodeID strings
+// - String keys derive mechanically from oneof field names
+
+syntax = "proto3";
+package openremote.ui.v1;
+
+import "google/protobuf/empty.proto";
+import "openremote/wire/v1/wire.proto";
+import "openremote/ipc/v1/ipc.proto";
+
+// ─── Core → shell ───────────────────────────────────────────────
+
+message FromCore {
+  oneof message {
+    AppState state = 1;          // Full snapshot on every change. Merged to at most 60 per second
+    Notice notice = 2;           // Shown as an OS notification
+    string open_url = 3;         // Help, a system settings item, or the Tailscale app
+    CursorUpdate cursor = 4;     // OS cursor over the session window
+  }
+}
+
+message AppState {
+  TailnetStatus tailnet = 1;
+  repeated Machine machines = 2;                // Home cards. Drawn in the order the core sorted them
+  repeated HiddenMachine hidden_machines = 3;   // "Not Reachable Yet" in the + menu
+  repeated SessionView sessions = 4;            // Viewer sessions that need a window. The shell opens a window for each new session and closes a removed session's window by shrinking it into its card
+  // In host, fields other than readiness, current, and approval_requests key_sha256 are wording input; empty when they reach the shell. Incoming sessions show in hosting.indicator and hosting.activity
+  openremote.ipc.v1.HostStatus host = 5;        // When this device is a host. Empty on iOS
+  Settings settings = 6;
+  Problem problem = 7;                          // Problem covering the whole screen (such as Tailscale off)
+  Setup setup = 8;                              // First-run question and host setup steps. Empty on iOS
+  Pairing pairing = 9;                          // Only without LocalAPI (iOS): adds a computer by QR or name
+  string language = 10;                         // Wording language the core chose. A file name in design/strings (en, ko). The shell uses wording in this language
+  HostingView hosting = 11;                     // Sentences for host. Only when host is set
+  HomeLayout home = 12;                         // The one thing to draw in the home window. The shell chooses by this value only
+}
+
+// Home window layout. Earlier wins: whole-screen problem, cards, add a computer, empty home
+enum HomeLayout {
+  HOME_LAYOUT_UNSPECIFIED = 0;   // Before the first state. Draws nothing
+  HOME_LAYOUT_PROBLEM = 1;       // Only the wording and remedy button of AppState.problem. Cards are not drawn even if present
+  HOME_LAYOUT_GRID = 2;          // Card grid of AppState.machines
+  HOME_LAYOUT_PAIRING = 3;       // No cards and no LocalAPI (iOS): add a computer with AppState.pairing
+  HOME_LAYOUT_EMPTY = 4;         // No cards: empty-home guidance, hidden_machines, install guidance
+}
+
+enum TailnetStatus {
+  TAILNET_STATUS_UNSPECIFIED = 0;
+  TAILNET_STATUS_READY = 1;
+  TAILNET_STATUS_NOT_INSTALLED = 2;
+  TAILNET_STATUS_STOPPED = 3;
+  TAILNET_STATUS_NEEDS_LOGIN = 4;
+  TAILNET_STATUS_UNAVAILABLE = 5;   // iOS: no LocalAPI
+}
+
+message Machine {
+  string id = 1;                          // StableNodeID
+  string name = 2;
+  openremote.wire.v1.Os os = 3;           // Wording input; empty when it reaches the shell
+  MachineStatus status = 4;               // Wording input; empty when it reaches the shell
+  string thumbnail_path = 5;              // Last screen as PNG. Empty if none
+  uint64 thumbnail_version = 6;           // Increases when the file at the same path changes
+  openremote.wire.v1.Busy busy = 7;       // When another device is connected: person, device, role, whether it is your own device. Wording input; empty when it reaches the shell
+  uint64 input_pulse = 8;                 // Presence.input_seq. On change, the person mark's ring ripples once
+  Problem problem = 9;                    // Wording and remedy button shown attached to the card when it is pressed
+  Intent primary_action = 10;             // Intent sent when the card is pressed. Empty means the card can't be pressed
+  CardFace card = 11;                     // Mark and sentence drawn on the card. The shell draws them as is
+  CardMenu menu = 12;                     // Context menu items
+  CardEnding ending = 13;                 // This computer's session ended and left wording. Shown attached to the card without a press
+}
+
+// Mark and sentence of one home card. With mark empty, drawn without a mark
+message CardFace {
+  oneof mark {
+    google.protobuf.Empty dimmed = 1;      // Off: dimmed
+    google.protobuf.Empty locked = 2;      // Lock. No thumbnail drawn
+    google.protobuf.Empty attention = 3;   // "!" mark. Pressing shows Machine.problem
+    CardPresence presence = 4;             // Another device is connected
+  }
+  string status = 5;    // Status text. Used as the context menu header, not on the card
+  string label = 6;     // Accessibility label: name, OS, status
+  string tooltip = 7;   // "{name} · {status}"
+}
+
+message CardPresence {
+  oneof face {
+    string initial = 1;                   // Another person: first letter of their name
+    openremote.wire.v1.Os device = 2;     // Your own device: device icon for this OS
+  }
+  bool ring = 3;                          // Draws a ring because the role is CONTROL
+}
+
+// Wording and remedy button an ended session left on the card. That session leaves sessions. The shell shows them in a popover attached to the card (a sheet on iPhone) and sends dismiss when the popover closes
+message CardEnding {
+  EndCause cause = 1;   // Sentence (title) and remedy button (remedy)
+  Intent dismiss = 2;   // Intent.dismiss_session for that session
+}
+
+// Card context menu. Empty items are not in the menu. Item names are the fixed strings card.menu.* and keyboard.*
+message CardMenu {
+  Intent view_only = 1;          // Connect view-only
+  Intent forget_host_key = 2;    // Forget host key. Only when a key is pinned
+  Intent forget_machine = 3;     // Remove from list. Only for computers remembered on a device without LocalAPI (iOS)
+}
+
+message MachineStatus {
+  oneof status {
+    Online online = 1;
+    Offline offline = 2;
+    google.protobuf.Empty checking = 3;
+  }
+  message Online {
+    Path path = 1;
+    uint32 rtt_ms = 2;
+  }
+  message Offline {
+    int64 last_seen_unix_s = 1;   // 0 means unknown
+  }
+}
+
+enum Path {
+  PATH_UNSPECIFIED = 0;
+  PATH_DIRECT = 1;
+  PATH_PEER_RELAY = 2;
+  PATH_DERP = 3;
+}
+
+message HiddenMachine {
+  string id = 1;
+  string name = 2;
+  openremote.wire.v1.Os os = 3;
+  DenyHint hint = 4;   // Wording input; empty when it reaches the shell
+  Remedy remedy = 5;   // Remedy button for the reason wording (same as Problem.not_allowed)
+  string title = 6;    // Reason sentence (title of Problem.not_allowed)
+  string reason = 7;   // Short reason on the list row (deny_hint.*.short)
+}
+
+message SessionView {
+  uint64 id = 1;
+  string machine = 2;                                      // Machine.id
+  SessionPhase phase = 3;
+  openremote.wire.v1.Role role = 4;                        // Wording input; empty when it reaches the shell. View-only state is in tools.view_only
+  repeated openremote.wire.v1.Display displays = 5;
+  uint32 active_display = 6;
+  Path path = 7;                                           // Wording input; empty when it reaches the shell
+  Problem notice = 8;                                      // Shown over the session (such as relay path or view-only)
+  repeated openremote.wire.v1.FileEntry incoming_files = 9;  // Files copied on the host. Wording input; empty when it reaches the shell. The list is in incoming, the count in tools.files_badge
+  repeated Transfer transfers = 10;                        // File transfers in progress or refused. The shell draws only refused ones, one row each
+  KeyboardPrefs keyboard = 11;
+  bool full_keyboard = 12;
+  SessionStats stats = 13;                                 // Changes every second. Wording input; empty when it reaches the shell. The connection status popover and stats overlay read connection
+  bool ctrl_alt_del = 14;                                  // Puts Send Ctrl+Alt+Del in the keyboard menu (when controlling a Windows host)
+  string screen_label = 15;                                // Accessibility label of the remote screen
+  StageView stage = 16;                                    // Sentence and backdrop shown over the screen for the current stage
+  SessionToolbar tools = 17;                               // Toolbar buttons and their names
+  repeated StatRow connection = 18;                        // Rows of the connection status popover. Drawn top down
+  repeated FileRow incoming = 19;                          // Rows for incoming_files. Same order
+  string title = 20;                                       // Window title: computer name
+  string thumbnail_path = 21;                              // Last screen PNG of that computer (Machine.thumbnail_path). Empty if none
+  uint64 thumbnail_version = 22;                           // Machine.thumbnail_version
+  FilesProgress files_progress = 23;                       // The single bar in the file list. Empty when no file is moving
+  Intent close = 24;                                       // Intent sent on window close or on the stage's Cancel or Disconnect. cancel_connect while connecting, disconnect once the screen shows
+  InputCapture capture = 25;                               // Input the shell captures and sends now
+}
+
+// How much input the session window captures. Only when the screen shows and control is allowed
+enum InputCapture {
+  INPUT_CAPTURE_UNSPECIFIED = 0;     // Captures nothing: connecting, reconnecting, view-only
+  INPUT_CAPTURE_WINDOW = 1;          // Sends keys, buttons, scrolls, and pointer moves that reach the window
+  INPUT_CAPTURE_FULL_KEYBOARD = 2;   // WINDOW plus system shortcuts (full keyboard)
+}
+
+// Progress bar in the file list. Sums all transfers not refused and not yet finished
+message FilesProgress {
+  string title = 1;         // What is moving. The name if one, the count if several
+  uint64 done_bytes = 2;
+  uint64 total_bytes = 3;   // Greater than 0
+}
+
+// Stage display over the session screen. SessionPhase decides which box to draw
+message StageView {
+  string text = 1;              // Progress label, question, or guidance. The screen reader reads it on change
+  ApprovalCode code = 2;        // Approval code. Only while awaiting approval
+  StageBackdrop backdrop = 3;   // How the last screen sits behind
+}
+
+enum StageBackdrop {
+  STAGE_BACKDROP_UNSPECIFIED = 0;
+  STAGE_BACKDROP_CLEAR = 1;     // As is
+  STAGE_BACKDROP_BLURRED = 2;   // Blurred: a question is shown
+  STAGE_BACKDROP_FADED = 3;     // Faded: reconnecting
+}
+
+// Approval code a person reads and compares
+message ApprovalCode {
+  string grouped = 1;   // Digits spaced in groups of three
+  string spoken = 2;    // Sentence for the screen reader
+}
+
+// Session toolbar. Buttons with empty names are absent
+message SessionToolbar {
+  string display = 1;          // Display button name. With two or more displays, the current display's number is attached
+  uint32 display_number = 2;   // Number on the button. 0 with one display
+  string files = 3;            // Files button name. Empty when view-only
+  uint32 files_badge = 4;      // Number on the files button. 0 means none
+  bool keyboard = 5;           // Shows the keyboard button (when controlling). Its name is the fixed string session.tools.keyboard
+  bool view_only = 6;          // Shows the view-only mark
+}
+
+message StatRow {
+  string label = 1;
+  string value = 2;
+  string detail = 3;   // One line under the value. Empty if none
+}
+
+message FileRow {
+  string name = 1;   // Last path component
+  string size = 2;   // Empty for folders
+}
+
+// Most recent session statistics
+message SessionStats {
+  uint32 rtt_ms = 1;
+  Path path = 2;
+  uint64 bitrate_bps = 3;
+  uint32 fps = 4;
+  uint32 loss_permille = 5;
+  openremote.wire.v1.Codec codec = 6;
+  openremote.wire.v1.Size pixel_size = 7;
+  LatencySplit latency = 8;   // Breakdown from input to screen. Empty means not known yet
+}
+
+message LatencySplit {
+  uint64 host_us = 1;      // Capture and encode
+  uint64 network_us = 2;
+  uint64 decode_us = 3;
+  uint64 present_us = 4;
+}
+
+// Session phases from Starting to Reconnecting. Idle, Preconnecting, and Ready happen inside the card; ended sessions leave sessions (with wording, see Machine.ending)
+message SessionPhase {
+  oneof phase {
+    google.protobuf.Empty starting = 1;
+    google.protobuf.Empty authenticating = 2;
+    AwaitingApproval awaiting_approval = 3;
+    openremote.wire.v1.Busy awaiting_take_over = 4;   // Inner value is wording input; empty when it reaches the shell
+    google.protobuf.Empty streaming = 5;
+    google.protobuf.Empty reconnecting = 6;
+  }
+  reserved 7;
+  reserved "ended";
+  message AwaitingApproval {
+    string code = 1;   // 6 digits. Wording input; empty when it reaches the shell. The shell draws StageView.code
+  }
+}
+
+message EndCause {
+  oneof cause {           // Wording input; empty when it reaches the shell
+    Problem problem = 1;
+    openremote.wire.v1.EndReason reason = 2;
+  }
+  string by_device = 3;   // Name of the device that took over, on TAKEN_OVER. Wording input; empty when it reaches the shell
+  Remedy remedy = 4;      // Remedy button for the end reason. Present here even when ended by a problem
+  string title = 5;       // End reason sentence. Sessions that end silently (such as VIEWER_LEFT) don't reach the card
+}
+
+message Transfer {
+  uint64 id = 1;
+  bool incoming = 2;                              // Host → this device. Wording input; empty when it reaches the shell
+  string name = 3;                                // Name of the top-level item. Wording input; empty when it reaches the shell
+  uint64 done_bytes = 4;                          // Wording input; empty when it reaches the shell. Progress is in SessionView.files_progress
+  uint64 total_bytes = 5;                         // Wording input; empty when it reaches the shell
+  openremote.wire.v1.FileRefusal refusal = 6;     // When refused. Shown as a row in the file list
+  string title = 7;                               // Refusal sentence. Empty if not refused
+}
+
+message KeyboardPrefs {
+  bool swap_command_control = 1;       // Swaps ⌘ and Ctrl
+  bool caps_lock_switches_input = 2;   // Caps Lock toggles Korean/English input
+}
+
+message Settings {
+  bool save_last_screen = 1;   // Keeps the last screen as the card thumbnail
+  bool data_saver = 2;
+}
+
+// A problem the user sees. Each value has one string key and one remedy button
+// The core classifies wire values into these values
+message Problem {
+  // Wording input; empty when it reaches the shell. The shell knows there is a problem by whether this message is present
+  oneof problem {
+    // Tailscale
+    google.protobuf.Empty tailscale_not_installed = 1;
+    google.protobuf.Empty tailscale_stopped = 2;
+    google.protobuf.Empty tailscale_needs_login = 3;
+    // Before connecting
+    HostOffline host_offline = 4;
+    google.protobuf.Empty unattended_required = 5;     // Offline, and the last Welcome had UNATTENDED_OFF
+    DenyHint not_allowed = 6;                         // The viewer guesses the reason
+    google.protobuf.Empty host_disabled = 7;
+    google.protobuf.Empty host_key_changed = 8;
+    Side update_required = 9;
+    // Starting
+    openremote.wire.v1.Busy host_busy = 10;           // When takeover isn't possible. If it is, SessionPhase.awaiting_take_over
+    google.protobuf.Empty biometric_unsupported = 11; // The host requires a biometric check but this device has no key
+    google.protobuf.Empty biometric_invalid = 12;
+    google.protobuf.Empty approval_denied = 13;
+    google.protobuf.Empty approval_expired = 14;
+    openremote.wire.v1.PermissionKind permission_missing = 15;
+    google.protobuf.Empty locked_unviewable = 16;
+    google.protobuf.Empty host_needs_consent = 17;
+    google.protobuf.Empty capture_failed = 18;
+    google.protobuf.Empty no_usable_codec = 19;
+    // During a session
+    google.protobuf.Empty relayed = 20;               // When going through DERP. Peer relay is not a problem
+    google.protobuf.Empty connection_lost = 21;       // Couldn't resume within 30 seconds. Reconnecting is SessionPhase.reconnecting
+    // Host settings (IPC)
+    google.protobuf.Empty host_not_manageable = 22;   // This session or this user can't manage the host
+    // Classification failure
+    string unexpected = 23;                           // Diagnostic ID. This value means a missing classification, a bug
+    // Adding a computer (iOS, Pairing.problem)
+    google.protobuf.Empty pairing_code_invalid = 25;  // QR or link is not in openremote://pair form
+    google.protobuf.Empty name_not_found = 26;        // The entered name doesn't resolve to a Tailscale address
+    google.protobuf.Empty host_unreachable = 27;      // No answer from that address
+    google.protobuf.Empty pairing_key_mismatch = 28;  // The answering computer's key or StableNodeID differs from the QR
+  }
+  Remedy remedy = 24;                                 // Remedy button for this problem. Empty means no button
+  string title = 29;                                  // Problem sentence. Always set on problems that reach the shell
+  message HostOffline {
+    int64 last_seen_unix_s = 1;   // 0 means unknown
+  }
+}
+
+// One remedy button for a problem or end reason. The core decides what it does
+message Remedy {
+  string label = 1;                          // Button string key, e.g. problem.host_offline.action. Wording input; empty when it reaches the shell
+  oneof action {
+    Intent send = 2;                         // Sends this intent
+    google.protobuf.Empty close = 3;         // The shell closes the wording
+    HostKeyDetails host_key = 4;             // Shows the fingerprint and lets the user remove the pin
+  }
+  string text = 5;                           // Button wording
+}
+
+message HostKeyDetails {
+  string pinned = 1;   // Host key fingerprint this device pinned (base64url). Compare with the fingerprint in host settings
+  Intent forget = 2;   // Remove the pin
+}
+
+// Host setup
+message Setup {
+  bool ask_hosting = 1;           // Shows the first-run question. The answer is Intent.answer_host_question
+  repeated SetupItem steps = 2;   // All steps for this device while allowing connections is on. Empty when off. The shell draws them as received in onboarding and in the permission rows of settings
+}
+
+// Screen for adding a computer on a device without LocalAPI (iOS): empty home and + menu
+message Pairing {
+  string name = 1;       // Computer being checked or last checked: name from the QR or the entered name. Wording input; empty when it reaches the shell
+  bool checking = 2;     // Checking now
+  Problem problem = 3;   // Why the last attempt failed. Kept until the next attempt
+  string status = 4;     // Sentence while checking. Otherwise empty
+}
+
+message SetupItem {
+  openremote.ipc.v1.SetupStep step = 1;
+  bool done = 2;
+  bool warning = 3;   // Shows a picture of the system warning before the press
+  Intent action = 4;  // Intent the step button sends
+  string title = 5;
+  string sentence = 6;
+  string button = 7;  // Step button name
+}
+
+// Sentences for the settings window and tray when this device is a host
+message HostingView {
+  string readiness = 1;                 // Readiness under the allow-connections row. Empty when off
+  string activity = 2;                  // Session connected now, or a sentence saying there is none. First row of the tray menu
+  repeated HostApproval approvals = 3;  // Same order as host.approval_requests
+  HostIndicator indicator = 4;          // Menu bar (macOS) or tray (Windows) icon and the menu's Disconnect
+}
+
+// Whether another device is connected to this device. An indicator that can't be hidden
+enum HostIndicator {
+  HOST_INDICATOR_UNSPECIFIED = 0;   // No host
+  HOST_INDICATOR_IDLE = 1;          // Nobody connected: usual icon. No Disconnect
+  HOST_INDICATOR_CONNECTED = 2;     // A device is viewing or controlling: changed icon, activity as tooltip and first menu row, Disconnect (Intent.end_remote_session)
+}
+
+message HostApproval {
+  string title = 1;   // Who is trying to connect from which device
+  ApprovalCode code = 2;
+}
+
+enum Side {
+  SIDE_UNSPECIFIED = 0;
+  SIDE_VIEWER = 1;   // This device needs an update
+  SIDE_HOST = 2;
+}
+
+message DenyHint {
+  oneof hint {
+    HostTagged host_tagged = 1;
+    string other_owner = 2;                 // Display name of that device's owner
+    google.protobuf.Empty unknown = 3;
+  }
+  message HostTagged {
+    repeated string tags = 1;
+    string grant = 2;   // One policy line (JSON). Intent.copy_grant puts this value on the clipboard
+  }
+}
+
+message Notice {
+  // Wording input; empty when it reaches the shell. The shell ignores the notice kind and shows it by the fields below
+  oneof notice {
+    MachineOnline machine_online = 1;                          // Intent.notify_when_online
+    openremote.ipc.v1.ApprovalRequest approval_requested = 2;  // macOS host. Windows and Linux too; on Linux the daemon notifies if the app isn't running
+    TransferDone transfer_done = 3;
+  }
+  string title = 4;                    // Notice title. Always set on notices the core sends
+  string id = 5;                       // What the notice is about. A new notice with the same value replaces the earlier one. Always set, at most 64 characters
+  bool urgent = 6;                     // Needs a person's answer: shown with high priority and sound
+  repeated NoticeAction actions = 7;   // Notice buttons, placed in this order
+  message MachineOnline {
+    string machine = 1;
+    string name = 2;    // Wording input; empty when it reaches the shell
+  }
+  message TransferDone {
+    uint64 session = 1;
+    uint32 files = 2;   // Wording input; empty when it reaches the shell
+  }
+}
+
+// One notice button
+message NoticeAction {
+  string label = 1;   // Button string key. Wording input; empty when it reaches the shell
+  Intent send = 2;    // Intent sent on press
+  string text = 3;    // Button wording
+}
+
+message CursorUpdate {
+  uint64 session = 1;
+  oneof update {
+    openremote.wire.v1.CursorShape shape = 2;   // New shape. The shell remembers it by id
+    openremote.wire.v1.CursorSet set = 3;       // Use the shape with this id. Only this value decides visibility
+    SurfacePoint moved = 4;                     // The host moved the cursor. The shell moves the OS cursor there
+  }
+}
+
+// Pixel coordinates on the session surface. Origin is top left. The core converts them to remote display coordinates
+message SurfacePoint {
+  float x = 1;
+  float y = 2;
+}
+
+// ─── Shell → core ───────────────────────────────────────────────
+
+message Intent {
+  oneof intent {
+    Visibility visibility = 1;              // Whether the app is in front and the home is visible. On every change
+    string focus_machine = 2;               // Pointer hover, keyboard focus. Empty means none. The core decides on preconnecting
+    string connect = 3;
+    string connect_view_only = 4;
+    uint64 cancel_connect = 5;
+    uint64 take_over = 6;
+    uint64 disconnect = 7;
+    SwitchDisplay switch_display = 8;
+    SessionFlag set_follow_window = 9;
+    SessionFlag set_separate_display = 10;
+    SessionFlag set_full_keyboard = 11;
+    SetKeyboardPrefs set_keyboard_prefs = 12;
+    uint64 send_ctrl_alt_del = 13;
+    SendFiles send_files = 14;
+    ReceiveFiles receive_files = 15;
+    PasteToRemote paste_to_remote = 16;     // Content received by the iOS paste button
+    string copy_grant = 17;                 // One policy line for a tagged host, to the clipboard
+    string forget_host_key = 18;
+    string notify_when_online = 19;
+    bool set_host_enabled = 20;
+    openremote.ipc.v1.SetupStep run_setup_step = 21;
+    openremote.ipc.v1.SetupStep mark_setup_step_done = 22;   // Step with no API to check it (macOS Remote Desktop item)
+    DecideApproval decide_approval = 23;
+    bytes remove_approved_device = 24;      // SHA-256 of the biometric public key
+    google.protobuf.Empty end_remote_session = 25;
+    Settings set_settings = 26;
+    openremote.ipc.v1.HostSettings set_host_settings = 27;
+    google.protobuf.Empty retry_discovery = 28;
+    google.protobuf.Empty copy_diagnostics = 29;
+    string open_help = 30;                  // String key. The core answers with FromCore.open_url
+    uint64 dismiss_session = 31;            // Clears an ended session's wording: the card's ending disappears. Does nothing for a session that hasn't ended
+    bool answer_host_question = 32;         // Answer to the first-run question. true also turns on allowing connections
+    string pair = 33;                       // QR or pasted openremote://pair?… link. Only without LocalAPI
+    string add_machine_by_name = 34;        // MagicDNS name a person typed. Only without LocalAPI
+    string forget_machine = 35;             // Forgets a remembered computer: name, address, pin, keyboard prefs, thumbnail
+  }
+}
+
+message Visibility {
+  bool app_active = 1;     // The app is in front. The core rechecks permission status
+  bool home_visible = 2;   // The home is visible. The core runs discovery and watching
+}
+
+message SwitchDisplay {
+  uint64 session = 1;
+  uint32 display = 2;
+}
+
+message SessionFlag {
+  uint64 session = 1;
+  bool on = 2;
+}
+
+message SetKeyboardPrefs {
+  string machine = 1;
+  KeyboardPrefs prefs = 2;
+}
+
+message SendFiles {
+  uint64 session = 1;
+  repeated string paths = 2;   // Files the user picked or dropped
+}
+
+message ReceiveFiles {
+  uint64 session = 1;
+  string folder = 2;           // Save location the user picked
+}
+
+message PasteToRemote {
+  uint64 session = 1;
+  repeated PasteItem items = 2;
+}
+
+message PasteItem {
+  openremote.wire.v1.ClipboardFormat format = 1;
+  bytes data = 2;
+}
+
+message DecideApproval {
+  bytes key_sha256 = 1;
+  bool approve = 2;
+}
+
+// Sent with openremote_input. Goes to that session's input queue, bypassing app state
+// The shell sends OS values as is. The core does HID mapping, keyboard prefs, repeat dropping, pointer coalescing, and coordinate mapping
+message Input {
+  oneof input {
+    Key key = 1;
+    Button button = 2;
+    Scroll scroll = 3;
+    SurfacePoint pointer = 4;                  // Pointer move
+    string text = 5;                           // iPhone soft keyboard
+    google.protobuf.Empty release_all = 6;     // The window lost focus
+  }
+  message Key {
+    uint32 code = 1;    // This OS's key code: macOS virtual key code, iPad HID usage, Windows scan code (with extended bit), Linux evdev
+    bool down = 2;
+    bool repeat = 3;    // OS auto-repeat. The core drops it
+  }
+  message Button {
+    openremote.wire.v1.ButtonKind button = 1;
+    bool down = 2;
+    SurfacePoint at = 3;
+  }
+  message Scroll {
+    float dx = 1;       // Value as is, with the OS scroll direction setting applied
+    float dy = 2;
+    openremote.wire.v1.ScrollUnit unit = 3;
+    openremote.wire.v1.ScrollPhase phase = 4;
+    SurfacePoint at = 5;
+  }
+}

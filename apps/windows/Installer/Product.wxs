@@ -1,0 +1,99 @@
+<Wix
+    xmlns="http://wixtoolset.org/schemas/v4/wxs"
+    xmlns:fw="http://wixtoolset.org/schemas/v4/wxs/firewall">
+  <Package
+      Name="OpenRemote"
+      Manufacturer="minocorp"
+      Version="$(Version)"
+      UpgradeCode="BD3BE289-34ED-4D9E-AE20-88C5E3FE7916"
+      Scope="perMachine"
+      Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="OpenRemote.ico" SourceFile="!(bindpath.app)\generated\OpenRemote.ico" />
+    <Property Id="ARPPRODUCTICON" Value="OpenRemote.ico" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="OpenRemote" />
+    </StandardDirectory>
+
+    <Feature Id="OpenRemote">
+      <ComponentGroupRef Id="App" />
+      <ComponentGroupRef Id="Host" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="App" Directory="INSTALLFOLDER">
+      <Files Include="!(bindpath.app)\**" />
+      <Component Id="LoginItem">
+        <RegistryValue
+            Root="HKLM"
+            Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
+            Name="OpenRemote"
+            Type="string"
+            Value="&quot;[INSTALLFOLDER]OpenRemote.exe&quot; --background"
+            KeyPath="yes" />
+      </Component>
+      <Component Id="StartMenu" Directory="ProgramMenuFolder">
+        <Shortcut
+            Id="StartMenuShortcut"
+            Name="OpenRemote"
+            Target="[INSTALLFOLDER]OpenRemote.exe"
+            WorkingDirectory="INSTALLFOLDER"
+            Icon="OpenRemote.ico" />
+        <RegistryValue
+            Root="HKLM"
+            Key="SOFTWARE\minocorp\OpenRemote"
+            Name="StartMenuShortcut"
+            Type="integer"
+            Value="1"
+            KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="Host" Directory="INSTALLFOLDER">
+      <Component Id="Service">
+        <File Id="Hostd" Source="!(bindpath.native)\openremote-hostd.exe" KeyPath="yes">
+          <fw:FirewallException
+              Id="Quic"
+              Name="OpenRemote"
+              Protocol="udp"
+              Port="41900"
+              Profile="all">
+            <fw:RemoteAddress Value="100.64.0.0/10" />
+            <fw:RemoteAddress Value="fd7a:115c:a1e0::/48" />
+          </fw:FirewallException>
+        </File>
+        <ServiceInstall
+            Name="OpenRemote"
+            DisplayName="OpenRemote"
+            Description="Lets your other devices view and control this computer over Tailscale."
+            Type="ownProcess"
+            Start="auto"
+            ErrorControl="normal"
+            Account="LocalSystem"
+            Arguments="service"
+            Vital="yes">
+          <ServiceConfigFailureActions OnInstall="yes" OnReinstall="yes" ResetPeriod="86400">
+            <Failure Action="restartService" Delay="5000" />
+            <Failure Action="restartService" Delay="5000" />
+            <Failure Action="restartService" Delay="5000" />
+          </ServiceConfigFailureActions>
+        </ServiceInstall>
+        <ServiceControl Id="ServiceControl" Name="OpenRemote" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+      </Component>
+      <Component Id="SecureAttention">
+        <RegistryValue
+            Root="HKLM"
+            Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"
+            Name="SoftwareSASGeneration"
+            Type="integer"
+            Value="1"
+            KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

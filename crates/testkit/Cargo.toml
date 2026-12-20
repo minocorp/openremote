@@ -1,0 +1,23 @@
+[package]
+name = "openremote-testkit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+openremote-media.workspace = true
+openremote-proto.workspace = true
+parking_lot.workspace = true
+png.workspace = true
+quinn.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+rcgen.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,14 @@
+<UserControl
+    x:Class="OpenRemote.App.Views.ProblemPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="360" Spacing="12">
+        <TextBlock x:Name="Heading" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+        <StackPanel x:Name="HostKey" Spacing="4" Visibility="Collapsed">
+            <TextBlock x:Name="PinnedLabel" Style="{StaticResource CaptionTextBlockStyle}" />
+            <TextBlock x:Name="Pinned" FontFamily="Consolas" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+            <Button x:Name="ForgetButton" Click="OnForget" />
+        </StackPanel>
+        <Button x:Name="ActionButton" HorizontalAlignment="Right" Style="{StaticResource AccentButtonStyle}" Click="OnAction" />
+    </StackPanel>
+</UserControl>

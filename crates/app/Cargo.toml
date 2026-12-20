@@ -1,0 +1,38 @@
+[package]
+name = "openremote-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+in-process-host = ["dep:openremote-host"]
+
+[dependencies]
+bytes.workspace = true
+futures.workspace = true
+openremote-auth.workspace = true
+openremote-host = { workspace = true, optional = true }
+openremote-ipc.workspace = true
+openremote-media.workspace = true
+openremote-proto.workspace = true
+openremote-store.workspace = true
+openremote-tailnet.workspace = true
+openremote-text.workspace = true
+openremote-viewer.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+quinn.workspace = true
+openremote-host.workspace = true
+openremote-store = { workspace = true, features = ["testing"] }
+openremote-testkit.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,140 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "readiness": "READINESS_READY",
+    "settings": {
+      "requireBiometric": true,
+      "lockOnEnd": false
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "machines": [
+    {
+      "id": "nGamePcCNTRL",
+      "name": "게임 PC",
+      "os": "OS_WINDOWS",
+      "status": {
+        "online": {
+          "path": "PATH_PEER_RELAY",
+          "rttMs": 9
+        }
+      },
+      "primaryAction": {
+        "connect": "nGamePcCNTRL"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nGamePcCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nGamePcCNTRL"
+        }
+      },
+      "thumbnailPath": "thumbnails/explorer.png",
+      "thumbnailVersion": "3"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "7",
+      "machine": "nGamePcCNTRL",
+      "phase": {
+        "streaming": {}
+      },
+      "role": "ROLE_CONTROL",
+      "displays": [
+        {
+          "id": 1,
+          "name": "내장 디스플레이",
+          "pixelSize": {
+            "width": 2560,
+            "height": 1600
+          },
+          "logicalSize": {
+            "width": 1280,
+            "height": 800
+          },
+          "scaleMilli": 2000,
+          "refreshMillihz": 60000,
+          "primary": true,
+          "kind": "DISPLAY_KIND_PHYSICAL"
+        }
+      ],
+      "activeDisplay": 1,
+      "path": "PATH_DIRECT",
+      "keyboard": {
+        "swapCommandControl": true,
+        "capsLockSwitchesInput": true
+      },
+      "fullKeyboard": true,
+      "stats": {
+        "rttMs": 4,
+        "path": "PATH_DIRECT",
+        "bitrateBps": "18000000",
+        "fps": 60,
+        "lossPermille": 1,
+        "codec": "CODEC_HEVC",
+        "pixelSize": {
+          "width": 2560,
+          "height": 1600
+        },
+        "latency": {
+          "hostUs": "6000",
+          "networkUs": "4000",
+          "decodeUs": "3000",
+          "presentUs": "5000"
+        }
+      },
+      "ctrlAltDel": true,
+      "close": {
+        "disconnect": "7"
+      },
+      "capture": "INPUT_CAPTURE_FULL_KEYBOARD"
+    }
+  ],
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        }
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        }
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "done": true,
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        }
+      }
+    ]
+  }
+}

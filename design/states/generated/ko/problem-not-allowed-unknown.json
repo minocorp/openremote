@@ -1,0 +1,84 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "hiddenMachines": [
+    {
+      "id": "nUnknownCNTRL",
+      "name": "NAS",
+      "os": "OS_LINUX",
+      "remedy": {
+        "send": {
+          "openHelp": "problem.not_allowed.unknown"
+        },
+        "text": "방법 보기"
+      },
+      "title": "이 컴퓨터에 들어갈 권한이 없어요",
+      "reason": "권한 없음"
+    }
+  ],
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "settings": {
+      "requireBiometric": true
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        },
+        "title": "화면 기록",
+        "sentence": "다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요",
+        "button": "허용…"
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        },
+        "title": "손쉬운 사용",
+        "sentence": "다른 기기에서 조작하려면 손쉬운 사용을 허용해 주세요",
+        "button": "허용…"
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "done": true,
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        },
+        "title": "원격 데스크톱",
+        "sentence": "사람이 없을 때도 접속하려면 시스템 설정에서 원격 데스크톱을 켜 주세요",
+        "button": "했어요"
+      }
+    ]
+  },
+  "language": "ko",
+  "hosting": {
+    "readiness": "준비됨",
+    "activity": "들어와 있는 기기 없음",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_EMPTY"
+}

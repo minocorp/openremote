@@ -1,0 +1,17 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "machines": [],
+  "pairing": {
+    "problem": {
+      "pairingCodeInvalid": {},
+      "remedy": {
+        "label": "problem.pairing_code_invalid.action",
+        "close": {}
+      }
+    }
+  }
+}

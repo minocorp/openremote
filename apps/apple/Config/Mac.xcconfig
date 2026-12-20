@@ -1,0 +1,9 @@
+#include "App.xcconfig"
+
+SDKROOT = macosx
+SUPPORTED_PLATFORMS = macosx
+ENABLE_HARDENED_RUNTIME = YES
+CODE_SIGN_ENTITLEMENTS[config=Release] = Config/Mac.entitlements
+INFOPLIST_FILE = Config/Mac-Info.plist
+COMBINE_HIDPI_IMAGES = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks

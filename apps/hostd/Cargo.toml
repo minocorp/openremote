@@ -1,0 +1,40 @@
+[package]
+name = "openremote-hostd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+futures.workspace = true
+openremote-host.workspace = true
+openremote-ipc.workspace = true
+openremote-media.workspace = true
+openremote-proto.workspace = true
+openremote-store.workspace = true
+openremote-text.workspace = true
+parking_lot.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "sync", "macros", "time"] }
+tracing.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+openremote-platform-linux.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+tracing-subscriber.workspace = true
+zbus = { version = "6.7.0", default-features = false, features = ["tokio", "proxy"] }
+
+[target.'cfg(windows)'.dependencies]
+openremote-platform-windows.workspace = true
+tracing-subscriber.workspace = true
+windows-service = "0.8.1"
+
+[dev-dependencies]
+openremote-store = { workspace = true, features = ["testing"] }
+openremote-tailnet.workspace = true
+openremote-testkit.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

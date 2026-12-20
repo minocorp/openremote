@@ -1,0 +1,85 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/apple/bridge", "apps/windows/bridge", "apps/hostd", "apps/linux", "xtask"]
+exclude = ["crates/fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+openremote-proto = { path = "crates/proto" }
+openremote-media = { path = "crates/media" }
+openremote-transport = { path = "crates/transport" }
+openremote-tailnet = { path = "crates/tailnet" }
+openremote-auth = { path = "crates/auth" }
+openremote-store = { path = "crates/store" }
+openremote-host = { path = "crates/host" }
+openremote-viewer = { path = "crates/viewer" }
+openremote-app = { path = "crates/app" }
+openremote-ipc = { path = "crates/ipc" }
+openremote-text = { path = "crates/text" }
+openremote-remote = { path = "crates/remote" }
+openremote-ffi = { path = "crates/ffi" }
+openremote-testkit = { path = "crates/testkit" }
+openremote-platform-apple = { path = "crates/platform-apple" }
+openremote-platform-windows = { path = "crates/platform-windows" }
+openremote-platform-linux = { path = "crates/platform-linux" }
+
+base64 = "0.23.1"
+bytes = "1.12.2"
+futures = "0.3.34"
+http = "1.6.0"
+http-body-util = "0.1.5"
+hyper = { version = "1.13.1", features = ["client", "http1"] }
+hyper-util = { version = "0.1.22", features = ["tokio"] }
+parking_lot = "0.13.0"
+png = "0.18.1"
+postcard = { version = "1.2.0", features = ["use-std"] }
+proc-macro2 = "1.0.107"
+prost = "0.14.6"
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring", "log"] }
+quinn-proto = { version = "0.11.19", default-features = false, features = ["rustls-ring"] }
+quote = "1.0.47"
+rcgen = { version = "0.14.12", default-features = false, features = ["crypto", "ring", "pem"] }
+reed-solomon-simd = "3.1.0"
+ring = "0.17.14"
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "logging"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+syn = { version = "2.0.119", features = ["full", "extra-traits"] }
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+toml = "1.2.3"
+tracing = "0.1.45"
+tracing-subscriber = "0.3.24"
+
+[workspace.lints.rust]
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+missing_safety_doc = "allow"
+must_use_candidate = "allow"
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"

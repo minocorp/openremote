@@ -1,0 +1,8 @@
+PRODUCT_NAME = OpenRemote
+PRODUCT_MODULE_NAME = OpenRemote
+PRODUCT_BUNDLE_IDENTIFIER = io.minocorp.openremote
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_CFBundleDisplayName = OpenRemote
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.utilities
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ENABLE_PREVIEWS = YES

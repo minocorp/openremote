@@ -1,0 +1,175 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nPresenceMineViewCNTRL",
+      "name": "내 기기가 보는 중",
+      "thumbnailPath": "../../thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "primaryAction": {
+        "connect": "nPresenceMineViewCNTRL"
+      },
+      "card": {
+        "presence": {
+          "device": "OS_MACOS"
+        },
+        "status": "Viewed from your MacBook Air",
+        "label": "내 기기가 보는 중, Windows, Viewed from your MacBook Air",
+        "tooltip": "내 기기가 보는 중 · Viewed from your MacBook Air"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nPresenceMineViewCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nPresenceMineViewCNTRL"
+        }
+      }
+    },
+    {
+      "id": "nPresenceMineControlCNTRL",
+      "name": "내 기기가 조작 중",
+      "thumbnailPath": "../../thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "inputPulse": "17",
+      "primaryAction": {
+        "connect": "nPresenceMineControlCNTRL"
+      },
+      "card": {
+        "presence": {
+          "device": "OS_MACOS",
+          "ring": true
+        },
+        "status": "Controlled from your MacBook Air",
+        "label": "내 기기가 조작 중, Windows, Controlled from your MacBook Air",
+        "tooltip": "내 기기가 조작 중 · Controlled from your MacBook Air"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nPresenceMineControlCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nPresenceMineControlCNTRL"
+        }
+      }
+    },
+    {
+      "id": "nPresenceOtherViewCNTRL",
+      "name": "다른 사람이 보는 중",
+      "thumbnailPath": "../../thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "primaryAction": {
+        "connect": "nPresenceOtherViewCNTRL"
+      },
+      "card": {
+        "presence": {
+          "initial": "민"
+        },
+        "status": "Viewed from 민수’s iPad",
+        "label": "다른 사람이 보는 중, Windows, Viewed from 민수’s iPad",
+        "tooltip": "다른 사람이 보는 중 · Viewed from 민수’s iPad"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nPresenceOtherViewCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nPresenceOtherViewCNTRL"
+        }
+      }
+    },
+    {
+      "id": "nPresenceOtherControlCNTRL",
+      "name": "다른 사람이 조작 중",
+      "thumbnailPath": "../../thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "inputPulse": "99",
+      "primaryAction": {
+        "connect": "nPresenceOtherControlCNTRL"
+      },
+      "card": {
+        "presence": {
+          "initial": "민",
+          "ring": true
+        },
+        "status": "Controlled from 민수’s iPad",
+        "label": "다른 사람이 조작 중, Windows, Controlled from 민수’s iPad",
+        "tooltip": "다른 사람이 조작 중 · Controlled from 민수’s iPad"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nPresenceOtherControlCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nPresenceOtherControlCNTRL"
+        }
+      }
+    }
+  ],
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "settings": {
+      "requireBiometric": true
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        },
+        "title": "Screen Recording",
+        "sentence": "Allow screen recording so your other devices can see this screen",
+        "button": "Allow…"
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        },
+        "title": "Accessibility",
+        "sentence": "Allow Accessibility so your other devices can control this computer",
+        "button": "Allow…"
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "done": true,
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        },
+        "title": "Remote Desktop",
+        "sentence": "To connect when nobody is here, turn on Remote Desktop in System Settings",
+        "button": "Done It"
+      }
+    ]
+  },
+  "language": "en",
+  "hosting": {
+    "readiness": "Ready",
+    "activity": "No devices connected",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID"
+}

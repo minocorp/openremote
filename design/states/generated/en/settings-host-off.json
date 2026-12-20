@@ -1,0 +1,41 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "card": {
+        "status": "Direct · 4 ms",
+        "label": "Mac mini, macOS, Direct · 4 ms",
+        "tooltip": "Mac mini · Direct · 4 ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      }
+    }
+  ],
+  "host": {
+    "backend": "BACKEND_MACOS",
+    "settings": {}
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "setup": {},
+  "language": "en",
+  "hosting": {
+    "activity": "No devices connected",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID"
+}

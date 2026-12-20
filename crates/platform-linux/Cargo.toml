@@ -1,0 +1,55 @@
+[package]
+name = "openremote-platform-linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+openremote-media.workspace = true
+openremote-proto.workspace = true
+openremote-store.workspace = true
+png.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { version = "0.14.3", default-features = false, features = ["tokio", "screencast", "remote_desktop", "clipboard", "inhibit"] }
+drm = "0.15.0"
+evdev = "0.13.2"
+ffmpeg-sys-next = { version = "9.1.1", default-features = false, features = ["avcodec"] }
+futures.workspace = true
+gdk4-x11 = "0.11.5"
+gtk4 = { version = "0.11.5", features = ["v4_14"] }
+khronos-egl = { version = "6.0.0", features = ["dynamic"] }
+libloading = "0.9.1"
+nix = { version = "0.30.1", default-features = false, features = ["user"] }
+openremote-ipc.workspace = true
+openremote-tailnet.workspace = true
+pipewire = { version = "0.10.1", features = ["v0_3_65"] }
+reis = "0.7.1"
+rustix = { version = "1.1.6", features = ["event", "fs", "mm", "net", "pipe", "process", "thread", "time"] }
+tokio = { workspace = true, features = ["rt", "net", "io-util", "sync", "time", "macros"] }
+tracing.workspace = true
+tracing-journald = "0.3.2"
+vulkanalia = { version = "0.35.0", features = ["libloading"] }
+wayland-client = "0.31.15"
+wayland-protocols = { version = "0.32.13", features = ["client", "staging", "unstable"] }
+wayland-protocols-misc = { version = "0.3.12", features = ["client"] }
+wayland-protocols-wlr = { version = "0.3.12", features = ["client"] }
+x11rb = { version = "0.14.0", features = ["shm", "damage", "xfixes", "xtest", "randr"] }
+xkbcommon = "0.9.0"
+zbus = { version = "6.7.0", default-features = false, features = ["tokio", "proxy"] }
+
+[dev-dependencies]
+openremote-media = { workspace = true, features = ["keyframes"] }
+openremote-store = { workspace = true, features = ["testing"] }
+openremote-testkit.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,12 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "machines": [],
+  "pairing": {
+    "name": "Mac mini",
+    "checking": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true
+  },
+  "pairing": {
+    "problem": {
+      "remedy": {
+        "close": {},
+        "text": "닫기"
+      },
+      "title": "OpenRemote 연결 코드가 아니에요"
+    }
+  },
+  "language": "ko",
+  "home": "HOME_LAYOUT_PAIRING"
+}

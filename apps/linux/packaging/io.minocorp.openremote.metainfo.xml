@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.minocorp.openremote</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>OpenRemote</name>
+  <summary>See and control your computers over Tailscale</summary>
+  <summary xml:lang="ko">Tailscale로 내 컴퓨터를 보고 조작해요</summary>
+  <description>
+    <p>OpenRemote shows the computers on your tailnet and opens their screens. There is no server to run: the connection goes straight between your devices over Tailscale.</p>
+    <p xml:lang="ko">OpenRemote는 tailnet에 있는 컴퓨터를 보여 주고 그 화면을 열어요. 운영하는 서버 없이 Tailscale로 기기끼리 바로 연결해요.</p>
+  </description>
+  <launchable type="desktop-id">io.minocorp.openremote.desktop</launchable>
+  <url type="homepage">https://minocorp.io/openremote</url>
+  <developer id="io.minocorp">
+    <name>minocorp</name>
+  </developer>
+  <provides>
+    <binary>openremote</binary>
+  </provides>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+</component>

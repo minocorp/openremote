@@ -1,0 +1,18 @@
+[Unit]
+Description=OpenRemote host for machines without a desktop session
+After=network.target tailscaled.service
+
+[Service]
+Type=notify
+ExecStart=/usr/libexec/openremote-hostd --system
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=openremote
+RuntimeDirectoryMode=0755
+StateDirectory=openremote
+StateDirectoryMode=0700
+CacheDirectory=openremote
+CacheDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

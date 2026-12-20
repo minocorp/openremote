@@ -1,0 +1,26 @@
+{
+  "tailnet": "TAILNET_STATUS_STOPPED",
+  "host": {
+    "backend": "BACKEND_MACOS",
+    "settings": {}
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "problem": {
+    "remedy": {
+      "send": {
+        "openHelp": "problem.tailscale_stopped"
+      },
+      "text": "Open Tailscale"
+    },
+    "title": "Tailscale is turned off"
+  },
+  "setup": {},
+  "language": "en",
+  "hosting": {
+    "activity": "No devices connected",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_PROBLEM"
+}

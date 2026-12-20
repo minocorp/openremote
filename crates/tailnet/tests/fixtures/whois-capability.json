@@ -1,0 +1,52 @@
+{
+	"Node": {
+		"ID": 523456789,
+		"StableID": "nBOBLAPTOP1CNTRL",
+		"Name": "bobs-laptop.example-tailnet.ts.net.",
+		"User": 2002,
+		"Key": "nodekey:0000000000000000000000000000000000000000000000000000000000000002",
+		"KeyExpiry": "2027-06-01T00:00:00Z",
+		"Machine": "mkey:0000000000000000000000000000000000000000000000000000000000000000",
+		"DiscoKey": "discokey:0000000000000000000000000000000000000000000000000000000000000000",
+		"Addresses": [
+			"100.64.0.2/32",
+			"fd7a:115c:a1e0::2/128"
+		],
+		"AllowedIPs": [
+			"100.64.0.2/32",
+			"fd7a:115c:a1e0::2/128"
+		],
+		"Endpoints": [
+			"192.0.2.2:41641"
+		],
+		"HomeDERP": 1,
+		"Hostinfo": {
+			"OS": "linux",
+			"Hostname": "bobs-laptop"
+		},
+		"Created": "2026-01-02T03:04:05Z",
+		"Cap": 130,
+		"Online": true,
+		"MachineAuthorized": true,
+		"ComputedName": "thinkpad",
+		"ComputedNameWithHost": "thinkpad"
+	},
+	"UserProfile": {
+		"ID": 2002,
+		"LoginName": "bob@example.com",
+		"DisplayName": "Bob Example"
+	},
+	"CapMap": {
+		"minocorp.io/cap/openremote": [
+			{
+				"role": "view"
+			},
+			{
+				"role": "control"
+			},
+			{
+				"role": "superuser"
+			}
+		]
+	}
+}

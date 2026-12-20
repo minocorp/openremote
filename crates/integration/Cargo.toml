@@ -1,0 +1,34 @@
+[package]
+name = "openremote-integration"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+openremote-ipc.workspace = true
+openremote-media = { workspace = true, features = ["remote"] }
+openremote-testkit.workspace = true
+postcard.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "io-std", "io-util"] }
+
+[dev-dependencies]
+arbitrary = { version = "1.5.0", features = ["derive"] }
+futures.workspace = true
+openremote-auth.workspace = true
+openremote-host.workspace = true
+openremote-proto.workspace = true
+openremote-store = { workspace = true, features = ["testing"] }
+openremote-tailnet.workspace = true
+openremote-transport.workspace = true
+openremote-viewer.workspace = true
+parking_lot.workspace = true
+quinn.workspace = true
+ring.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util", "process", "fs"] }
+
+[lints]
+workspace = true

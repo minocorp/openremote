@@ -1,0 +1,57 @@
+{
+	"Node": {
+		"ID": 223456789,
+		"StableID": "nKIOSK1CNTRL",
+		"Name": "kiosk.example-tailnet.ts.net.",
+		"User": 9999,
+		"Key": "nodekey:0000000000000000000000000000000000000000000000000000000000000002",
+		"KeyExpiry": "2027-06-01T00:00:00Z",
+		"Machine": "mkey:0000000000000000000000000000000000000000000000000000000000000000",
+		"DiscoKey": "discokey:0000000000000000000000000000000000000000000000000000000000000000",
+		"Addresses": [
+			"100.64.0.2/32",
+			"fd7a:115c:a1e0::2/128"
+		],
+		"AllowedIPs": [
+			"100.64.0.2/32",
+			"fd7a:115c:a1e0::2/128"
+		],
+		"Endpoints": [
+			"192.0.2.2:41641"
+		],
+		"HomeDERP": 1,
+		"Hostinfo": {
+			"OS": "linux",
+			"Hostname": "kiosk"
+		},
+		"Created": "2026-01-02T03:04:05Z",
+		"Cap": 130,
+		"Online": true,
+		"MachineAuthorized": true,
+		"ComputedName": "thinkpad",
+		"ComputedNameWithHost": "thinkpad",
+		"Tags": [
+			"tag:kiosk"
+		]
+	},
+	"UserProfile": {
+		"ID": 9999,
+		"LoginName": "tagged-devices",
+		"DisplayName": "Tagged Devices"
+	},
+	"CapMap": {
+		"minocorp.io/cap/openremote": [
+			{
+				"role": "control"
+			}
+		],
+		"tailscale.com/cap/drive": [
+			{
+				"shares": [
+					"*"
+				],
+				"access": "ro"
+			}
+		]
+	}
+}

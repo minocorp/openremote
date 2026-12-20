@@ -1,0 +1,432 @@
+[home]
+title = "컴퓨터"
+add = "컴퓨터 추가"
+hidden = "아직 접속할 수 없는 기기"
+install = "다른 기기에 설치하기…"
+empty = "다른 컴퓨터에도 설치하면 여기 나타나요"
+connect = "연결"
+card = "{name}, {os}, {status}"
+tooltip = "{name} · {status}"
+
+[pairing]
+title = "컴퓨터 추가"
+hint = "컴퓨터의 OpenRemote 설정에서 iPhone·iPad에서 연결을 여세요"
+scan = "코드 찍기"
+name = "컴퓨터 이름"
+add = "추가"
+checking = "{name} 확인하는 중…"
+
+[card]
+offline = "{ago} 꺼짐"
+offline_unknown = "꺼짐"
+locked = "잠겨 있음"
+
+[card.busy]
+view = "{user}의 {device}에서 보는 중"
+control = "{user}의 {device}에서 조작 중"
+mine_view = "내 {device}에서 보는 중"
+mine_control = "내 {device}에서 조작 중"
+device_view = "{device}에서 보는 중"
+device_control = "{device}에서 조작 중"
+
+[card.menu]
+view_only = "보기 전용으로 연결"
+forget_host_key = "호스트 키 잊기"
+forget_machine = "목록에서 지우기"
+
+[time]
+just_now = "방금"
+minute = "1분 전"
+minutes = "{count}분 전"
+hour = "1시간 전"
+hours = "{count}시간 전"
+day = "하루 전"
+days = "{count}일 전"
+
+[keyboard]
+swap_command_control = "⌘와 Ctrl 바꾸기"
+caps_lock_switches_input = "Caps Lock으로 한/영 전환"
+send_ctrl_alt_del = "Ctrl+Alt+Del 보내기"
+
+[machine.status]
+checking = "확인 중"
+
+[machine.status.online]
+direct = "바로 연결 · {rtt}ms"
+peer_relay = "가까운 중계 · {rtt}ms"
+derp = "중계 연결 · {rtt}ms"
+
+[os]
+macos = "macOS"
+ios = "iOS"
+ipados = "iPadOS"
+windows = "Windows"
+linux = "Linux"
+
+[path]
+direct = "바로 연결"
+peer_relay = "가까운 중계"
+derp = "중계 연결"
+
+[deny_hint.host_tagged]
+short = "정책 필요"
+
+[deny_hint.other_owner]
+short = "{owner}의 허용 필요"
+
+[deny_hint.unknown]
+short = "권한 없음"
+
+[problem.tailscale_not_installed]
+title = "Tailscale이 필요해요"
+action = "받기"
+
+[problem.tailscale_stopped]
+title = "Tailscale이 꺼져 있어요"
+action = "Tailscale 열기"
+
+[problem.tailscale_needs_login]
+title = "Tailscale에 로그인해야 해요"
+action = "Tailscale 열기"
+
+[problem.host_offline]
+title = "{name:이/가} 꺼져 있거나 잠자는 중이에요"
+action = "켜지면 알려주기"
+
+[problem.unattended_required]
+title = "{name}에서 Tailscale 무인 실행을 켜야 해요"
+action = "방법 보기"
+
+[problem.not_allowed.host_tagged]
+title = "{name}에 들어가려면 Tailscale 정책에 한 줄이 필요해요"
+action = "정책 복사"
+
+[problem.not_allowed.other_owner]
+title = "{owner}의 컴퓨터예요. {owner:이/가} 허용해야 들어갈 수 있어요"
+action = "방법 보기"
+
+[problem.not_allowed.unknown]
+title = "이 컴퓨터에 들어갈 권한이 없어요"
+action = "방법 보기"
+
+[problem.host_disabled]
+title = "{name}에서 접속 허용이 꺼져 있어요"
+action = "방법 보기"
+
+[problem.host_key_changed]
+title = "{name}의 신원이 바뀌었어요. 다시 설치한 게 아니라면 연결하지 마세요"
+action = "자세히"
+pinned = "저장된 신원"
+forget = "저장된 신원 지우기"
+
+[problem.update_required.viewer]
+title = "이 기기의 OpenRemote를 업데이트해야 해요"
+action = "업데이트"
+
+[problem.update_required.host]
+title = "{name}의 OpenRemote를 업데이트해야 해요"
+action = "방법 보기"
+
+[problem.host_busy]
+title = "{user}의 {device}에서 보는 중이에요"
+device_title = "{device}에서 보는 중이에요"
+action = "닫기"
+
+[problem.biometric_unsupported]
+title = "{name:은/는} 생체 인증이 되는 기기에서만 들어갈 수 있어요"
+action = "닫기"
+
+[problem.biometric_invalid]
+title = "생체 인증을 확인하지 못했어요"
+action = "다시 시도"
+
+[problem.approval_denied]
+title = "{name}에서 이 기기를 승인하지 않았어요"
+action = "닫기"
+
+[problem.approval_expired]
+title = "승인을 기다리다 시간이 지났어요"
+action = "다시 요청"
+
+[problem.permission_missing.screen]
+title = "{name}에서 화면 기록을 허용해야 해요"
+action = "방법 보기"
+
+[problem.permission_missing.input]
+title = "{name}에서 조작을 허용하지 않아 보기만 돼요"
+action = "방법 보기"
+
+[problem.locked_unviewable]
+title = "{name:이/가} 잠겨 있어 화면을 볼 수 없어요"
+action = "방법 보기"
+action_linux = "시스템 모드 알아보기"
+
+[problem.host_needs_consent]
+title = "{name}에서 화면 공유를 한 번 더 허용해야 해요"
+action = "방법 보기"
+
+[problem.capture_failed]
+title = "{name}의 화면을 가져오지 못했어요"
+action = "다시 시도"
+
+[problem.no_usable_codec]
+title = "이 기기와 {name:이/가} 함께 쓸 수 있는 영상 형식이 없어요"
+action = "자세히"
+
+[problem.relayed]
+title = "중계를 거치고 있어 느릴 수 있어요"
+action = "이유 보기"
+
+[problem.connection_lost]
+title = "{name:과/와}의 연결이 끊겼어요"
+action = "다시 연결"
+
+[problem.host_not_manageable]
+title = "이 세션에서는 이 컴퓨터의 호스트를 다룰 수 없어요"
+action = "자세히"
+
+[problem.unexpected]
+title = "예상하지 못한 문제가 생겼어요"
+action = "진단 정보 복사"
+
+[problem.pairing_code_invalid]
+title = "OpenRemote 연결 코드가 아니에요"
+action = "닫기"
+
+[problem.name_not_found]
+title = "이름이 {name}인 컴퓨터를 찾지 못했어요"
+action = "닫기"
+
+[problem.host_unreachable]
+title = "{name:이/가} 답하지 않아요. 두 기기 모두 Tailscale에 연결되어 있는지 확인해 주세요"
+action = "다시 시도"
+
+[problem.pairing_key_mismatch]
+title = "{name:이/가} 이 코드와 맞지 않아 추가하지 않았어요"
+action = "닫기"
+
+[end.viewer_left]
+silent = true
+
+[end.taken_over]
+title = "{device}에서 이어서 보고 있어요"
+action = "여기서 다시 보기"
+
+[end.host_ended]
+title = "{name} 앞에서 연결을 끊었어요"
+action = "닫기"
+
+[end.host_disabled]
+title = "{name}에서 접속 허용을 껐어요"
+action = "닫기"
+
+[end.access_revoked]
+title = "{name}에 들어갈 권한이 사라졌어요"
+action = "방법 보기"
+
+[end.capture_lost]
+title = "{name}의 화면을 더 가져올 수 없어요"
+action = "다시 연결"
+
+[end.host_shutting_down]
+title = "{name:이/가} 다시 시작하는 중이에요"
+action = "켜지면 알려주기"
+
+[end.role_changed]
+silent = true
+
+[phase.starting]
+title = "{name}에 연결하는 중"
+
+[phase.authenticating]
+title = "생체 인증으로 확인하는 중"
+
+[phase.awaiting_approval]
+title = "{name}에서 이 기기를 승인해 주세요 · {code}"
+prompt = "{name}에서 이 기기를 승인해 주세요"
+code = "승인 코드 {digits}"
+action = "취소"
+
+[phase.awaiting_take_over]
+title = "{device}에서 보는 중이에요. 여기서 이어서 볼까요?"
+action = "이어서 보기"
+cancel = "취소"
+
+[phase.streaming]
+title = "{name}에 연결됐어요"
+
+[phase.reconnecting]
+title = "다시 연결하는 중"
+action = "끊기"
+
+[file_refusal.not_allowed]
+title = "보기 전용이라 파일을 보낼 수 없어요"
+
+[file_refusal.no_space]
+title = "{name}에 공간이 모자라요"
+
+[file_refusal.invalid_name]
+title = "보낼 수 없는 이름이에요"
+
+[file_refusal.unavailable]
+title = "{name:은/는} 파일을 받지 않아요"
+
+[session]
+remote_screen = "원격 화면, {name}"
+toolbar = "세션 도구"
+
+[session.tools]
+display = "디스플레이"
+display_number = "디스플레이 {number}"
+keyboard = "키보드"
+full_keyboard = "전체 키보드"
+view_only = "보기 전용"
+files = "파일"
+files_incoming = "파일, 받을 파일 {count}개"
+connection = "연결 상태"
+disconnect = "끊기"
+paste = "붙여 넣기"
+
+[session.files]
+header = "받을 파일"
+receive_all = "모두 받기"
+send = "파일 보내기…"
+sending = "{file} 보내는 중"
+receiving = "{file} 받는 중"
+sending_many = "파일 {count}개 보내는 중"
+receiving_many = "파일 {count}개 받는 중"
+transferring_many = "파일 {count}개 주고받는 중"
+
+[session.connection]
+path = "경로"
+rtt = "왕복"
+screen = "화면"
+codec = "코덱"
+bitrate = "비트레이트"
+latency = "입력에서 화면까지"
+latency_split = "호스트 {host} · 네트워크 {network} · 디코드 {decode} · 표시 {present}"
+overlay = "통계 오버레이 보기"
+milliseconds = "{value}ms"
+pixels = "{width}×{height} · {fps}fps"
+megabits = "{value}Mbps"
+
+[size]
+byte = "1바이트"
+bytes = "{value}바이트"
+kilobytes = "{value}KB"
+megabytes = "{value}MB"
+gigabytes = "{value}GB"
+
+[codec]
+h264 = "H.264"
+hevc = "HEVC"
+
+[settings]
+title = "설정"
+remote_access = "원격 접속"
+allow_remote_access = "다른 기기에서 이 컴퓨터에 접속 허용"
+permissions = "권한"
+permission_granted = "허용됨"
+permission_allow = "허용…"
+verify = "확인"
+require_biometric = "접속할 때 생체 인증"
+lock_on_end = "연결이 끝나면 화면 잠그기"
+approved_devices = "승인된 기기"
+add_device = "기기 추가"
+remove_device = "승인 취소"
+view = "보기"
+save_last_screen = "마지막 화면 저장"
+data_saver = "데이터 절약"
+version = "버전"
+copy_diagnostics = "진단 정보 복사"
+licenses = "라이선스"
+pairing = "iPhone·iPad에서 연결"
+pairing_hint = "iPhone이나 iPad의 OpenRemote로 찍으세요"
+
+[approval]
+header = "승인 요청"
+subtitle = "생체 인증으로 들어오려고 해요"
+approve = "승인"
+deny = "거절"
+request = "{user}의 {device}에서 들어오려고 해요"
+request_from_device = "{device}에서 들어오려고 해요"
+
+[onboarding]
+ask = "이 컴퓨터에도 다른 기기로 접속할까요?"
+enable = "켜기"
+later = "나중에"
+title = "접속 허용"
+done = "완료됨"
+warning = "시스템이 보여 줄 경고"
+
+[setup_step.screen_permission]
+title = "화면 기록"
+sentence = "다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요"
+action = "허용…"
+
+[setup_step.input_permission]
+title = "손쉬운 사용"
+sentence = "다른 기기에서 조작하려면 손쉬운 사용을 허용해 주세요"
+action = "허용…"
+
+[setup_step.remote_desktop_permission]
+title = "원격 데스크톱"
+sentence = "사람이 없을 때도 접속하려면 시스템 설정에서 원격 데스크톱을 켜 주세요"
+action = "했어요"
+
+[setup_step.service]
+title = "OpenRemote 서비스"
+sentence = "OpenRemote 서비스가 돌고 있지 않아요"
+action = "다시 시작"
+
+[setup_step.tailscale_unattended]
+title = "Tailscale 무인 실행"
+sentence = "로그아웃하거나 재부팅하면 접속이 끊겨요"
+action = "방법 보기"
+
+[setup_step.portal_consent]
+title = "화면 공유 동의"
+sentence = "지금 화면 공유를 허용해 두면 원격으로 들어올 때 다시 묻지 않아요"
+action = "허용…"
+
+[setup_step.virtual_monitor]
+title = "가상 모니터"
+sentence = "연결된 모니터가 없어요. 가상 모니터를 켜고 다시 시작해요"
+action = "가상 모니터 켜기"
+
+[readiness]
+waiting_for_tailnet = "Tailscale을 기다리는 중"
+needs_setup = "설정이 남았어요"
+view_only = "보기 전용으로 준비됨"
+ready = "준비됨"
+unsupported = "이 컴퓨터는 호스트가 될 수 없어요"
+
+[host]
+idle = "들어와 있는 기기 없음"
+end = "끊기"
+open = "OpenRemote 열기"
+settings = "설정…"
+quit = "OpenRemote 종료"
+
+[notice.machine_online]
+title = "{name:이/가} 켜졌어요"
+
+[notice.approval_requested]
+title = "{user}의 {device}에서 들어오려고 해요 · {code}"
+device_title = "{device}에서 들어오려고 해요 · {code}"
+
+[notice.transfer_done]
+title = "파일 {count}개를 받았어요"
+
+[common]
+close = "닫기"
+
+[diagnostics]
+title = "OpenRemote 진단 정보"
+sessions = "연결"
+events = "최근 이벤트"
+
+[info_plist]
+NSCameraUsageDescription = "컴퓨터에 보이는 코드를 읽으려고 카메라를 써요."
+NSFaceIDUsageDescription = "확인을 요구하는 컴퓨터에 연결하기 전에 Face ID로 본인인지 확인해요."
+NSLocalNetworkUsageDescription = "Tailscale 네트워크로 내 컴퓨터에 연결해요."

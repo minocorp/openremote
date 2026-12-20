@@ -1,0 +1,12 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true
+  },
+  "pairing": {
+    "checking": true,
+    "status": "Mac mini 확인하는 중…"
+  },
+  "language": "ko",
+  "home": "HOME_LAYOUT_PAIRING"
+}

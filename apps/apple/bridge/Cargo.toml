@@ -1,0 +1,39 @@
+[package]
+name = "openremote-apple-bridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "openremote"
+crate-type = ["staticlib"]
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+openremote-app.workspace = true
+openremote-ffi.workspace = true
+openremote-media.workspace = true
+openremote-platform-apple.workspace = true
+openremote-proto.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+openremote-app = { workspace = true, features = ["in-process-host"] }
+openremote-host.workspace = true
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-quartz-core", "NSApplication", "NSEvent", "NSResponder", "NSRunningApplication", "NSView", "NSViewController", "NSWindow"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSDate", "NSGeometry", "NSString"] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "objc2-metal", "CALayer", "CAMetalLayer"] }
+openremote-store = { workspace = true, features = ["testing"] }
+openremote-tailnet.workspace = true
+openremote-testkit.workspace = true
+quinn.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "time", "io-util"] }
+
+[lints]
+workspace = true

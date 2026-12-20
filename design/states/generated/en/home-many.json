@@ -1,0 +1,186 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "card": {
+        "status": "Direct · 4 ms",
+        "label": "Mac mini, macOS, Direct · 4 ms",
+        "tooltip": "Mac mini · Direct · 4 ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      }
+    },
+    {
+      "id": "nGamePcCNTRL",
+      "name": "게임 PC",
+      "thumbnailPath": "../../thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "inputPulse": "42",
+      "primaryAction": {
+        "connect": "nGamePcCNTRL"
+      },
+      "card": {
+        "presence": {
+          "initial": "민",
+          "ring": true
+        },
+        "status": "Controlled from 민수’s iPad",
+        "label": "게임 PC, Windows, Controlled from 민수’s iPad",
+        "tooltip": "게임 PC · Controlled from 민수’s iPad"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nGamePcCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nGamePcCNTRL"
+        }
+      }
+    },
+    {
+      "id": "nStudioImacCNTRL",
+      "name": "작업실 iMac",
+      "problem": {
+        "remedy": {
+          "send": {
+            "openHelp": "problem.locked_unviewable"
+          },
+          "text": "Show Me How"
+        },
+        "title": "작업실 iMac is locked, so its screen can’t be shown"
+      },
+      "card": {
+        "locked": {},
+        "status": "Locked",
+        "label": "작업실 iMac, macOS, Locked",
+        "tooltip": "작업실 iMac · Locked"
+      }
+    },
+    {
+      "id": "nHomeServerCNTRL",
+      "name": "홈서버",
+      "problem": {
+        "remedy": {
+          "send": {
+            "notifyWhenOnline": "nHomeServerCNTRL"
+          },
+          "text": "Notify Me When It’s On"
+        },
+        "title": "홈서버 is off or asleep"
+      },
+      "card": {
+        "dimmed": {},
+        "status": "Turned off 3 hours ago",
+        "label": "홈서버, Linux, Turned off 3 hours ago",
+        "tooltip": "홈서버 · Turned off 3 hours ago"
+      }
+    }
+  ],
+  "hiddenMachines": [
+    {
+      "id": "nMeetingRoomCNTRL",
+      "name": "회의실 서버",
+      "os": "OS_LINUX",
+      "remedy": {
+        "send": {
+          "copyGrant": "nMeetingRoomCNTRL"
+        },
+        "text": "Copy Policy"
+      },
+      "title": "회의실 서버 needs one line in your Tailscale policy",
+      "reason": "Needs policy"
+    },
+    {
+      "id": "nMinsuDesktopCNTRL",
+      "name": "민수의 데스크톱",
+      "os": "OS_WINDOWS",
+      "remedy": {
+        "send": {
+          "openHelp": "problem.not_allowed.other_owner"
+        },
+        "text": "Show Me How"
+      },
+      "title": "This is 민수’s computer. 민수 needs to let you in",
+      "reason": "Needs 민수’s OK"
+    }
+  ],
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "settings": {
+      "requireBiometric": true
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        },
+        "title": "Screen Recording",
+        "sentence": "Allow screen recording so your other devices can see this screen",
+        "button": "Allow…"
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        },
+        "title": "Accessibility",
+        "sentence": "Allow Accessibility so your other devices can control this computer",
+        "button": "Allow…"
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "done": true,
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        },
+        "title": "Remote Desktop",
+        "sentence": "To connect when nobody is here, turn on Remote Desktop in System Settings",
+        "button": "Done It"
+      }
+    ]
+  },
+  "language": "en",
+  "hosting": {
+    "readiness": "Ready",
+    "activity": "No devices connected",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID"
+}

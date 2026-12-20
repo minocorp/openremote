@@ -1,0 +1,43 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "card": {
+        "status": "바로 연결 · 4ms",
+        "label": "Mac mini, macOS, 바로 연결 · 4ms",
+        "tooltip": "Mac mini · 바로 연결 · 4ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      }
+    }
+  ],
+  "host": {
+    "backend": "BACKEND_MACOS",
+    "settings": {}
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "setup": {
+    "askHosting": true
+  },
+  "language": "ko",
+  "hosting": {
+    "activity": "들어와 있는 기기 없음",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID"
+}

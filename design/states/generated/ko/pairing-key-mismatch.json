@@ -1,0 +1,17 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true
+  },
+  "pairing": {
+    "problem": {
+      "remedy": {
+        "close": {},
+        "text": "닫기"
+      },
+      "title": "Mac mini가 이 코드와 맞지 않아 추가하지 않았어요"
+    }
+  },
+  "language": "ko",
+  "home": "HOME_LAYOUT_PAIRING"
+}

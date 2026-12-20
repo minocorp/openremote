@@ -1,0 +1,432 @@
+[home]
+title = "Computers"
+add = "Add Computer"
+hidden = "Not Reachable Yet"
+install = "Install on Another Device…"
+empty = "Install OpenRemote on your other computers and they’ll show up here"
+connect = "Connect"
+card = "{name}, {os}, {status}"
+tooltip = "{name} · {status}"
+
+[pairing]
+title = "Add a Computer"
+hint = "On the computer, open OpenRemote Settings and choose Connect from iPhone or iPad"
+scan = "Scan Code"
+name = "Computer name"
+add = "Add"
+checking = "Checking {name}…"
+
+[card]
+offline = "Turned off {ago}"
+offline_unknown = "Off"
+locked = "Locked"
+
+[card.busy]
+view = "Viewed from {user}’s {device}"
+control = "Controlled from {user}’s {device}"
+mine_view = "Viewed from your {device}"
+mine_control = "Controlled from your {device}"
+device_view = "Viewed from {device}"
+device_control = "Controlled from {device}"
+
+[card.menu]
+view_only = "Connect View-Only"
+forget_host_key = "Forget Host Key"
+forget_machine = "Remove from List"
+
+[time]
+just_now = "just now"
+minute = "a minute ago"
+minutes = "{count} minutes ago"
+hour = "an hour ago"
+hours = "{count} hours ago"
+day = "a day ago"
+days = "{count} days ago"
+
+[keyboard]
+swap_command_control = "Swap ⌘ and Ctrl"
+caps_lock_switches_input = "Caps Lock Switches Input Language"
+send_ctrl_alt_del = "Send Ctrl+Alt+Del"
+
+[machine.status]
+checking = "Checking"
+
+[machine.status.online]
+direct = "Direct · {rtt} ms"
+peer_relay = "Nearby relay · {rtt} ms"
+derp = "Relayed · {rtt} ms"
+
+[os]
+macos = "macOS"
+ios = "iOS"
+ipados = "iPadOS"
+windows = "Windows"
+linux = "Linux"
+
+[path]
+direct = "Direct"
+peer_relay = "Nearby relay"
+derp = "Relayed"
+
+[deny_hint.host_tagged]
+short = "Needs policy"
+
+[deny_hint.other_owner]
+short = "Needs {owner}’s OK"
+
+[deny_hint.unknown]
+short = "No access"
+
+[problem.tailscale_not_installed]
+title = "OpenRemote needs Tailscale"
+action = "Get Tailscale"
+
+[problem.tailscale_stopped]
+title = "Tailscale is turned off"
+action = "Open Tailscale"
+
+[problem.tailscale_needs_login]
+title = "Sign in to Tailscale to continue"
+action = "Open Tailscale"
+
+[problem.host_offline]
+title = "{name} is off or asleep"
+action = "Notify Me When It’s On"
+
+[problem.unattended_required]
+title = "Turn on Tailscale unattended mode on {name}"
+action = "Show Me How"
+
+[problem.not_allowed.host_tagged]
+title = "{name} needs one line in your Tailscale policy"
+action = "Copy Policy"
+
+[problem.not_allowed.other_owner]
+title = "This is {owner}’s computer. {owner} needs to let you in"
+action = "Show Me How"
+
+[problem.not_allowed.unknown]
+title = "You don’t have access to this computer"
+action = "Show Me How"
+
+[problem.host_disabled]
+title = "Remote access is turned off on {name}"
+action = "Show Me How"
+
+[problem.host_key_changed]
+title = "{name}’s identity changed. Don’t connect unless it was reinstalled"
+action = "Details"
+pinned = "Saved identity"
+forget = "Forget Saved Identity"
+
+[problem.update_required.viewer]
+title = "Update OpenRemote on this device"
+action = "Update"
+
+[problem.update_required.host]
+title = "Update OpenRemote on {name}"
+action = "Show Me How"
+
+[problem.host_busy]
+title = "Being viewed from {user}’s {device}"
+device_title = "Being viewed from {device}"
+action = "Close"
+
+[problem.biometric_unsupported]
+title = "{name} only lets in devices with biometric sign-in"
+action = "Close"
+
+[problem.biometric_invalid]
+title = "Couldn’t confirm your biometrics"
+action = "Try Again"
+
+[problem.approval_denied]
+title = "{name} didn’t approve this device"
+action = "Close"
+
+[problem.approval_expired]
+title = "The approval request timed out"
+action = "Ask Again"
+
+[problem.permission_missing.screen]
+title = "Allow screen recording on {name}"
+action = "Show Me How"
+
+[problem.permission_missing.input]
+title = "{name} doesn’t allow control, so you can only view"
+action = "Show Me How"
+
+[problem.locked_unviewable]
+title = "{name} is locked, so its screen can’t be shown"
+action = "Show Me How"
+action_linux = "About System Mode"
+
+[problem.host_needs_consent]
+title = "Allow screen sharing on {name} once more"
+action = "Show Me How"
+
+[problem.capture_failed]
+title = "Couldn’t get {name}’s screen"
+action = "Try Again"
+
+[problem.no_usable_codec]
+title = "This device and {name} have no video format in common"
+action = "Details"
+
+[problem.relayed]
+title = "Going through a relay, so it may be slow"
+action = "Why"
+
+[problem.connection_lost]
+title = "Lost the connection to {name}"
+action = "Reconnect"
+
+[problem.host_not_manageable]
+title = "This computer’s host can’t be managed from this session"
+action = "Details"
+
+[problem.unexpected]
+title = "Something unexpected went wrong"
+action = "Copy Diagnostics"
+
+[problem.pairing_code_invalid]
+title = "This isn’t an OpenRemote code"
+action = "Close"
+
+[problem.name_not_found]
+title = "Couldn’t find a computer named {name}"
+action = "Close"
+
+[problem.host_unreachable]
+title = "{name} didn’t answer. Check that both devices are connected to Tailscale"
+action = "Try Again"
+
+[problem.pairing_key_mismatch]
+title = "{name} doesn’t match this code, so it wasn’t added"
+action = "Close"
+
+[end.viewer_left]
+silent = true
+
+[end.taken_over]
+title = "Now viewing on {device}"
+action = "View Here Again"
+
+[end.host_ended]
+title = "Someone at {name} ended the session"
+action = "Close"
+
+[end.host_disabled]
+title = "{name} turned off remote access"
+action = "Close"
+
+[end.access_revoked]
+title = "You no longer have access to {name}"
+action = "Show Me How"
+
+[end.capture_lost]
+title = "{name}’s screen is no longer available"
+action = "Reconnect"
+
+[end.host_shutting_down]
+title = "{name} is restarting"
+action = "Notify Me When It’s On"
+
+[end.role_changed]
+silent = true
+
+[phase.starting]
+title = "Connecting to {name}"
+
+[phase.authenticating]
+title = "Confirming with biometrics"
+
+[phase.awaiting_approval]
+title = "Approve this device on {name} · {code}"
+prompt = "Approve this device on {name}"
+code = "Approval code {digits}"
+action = "Cancel"
+
+[phase.awaiting_take_over]
+title = "{device} is viewing it. Continue here?"
+action = "Continue Here"
+cancel = "Cancel"
+
+[phase.streaming]
+title = "Connected to {name}"
+
+[phase.reconnecting]
+title = "Reconnecting"
+action = "Disconnect"
+
+[file_refusal.not_allowed]
+title = "View-only sessions can’t send files"
+
+[file_refusal.no_space]
+title = "{name} is out of space"
+
+[file_refusal.invalid_name]
+title = "This name can’t be sent"
+
+[file_refusal.unavailable]
+title = "{name} doesn’t accept files"
+
+[session]
+remote_screen = "Remote screen, {name}"
+toolbar = "Session tools"
+
+[session.tools]
+display = "Display"
+display_number = "Display {number}"
+keyboard = "Keyboard"
+full_keyboard = "Full Keyboard"
+view_only = "View Only"
+files = "Files"
+files_incoming = "Files, {count} to receive"
+connection = "Connection"
+disconnect = "Disconnect"
+paste = "Paste"
+
+[session.files]
+header = "Files to Receive"
+receive_all = "Receive All"
+send = "Send Files…"
+sending = "Sending {file}"
+receiving = "Receiving {file}"
+sending_many = "Sending {count} files"
+receiving_many = "Receiving {count} files"
+transferring_many = "Transferring {count} files"
+
+[session.connection]
+path = "Path"
+rtt = "Round trip"
+screen = "Screen"
+codec = "Codec"
+bitrate = "Bitrate"
+latency = "Input to screen"
+latency_split = "Host {host} · Network {network} · Decode {decode} · Display {present}"
+overlay = "Show Stats Overlay"
+milliseconds = "{value} ms"
+pixels = "{width}×{height} · {fps} fps"
+megabits = "{value} Mbps"
+
+[size]
+byte = "1 byte"
+bytes = "{value} bytes"
+kilobytes = "{value} KB"
+megabytes = "{value} MB"
+gigabytes = "{value} GB"
+
+[codec]
+h264 = "H.264"
+hevc = "HEVC"
+
+[settings]
+title = "Settings"
+remote_access = "Remote access"
+allow_remote_access = "Allow other devices to connect to this computer"
+permissions = "Permissions"
+permission_granted = "Allowed"
+permission_allow = "Allow…"
+verify = "Verification"
+require_biometric = "Require biometrics to connect"
+lock_on_end = "Lock the screen when a session ends"
+approved_devices = "Approved devices"
+add_device = "Add Device"
+remove_device = "Revoke Approval"
+view = "Viewing"
+save_last_screen = "Keep last screen"
+data_saver = "Data saver"
+version = "Version"
+copy_diagnostics = "Copy Diagnostics"
+licenses = "Licenses"
+pairing = "Connect from iPhone or iPad"
+pairing_hint = "Scan with OpenRemote on your iPhone or iPad"
+
+[approval]
+header = "Approval Request"
+subtitle = "Wants to sign in with biometrics"
+approve = "Approve"
+deny = "Deny"
+request = "{user}’s {device} wants to connect"
+request_from_device = "{device} wants to connect"
+
+[onboarding]
+ask = "Let your other devices connect to this computer too?"
+enable = "Turn On"
+later = "Not Now"
+title = "Remote Access"
+done = "Done"
+warning = "What the system will show"
+
+[setup_step.screen_permission]
+title = "Screen Recording"
+sentence = "Allow screen recording so your other devices can see this screen"
+action = "Allow…"
+
+[setup_step.input_permission]
+title = "Accessibility"
+sentence = "Allow Accessibility so your other devices can control this computer"
+action = "Allow…"
+
+[setup_step.remote_desktop_permission]
+title = "Remote Desktop"
+sentence = "To connect when nobody is here, turn on Remote Desktop in System Settings"
+action = "Done It"
+
+[setup_step.service]
+title = "OpenRemote service"
+sentence = "The OpenRemote service isn’t running"
+action = "Restart"
+
+[setup_step.tailscale_unattended]
+title = "Tailscale unattended mode"
+sentence = "Signing out or restarting will disconnect remote access"
+action = "Show Me How"
+
+[setup_step.portal_consent]
+title = "Screen sharing consent"
+sentence = "Allow screen sharing now so remote sessions won’t ask again"
+action = "Allow…"
+
+[setup_step.virtual_monitor]
+title = "Virtual monitor"
+sentence = "No monitor is connected. Turn on a virtual monitor and restart"
+action = "Turn On Virtual Monitor"
+
+[readiness]
+waiting_for_tailnet = "Waiting for Tailscale"
+needs_setup = "Setup isn’t finished"
+view_only = "Ready for viewing only"
+ready = "Ready"
+unsupported = "This computer can’t be a host"
+
+[host]
+idle = "No devices connected"
+end = "Disconnect"
+open = "Open OpenRemote"
+settings = "Settings…"
+quit = "Quit OpenRemote"
+
+[notice.machine_online]
+title = "{name} is on"
+
+[notice.approval_requested]
+title = "{user}’s {device} wants to connect · {code}"
+device_title = "{device} wants to connect · {code}"
+
+[notice.transfer_done]
+title = "Files received: {count}"
+
+[common]
+close = "Close"
+
+[diagnostics]
+title = "OpenRemote diagnostics"
+sessions = "Sessions"
+events = "Recent events"
+
+[info_plist]
+NSCameraUsageDescription = "OpenRemote uses the camera to scan the code shown on your computer."
+NSFaceIDUsageDescription = "OpenRemote uses Face ID to confirm it’s you before connecting to a computer that asks for it."
+NSLocalNetworkUsageDescription = "OpenRemote connects to your computers over your Tailscale network."

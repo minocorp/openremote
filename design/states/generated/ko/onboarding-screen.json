@@ -1,0 +1,108 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "card": {
+        "status": "바로 연결 · 4ms",
+        "label": "Mac mini, macOS, 바로 연결 · 4ms",
+        "tooltip": "Mac mini · 바로 연결 · 4ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      }
+    },
+    {
+      "id": "nGamePcCNTRL",
+      "name": "게임 PC",
+      "thumbnailPath": "../../thumbnails/explorer.png",
+      "thumbnailVersion": "3",
+      "primaryAction": {
+        "connect": "nGamePcCNTRL"
+      },
+      "card": {
+        "status": "가까운 중계 · 9ms",
+        "label": "게임 PC, Windows, 가까운 중계 · 9ms",
+        "tooltip": "게임 PC · 가까운 중계 · 9ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nGamePcCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nGamePcCNTRL"
+        }
+      }
+    }
+  ],
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "pendingSteps": [
+      "SETUP_STEP_SCREEN_PERMISSION",
+      "SETUP_STEP_INPUT_PERMISSION",
+      "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+    ],
+    "conditions": [
+      "HOST_CONDITION_SCREEN_PERMISSION_MISSING",
+      "HOST_CONDITION_INPUT_PERMISSION_MISSING"
+    ],
+    "settings": {
+      "requireBiometric": true
+    },
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "settings": {
+    "saveLastScreen": true
+  },
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        },
+        "title": "화면 기록",
+        "sentence": "다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요",
+        "button": "허용…"
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "warning": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        },
+        "title": "손쉬운 사용",
+        "sentence": "다른 기기에서 조작하려면 손쉬운 사용을 허용해 주세요",
+        "button": "허용…"
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        },
+        "title": "원격 데스크톱",
+        "sentence": "사람이 없을 때도 접속하려면 시스템 설정에서 원격 데스크톱을 켜 주세요",
+        "button": "했어요"
+      }
+    ]
+  },
+  "language": "ko",
+  "hosting": {
+    "readiness": "설정이 남았어요",
+    "activity": "들어와 있는 기기 없음",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID"
+}

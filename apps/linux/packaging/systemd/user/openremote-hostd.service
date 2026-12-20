@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenRemote host
+ConditionPathExists=!/usr/lib/systemd/system/openremote-system.service
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=notify
+ExecStart=/usr/libexec/openremote-hostd
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

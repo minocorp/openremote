@@ -1,0 +1,9 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true
+  },
+  "pairing": {},
+  "language": "ko",
+  "home": "HOME_LAYOUT_PAIRING"
+}

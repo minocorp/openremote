@@ -1,0 +1,10 @@
+/target
+/crates/fuzz/target
+/crates/fuzz/corpus
+/crates/fuzz/artifacts
+.DS_Store
+xcuserdata/
+*.xcuserstate
+/apps/apple/build
+/apps/windows/*/bin
+/apps/windows/*/obj

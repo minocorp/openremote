@@ -1,0 +1,19 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true
+  },
+  "pairing": {
+    "problem": {
+      "remedy": {
+        "send": {
+          "pair": "openremote://pair?n=Mac%20mini&id=nMacMiniCNTRL&a=100.64.0.2&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+        },
+        "text": "다시 시도"
+      },
+      "title": "Mac mini가 답하지 않아요. 두 기기 모두 Tailscale에 연결되어 있는지 확인해 주세요"
+    }
+  },
+  "language": "ko",
+  "home": "HOME_LAYOUT_PAIRING"
+}

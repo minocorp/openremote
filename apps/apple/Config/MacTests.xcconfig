@@ -1,0 +1,6 @@
+#include "Tests.xcconfig"
+
+SDKROOT = macosx
+SUPPORTED_PLATFORMS = macosx
+TEST_HOST = $(BUILT_PRODUCTS_DIR)/OpenRemote.app/Contents/MacOS/OpenRemote
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks @loader_path/../Frameworks

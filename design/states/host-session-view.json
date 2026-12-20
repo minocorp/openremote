@@ -1,0 +1,113 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "readiness": "READINESS_READY",
+    "settings": {
+      "requireBiometric": true,
+      "lockOnEnd": false
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA",
+    "current": {
+      "deviceName": "iPhone 16 Pro",
+      "userName": "지은",
+      "deviceOs": "OS_IOS",
+      "role": "ROLE_VIEW",
+      "elapsedMs": "60000"
+    }
+  },
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "os": "OS_MACOS",
+      "status": {
+        "online": {
+          "path": "PATH_DIRECT",
+          "rttMs": 4
+        }
+      },
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      },
+      "thumbnailPath": "thumbnails/code.png",
+      "thumbnailVersion": "1"
+    },
+    {
+      "id": "nGamePcCNTRL",
+      "name": "게임 PC",
+      "os": "OS_WINDOWS",
+      "status": {
+        "online": {
+          "path": "PATH_PEER_RELAY",
+          "rttMs": 9
+        }
+      },
+      "primaryAction": {
+        "connect": "nGamePcCNTRL"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nGamePcCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nGamePcCNTRL"
+        }
+      },
+      "thumbnailPath": "thumbnails/explorer.png",
+      "thumbnailVersion": "3"
+    }
+  ],
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        }
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        }
+      },
+      {
+        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
+        "done": true,
+        "action": {
+          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+        }
+      }
+    ]
+  }
+}

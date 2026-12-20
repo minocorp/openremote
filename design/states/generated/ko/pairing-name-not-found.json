@@ -1,0 +1,17 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true
+  },
+  "pairing": {
+    "problem": {
+      "remedy": {
+        "close": {},
+        "text": "닫기"
+      },
+      "title": "이름이 mac-mini인 컴퓨터를 찾지 못했어요"
+    }
+  },
+  "language": "ko",
+  "home": "HOME_LAYOUT_PAIRING"
+}

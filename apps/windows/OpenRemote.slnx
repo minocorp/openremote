@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Core/OpenRemote.Core.csproj" />
+  <Project Path="Core.Tests/OpenRemote.Core.Tests.csproj" />
+  <Project Path="App/OpenRemote.App.csproj" />
+</Solution>

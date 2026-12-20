@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="OpenRemote.App.Views.MachineCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="Root" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid x:Name="Frame" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+            <Image x:Name="Thumbnail" Stretch="UniformToFill" />
+            <FontIcon x:Name="Lock" Glyph="&#xE72E;" FontSize="28" Visibility="Collapsed" />
+            <Grid x:Name="Attention" Width="28" Height="28" Visibility="Collapsed">
+                <Ellipse Fill="White" />
+                <TextBlock Text="!" Foreground="Black" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+            <Grid x:Name="Presence" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
+                <Ellipse x:Name="Ring" Stroke="{ThemeResource AccentFillColorDefaultBrush}" />
+                <Ellipse x:Name="Pulse" Stroke="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <ScaleTransform x:Name="PulseScale" />
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="Chip" Fill="White" />
+                <TextBlock x:Name="Initial" Foreground="Black" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <FontIcon x:Name="DeviceIcon" Foreground="Black" FontSize="14" />
+            </Grid>
+        </Grid>
+        <TextBlock x:Name="Title" Grid.Row="1" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+    </Grid>
+</UserControl>

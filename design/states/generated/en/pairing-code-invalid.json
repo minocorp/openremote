@@ -1,0 +1,17 @@
+{
+  "tailnet": "TAILNET_STATUS_UNAVAILABLE",
+  "settings": {
+    "saveLastScreen": true
+  },
+  "pairing": {
+    "problem": {
+      "remedy": {
+        "close": {},
+        "text": "Close"
+      },
+      "title": "This isn’t an OpenRemote code"
+    }
+  },
+  "language": "en",
+  "home": "HOME_LAYOUT_PAIRING"
+}

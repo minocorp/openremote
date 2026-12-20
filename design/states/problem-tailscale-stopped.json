@@ -1,0 +1,26 @@
+{
+  "tailnet": "TAILNET_STATUS_STOPPED",
+  "settings": {
+    "saveLastScreen": true,
+    "dataSaver": false
+  },
+  "host": {
+    "enabled": false,
+    "backend": "BACKEND_MACOS",
+    "readiness": "READINESS_UNSPECIFIED",
+    "settings": {
+      "requireBiometric": false,
+      "lockOnEnd": false
+    }
+  },
+  "problem": {
+    "tailscaleStopped": {},
+    "remedy": {
+      "label": "problem.tailscale_stopped.action",
+      "send": {
+        "openHelp": "problem.tailscale_stopped"
+      }
+    }
+  },
+  "setup": {}
+}

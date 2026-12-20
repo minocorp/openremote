@@ -1,0 +1,97 @@
+[package]
+name = "openremote-fuzz"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+arbitrary = { version = "1.5.0", features = ["derive"] }
+bytes = "1.12.2"
+futures = "0.3.34"
+libfuzzer-sys = { version = "0.4.13", features = ["arbitrary-derive"] }
+openremote-ipc = { path = "../ipc" }
+openremote-media = { path = "../media", features = ["remote"] }
+openremote-proto = { path = "../proto" }
+openremote-tailnet = { path = "../tailnet" }
+openremote-testkit = { path = "../testkit" }
+openremote-transport = { path = "../transport" }
+tokio = { version = "1.54.2", features = ["rt", "io-util"] }
+
+[lints.rust]
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+todo = "warn"
+
+[[bin]]
+name = "datagram_host"
+path = "fuzz_targets/datagram_host.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "datagram_viewer"
+path = "fuzz_targets/datagram_viewer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "stream_frame"
+path = "fuzz_targets/stream_frame.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reassembly"
+path = "fuzz_targets/reassembly.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ipc_framing"
+path = "fuzz_targets/ipc_framing.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "remote_dispatch"
+path = "fuzz_targets/remote_dispatch.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "localapi_json"
+path = "fuzz_targets/localapi_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "refine_tile"
+path = "fuzz_targets/refine_tile.rs"
+test = false
+doc = false
+bench = false

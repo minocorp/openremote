@@ -1,0 +1,23 @@
+[package]
+name = "openremote-windows-bridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "openremote"
+crate-type = ["cdylib"]
+
+[target.'cfg(windows)'.dependencies]
+futures.workspace = true
+openremote-app.workspace = true
+openremote-ffi.workspace = true
+openremote-media.workspace = true
+openremote-platform-windows = { workspace = true, features = ["biometric"] }
+openremote-proto.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true
