@@ -47,7 +47,11 @@ enum PhoneScene {
 
 @MainActor
 enum PhoneRenderer {
+    static let pinnedPreferences = ["AppleLanguages", "AppleLocale"]
+
     static func render(_ view: some View, fitted: Bool, snapshot: SnapshotCase, store: CoreStore) throws -> CGImage {
+        try SnapshotHost.requireLaunchArguments(pinnedPreferences, scheme: "OpenRemote iOS")
+        try requireDefaultAccessibility()
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             throw SnapshotFailure(description: "No window scene to render \(snapshot.name)")
         }
@@ -57,24 +61,28 @@ enum PhoneRenderer {
             .environment(\.locale, snapshot.locale)
             .labelLanguage(store.state.language)
             .environment(\.progressDelay, 0)
-            .transaction { $0.disablesAnimations = true }
+            .snapshotEnvironment()
         let controller = UIHostingController(rootView: root)
         if fitted {
             controller.safeAreaRegions = []
         }
         controller.traitOverrides.preferredContentSizeCategory = .large
         controller.traitOverrides.userInterfaceStyle = snapshot.dark ? .dark : .light
+        controller.traitOverrides.legibilityWeight = .regular
+        controller.traitOverrides.accessibilityContrast = .normal
         let screen = scene.screen.bounds.size
         let size = fitted ? controller.sizeThatFits(in: CGSize(width: screen.width, height: .infinity)) : screen
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(origin: .zero, size: CGSize(width: screen.width, height: size.height))
         window.overrideUserInterfaceStyle = snapshot.dark ? .dark : .light
+        window.layer.speed = 0
         window.rootViewController = controller
         window.isHidden = false
         controller.view.frame = window.bounds
         controller.view.layoutIfNeeded()
         let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
+        format.scale = SnapshotStore.scale
+        format.preferredRange = .standard
         let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
         }
@@ -84,5 +92,23 @@ enum PhoneRenderer {
             throw SnapshotFailure(description: "Cannot render \(snapshot.name)")
         }
         return cgImage
+    }
+
+    private static func requireDefaultAccessibility() throws {
+        let changed = [
+            ("Reduce Transparency", UIAccessibility.isReduceTransparencyEnabled),
+            ("Reduce Motion", UIAccessibility.isReduceMotionEnabled),
+            ("Button Shapes", UIAccessibility.buttonShapesEnabled),
+            ("On/Off Labels", UIAccessibility.isOnOffSwitchLabelsEnabled),
+            ("Differentiate Without Color", UIAccessibility.shouldDifferentiateWithoutColor),
+            ("Smart Invert", UIAccessibility.isInvertColorsEnabled),
+            ("Grayscale", UIAccessibility.isGrayscaleEnabled),
+        ].filter(\.1).map(\.0)
+        guard changed.isEmpty else {
+            throw SnapshotFailure(
+                description:
+                    "This simulator has \(changed.joined(separator: ", ")) turned on. The references use the accessibility defaults; reset the simulator's settings"
+            )
+        }
     }
 }

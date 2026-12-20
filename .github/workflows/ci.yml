@@ -53,10 +53,29 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo xtask apple
-      - run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote Mac" -destination "platform=macOS"
-      - run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "platform=iOS Simulator,OS=latest,name=iPhone 17"
-      - run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "platform=iOS Simulator,OS=latest,name=iPad Pro 13-inch (M5)"
+      - id: framework
+        run: cargo xtask apple
+      - run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote Mac" -destination "platform=macOS" -resultBundlePath "$RUNNER_TEMP/apple/mac.xcresult"
+      - id: simulators
+        if: ${{ !cancelled() && steps.framework.outcome == 'success' }}
+        run: |
+          xcodebuild -downloadPlatform iOS -buildVersion 27.3
+          create() {
+            xcrun simctl list devices available --json \
+              | jq -e --arg name "$1" '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-3"] // [] | any(.name == $name)' > /dev/null \
+              || xcrun simctl create "$1" "com.apple.CoreSimulator.SimDeviceType.$2" com.apple.CoreSimulator.SimRuntime.iOS-27-3
+          }
+          create "iPhone 17" iPhone-17
+          create "iPad Pro 13-inch (M5)" iPad-Pro-13-inch-M5-12GB
+      - if: ${{ !cancelled() && steps.simulators.outcome == 'success' }}
+        run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "platform=iOS Simulator,OS=27.3,name=iPhone 17" -resultBundlePath "$RUNNER_TEMP/apple/iphone.xcresult"
+      - if: ${{ !cancelled() && steps.simulators.outcome == 'success' }}
+        run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "platform=iOS Simulator,OS=27.3,name=iPad Pro 13-inch (M5)" -resultBundlePath "$RUNNER_TEMP/apple/ipad.xcresult"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-test-results
+          path: ${{ runner.temp }}/apple
 
   dotnet:
     runs-on: ubuntu-26.04

@@ -62,8 +62,26 @@ enum MacScene {
     }
 }
 
+final class FixedScaleWindow: NSWindow {
+    override var backingScaleFactor: CGFloat {
+        SnapshotStore.scale
+    }
+}
+
 @MainActor
 enum MacRenderer {
+    static let pinnedPreferences = [
+        "AppleLanguages",
+        "AppleLocale",
+        "AppleAccentColor",
+        "AppleFontSmoothing",
+        "AppleShowScrollBars",
+        "reduceTransparency",
+        "reduceMotion",
+        "increaseContrast",
+        "differentiateWithoutColor",
+    ]
+
     static func render(
         _ view: some View,
         width: CGFloat,
@@ -71,6 +89,7 @@ enum MacRenderer {
         snapshot: SnapshotCase,
         store: CoreStore
     ) throws -> CGImage {
+        try SnapshotHost.requireLaunchArguments(pinnedPreferences, scheme: "OpenRemote Mac")
         let root = view
             .frame(width: width, height: height)
             .background(Color(nsColor: .windowBackgroundColor))
@@ -78,40 +97,44 @@ enum MacRenderer {
             .environment(\.locale, snapshot.locale)
             .labelLanguage(store.state.language)
             .environment(\.progressDelay, 0)
-            .transaction { $0.disablesAnimations = true }
+            .environment(\.displayScale, SnapshotStore.scale)
+            .snapshotEnvironment()
         let hosting = NSHostingView(rootView: root)
-        let fitting = hosting.fittingSize
-        let size = CGSize(width: width, height: height ?? fitting.height)
-        let window = NSWindow(
-            contentRect: CGRect(origin: .zero, size: size),
+        let window = FixedScaleWindow(
+            contentRect: CGRect(x: 0, y: 0, width: width, height: height ?? width),
             styleMask: [.borderless],
             backing: .buffered,
-            defer: false
+            defer: true
         )
+        window.colorSpace = .sRGB
         window.appearance = NSAppearance(named: snapshot.dark ? .darkAqua : .aqua)
         window.contentView = hosting
+        defer { window.contentView = nil }
+        let size = CGSize(width: width, height: height ?? hosting.fittingSize.height)
+        window.setContentSize(size)
         hosting.frame = CGRect(origin: .zero, size: size)
         hosting.layoutSubtreeIfNeeded()
-        guard
-            let bitmap = NSBitmapImageRep(
-                bitmapDataPlanes: nil,
-                pixelsWide: Int(size.width),
-                pixelsHigh: Int(size.height),
-                bitsPerSample: 8,
-                samplesPerPixel: 4,
-                hasAlpha: true,
-                isPlanar: false,
-                colorSpaceName: .deviceRGB,
-                bytesPerRow: 0,
-                bitsPerPixel: 0
-            )
-        else { throw SnapshotFailure(description: "Cannot allocate a bitmap for \(snapshot.name)") }
-        bitmap.size = size
-        hosting.cacheDisplay(in: hosting.bounds, to: bitmap)
-        window.contentView = nil
-        guard let image = bitmap.cgImage else {
+        let canvas = try canvas(size)
+        hosting.displayIgnoringOpacity(hosting.bounds, in: NSGraphicsContext(cgContext: canvas, flipped: false))
+        guard let image = canvas.makeImage() else {
             throw SnapshotFailure(description: "Cannot render \(snapshot.name)")
         }
         return image
+    }
+
+    private static func canvas(_ size: CGSize) throws -> CGContext {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+            let context = CGContext(
+                data: nil,
+                width: Int((size.width * SnapshotStore.scale).rounded()),
+                height: Int((size.height * SnapshotStore.scale).rounded()),
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { throw SnapshotFailure(description: "Cannot allocate a \(size.width)×\(size.height) sRGB canvas") }
+        context.scaleBy(x: SnapshotStore.scale, y: SnapshotStore.scale)
+        return context
     }
 }
