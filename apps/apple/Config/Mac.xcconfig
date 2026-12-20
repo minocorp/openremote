@@ -2,6 +2,7 @@
 
 SDKROOT = macosx
 SUPPORTED_PLATFORMS = macosx
+ARCHS = arm64
 ENABLE_HARDENED_RUNTIME = YES
 CODE_SIGN_ENTITLEMENTS[config=Release] = Config/Mac.entitlements
 INFOPLIST_FILE = Config/Mac-Info.plist
