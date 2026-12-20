@@ -121,7 +121,7 @@ fn relocate_thumbnails(state: &mut DynamicMessage) {
 }
 
 fn relocated(path: &str) -> String {
-    if path.is_empty() || Path::new(path).is_absolute() {
+    if path.is_empty() || path.starts_with('/') {
         path.to_owned()
     } else {
         format!("{UP_FROM_GENERATED}{path}")

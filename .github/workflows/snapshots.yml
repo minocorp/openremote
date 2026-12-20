@@ -1,0 +1,42 @@
+name: snapshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'record-snapshots'
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      TEST_RUNNER_SNAPSHOT_RECORD: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - id: framework
+        run: cargo xtask apple
+      - run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote Mac" -destination "platform=macOS" -only-testing:"OpenRemote Mac Tests/MacSnapshotTests"
+      - id: simulators
+        if: ${{ !cancelled() && steps.framework.outcome == 'success' }}
+        uses: ./.github/actions/ios-simulators
+      - if: ${{ !cancelled() && steps.simulators.outcome == 'success' }}
+        env:
+          SIMULATOR: ${{ steps.simulators.outputs.iphone }}
+        run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "id=$SIMULATOR" -only-testing:"OpenRemote iOS Tests/PhoneSnapshotTests"
+      - if: ${{ !cancelled() && steps.simulators.outcome == 'success' }}
+        env:
+          SIMULATOR: ${{ steps.simulators.outputs.ipad }}
+        run: xcodebuild test -project apps/apple/OpenRemote.xcodeproj -scheme "OpenRemote iOS" -destination "id=$SIMULATOR" -only-testing:"OpenRemote iOS Tests/PhoneSnapshotTests"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshots
+          path: apps/apple/Tests/Snapshots

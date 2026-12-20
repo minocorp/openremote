@@ -1,17 +1,18 @@
+use std::fs::{File, OpenOptions};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use openremote_media::{Bytes, CallError, ClipboardData, ClipboardFormat};
+use openremote_media::{Bytes, CallError, ClipboardData, ClipboardFormat, Clock};
 use openremote_proto::wire::{ClipboardReply, ClipboardRequest, FileEntry, FileList, FileReply, FileRequest};
 use openremote_proto::{Message, WireEnum};
 use openremote_transport::{Channel, MessageReceiver, MessageSender, open_bi};
 use quinn::Connection;
-use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 
-use super::{Inbound, Shared};
+use super::{Inbound, Shared, blocking};
 use crate::machine::{ConnId, HostSignal, Pull};
 use crate::uploads::{FetchEnd, Fetched};
 
@@ -49,8 +50,8 @@ pub(super) async fn serve_clipboard(
         .await
     {
         let reader = shared.clone();
-        let data = tokio::task::spawn_blocking(move || reader.clipboard.lock().read(format)).await;
-        if let Ok(Ok(data)) = data {
+        let data = blocking::spawn(&shared.clock, move || reader.clipboard.lock().read(format)).await;
+        if let Some(Ok(data)) = data {
             payload = Some(encode(&shared, request.offer_id, data).await);
         }
     }
@@ -73,24 +74,9 @@ async fn encode(shared: &Shared, offer_id: u64, data: ClipboardData) -> Bytes {
         ClipboardData::Text(text) | ClipboardData::Html(text) => Bytes::from(text.into_bytes()),
         ClipboardData::Png(png) => png,
         ClipboardData::Files(paths) => {
-            let mut entries = Vec::new();
-            let mut served = Vec::new();
-            for path in paths {
-                let Ok(metadata) = tokio::fs::metadata(&path).await else {
-                    continue;
-                };
-                let Some(name) = path.file_name().map(|name| name.to_string_lossy().into_owned()) else {
-                    continue;
-                };
-                if metadata.is_file() {
-                    entries.push(FileEntry {
-                        path: name,
-                        size: metadata.len(),
-                        directory: false,
-                    });
-                    served.push(path);
-                }
-            }
+            let (entries, served) = blocking::spawn(&shared.clock, move || served_files(paths))
+                .await
+                .unwrap_or_default();
             *shared.host_files.lock() = Some((offer_id, served));
             Bytes::from(
                 FileList {
@@ -101,6 +87,28 @@ async fn encode(shared: &Shared, offer_id: u64, data: ClipboardData) -> Bytes {
             )
         }
     }
+}
+
+fn served_files(paths: Vec<PathBuf>) -> (Vec<FileEntry>, Vec<PathBuf>) {
+    let mut entries = Vec::new();
+    let mut served = Vec::new();
+    for path in paths {
+        let Ok(metadata) = std::fs::metadata(&path) else {
+            continue;
+        };
+        let Some(name) = path.file_name().map(|name| name.to_string_lossy().into_owned()) else {
+            continue;
+        };
+        if metadata.is_file() {
+            entries.push(FileEntry {
+                path: name,
+                size: metadata.len(),
+                directory: false,
+            });
+            served.push(path);
+        }
+    }
+    (entries, served)
 }
 
 pub(super) async fn serve_file(
@@ -137,8 +145,11 @@ pub(super) async fn serve_file(
                 })
         })
         .flatten();
+    let offset = request.offset;
     let opened = match path {
-        Some(path) => open_at(&path, request.offset).await,
+        Some(path) => blocking::spawn(&shared.clock, move || open_at(&path, offset))
+            .await
+            .flatten(),
         None => None,
     };
     let Some((mut file, remaining)) = opened else {
@@ -154,25 +165,34 @@ pub(super) async fn serve_file(
     if sender.send(&FileReply { ok: true, remaining }).await.is_err() {
         return;
     }
-    let mut buffer = vec![0; CHUNK];
-    while let Ok(read) = file.read(&mut buffer).await {
-        if read == 0
-            || sender
-                .send_raw(Bytes::copy_from_slice(&buffer[..read]))
-                .await
-                .is_err()
-        {
+    while let Some((still_open, Ok(chunk))) = blocking::spawn(&shared.clock, move || read_chunk(file)).await {
+        file = still_open;
+        if chunk.is_empty() || sender.send_raw(chunk).await.is_err() {
             break;
         }
     }
     let _ = sender.finish();
 }
 
-async fn open_at(path: &Path, offset: u64) -> Option<(tokio::fs::File, u64)> {
-    let mut file = tokio::fs::File::open(path).await.ok()?;
-    let length = file.metadata().await.ok()?.len();
-    file.seek(std::io::SeekFrom::Start(offset)).await.ok()?;
+fn open_at(path: &Path, offset: u64) -> Option<(File, u64)> {
+    let mut file = File::open(path).ok()?;
+    let length = file.metadata().ok()?.len();
+    file.seek(SeekFrom::Start(offset)).ok()?;
     Some((file, length.saturating_sub(offset)))
+}
+
+fn read_chunk(mut file: File) -> (File, io::Result<Bytes>) {
+    let mut buffer = vec![0; CHUNK];
+    let chunk = file.read(&mut buffer).map(|read| {
+        buffer.truncate(read);
+        Bytes::from(buffer)
+    });
+    (file, chunk)
+}
+
+fn write_chunk(mut file: File, bytes: &[u8]) -> io::Result<File> {
+    file.write_all(bytes)?;
+    Ok(file)
 }
 
 pub(super) async fn fetch_viewer_clipboard(
@@ -221,9 +241,8 @@ pub(super) async fn fetch_viewer_clipboard(
 
 pub(super) async fn measure_downloads(shared: Arc<Shared>, transfer_id: u64, folder: PathBuf) {
     let paths = shared.paths.clone();
-    let free_bytes = tokio::task::spawn_blocking(move || paths.free_bytes(&folder))
+    let free_bytes = blocking::spawn(&shared.clock, move || paths.free_bytes(&folder))
         .await
-        .ok()
         .flatten();
     shared.signal(HostSignal::DownloadsMeasured {
         transfer_id,
@@ -232,13 +251,19 @@ pub(super) async fn measure_downloads(shared: Arc<Shared>, transfer_id: u64, fol
 }
 
 pub(super) async fn list_downloads(shared: Arc<Shared>, transfer_id: u64, folder: PathBuf) {
-    let mut names = Vec::new();
-    if let Ok(mut entries) = tokio::fs::read_dir(&folder).await {
-        while let Ok(Some(entry)) = entries.next_entry().await {
-            names.push(entry.file_name().to_string_lossy().into_owned());
-        }
-    }
+    let names = blocking::spawn(&shared.clock, move || folder_names(&folder))
+        .await
+        .unwrap_or_default();
     shared.signal(HostSignal::DownloadsListed { transfer_id, names });
+}
+
+fn folder_names(folder: &Path) -> Vec<String> {
+    std::fs::read_dir(folder).map_or_default(|entries| {
+        entries
+            .map_while(Result::ok)
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect()
+    })
 }
 
 pub(super) async fn fetch(
@@ -250,7 +275,7 @@ pub(super) async fn fetch(
 ) {
     let mut written = 0;
     let end = match &connection {
-        Some(connection) => receive(connection, &request, &path, &mut written)
+        Some(connection) => receive(&shared.clock, connection, &request, path, &mut written)
             .await
             .unwrap_or_else(|| FetchEnd::Broken {
                 link_closed: connection.close_reason().is_some(),
@@ -267,9 +292,10 @@ pub(super) async fn fetch(
 }
 
 async fn receive(
+    clock: &Clock,
     connection: &Connection,
     request: &FileRequest,
-    path: &Path,
+    path: PathBuf,
     written: &mut u64,
 ) -> Option<FetchEnd> {
     let (mut sender, mut receiver) = open_bi(connection, Channel::File).await.ok()?;
@@ -279,41 +305,43 @@ async fn receive(
     if !reply.ok {
         return Some(FetchEnd::Refused);
     }
-    let mut file = resume_at(path, request.offset).await.ok()?;
+    let offset = request.offset;
+    let mut file = blocking::spawn(clock, move || resume_at(&path, offset))
+        .await?
+        .ok()?;
     let (head, mut stream) = receiver.into_raw();
     let mut chunk = Some(head);
     while let Some(bytes) = chunk {
-        file.write_all(&bytes).await.ok()?;
         *written += bytes.len() as u64;
+        let writing = blocking::spawn(clock, move || write_chunk(file, &bytes));
         chunk = stream
             .read_chunk(CHUNK, true)
             .await
             .ok()?
             .map(|chunk| chunk.bytes);
+        file = writing.await?.ok()?;
     }
-    file.flush().await.ok()?;
     (*written == reply.remaining).then_some(FetchEnd::Complete)
 }
 
-async fn resume_at(path: &Path, offset: u64) -> std::io::Result<tokio::fs::File> {
+fn resume_at(path: &Path, offset: u64) -> io::Result<File> {
     if let Some(parent) = path.parent() {
-        tokio::fs::create_dir_all(parent).await?;
+        std::fs::create_dir_all(parent)?;
     }
-    let mut file = tokio::fs::OpenOptions::new()
+    let mut file = OpenOptions::new()
         .create(true)
         .write(true)
         .truncate(false)
-        .open(path)
-        .await?;
-    file.set_len(offset).await?;
-    file.seek(std::io::SeekFrom::Start(offset)).await?;
+        .open(path)?;
+    file.set_len(offset)?;
+    file.seek(SeekFrom::Start(offset))?;
     Ok(file)
 }
 
-pub(super) async fn discard(fetching: Option<JoinHandle<()>>, path: PathBuf) {
+pub(super) async fn discard(shared: Arc<Shared>, fetching: Option<JoinHandle<()>>, path: PathBuf) {
     if let Some(fetching) = fetching {
         fetching.abort();
         let _ = fetching.await;
     }
-    let _ = tokio::fs::remove_file(path).await;
+    let _ = blocking::spawn(&shared.clock, move || std::fs::remove_file(path)).await;
 }

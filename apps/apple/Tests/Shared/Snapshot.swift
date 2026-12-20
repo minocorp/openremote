@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import SwiftUI
 import Testing
 import UniformTypeIdentifiers
 @testable import OpenRemote
@@ -67,71 +68,72 @@ struct SnapshotFailure: Error, CustomStringConvertible {
     let description: String
 }
 
+extension View {
+    func snapshotEnvironment() -> some View {
+        environment(\._accessibilityReduceTransparency, false)
+            .environment(\._accessibilityReduceMotion, false)
+            .environment(\._accessibilityDifferentiateWithoutColor, false)
+            .environment(\._accessibilityInvertColors, false)
+            .environment(\._colorSchemeContrast, .standard)
+            .environment(\.legibilityWeight, .regular)
+            .transaction { $0.disablesAnimations = true }
+    }
+}
+
+enum SnapshotHost {
+    static func requireLaunchArguments(_ keys: [String], scheme: String) throws {
+        let launched = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+        let missing = keys.filter { launched[$0] == nil }
+        guard missing.isEmpty else {
+            throw SnapshotFailure(
+                description:
+                    "The test host was launched without \(missing.map { "-\($0)" }.joined(separator: ", ")). The \(scheme) scheme passes them so that this machine's own settings do not change the pixels"
+            )
+        }
+    }
+}
+
 enum SnapshotStore {
+    static let scale: CGFloat = 2
+
     static let root = URL(filePath: #filePath)
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .appending(path: "Snapshots")
 
-    private static let channelTolerance = 24
-    private static let pixelTolerance = 0.002
+    static var recording: Bool {
+        ProcessInfo.processInfo.environment["SNAPSHOT_RECORD"] == "1"
+    }
 
-    static func verify(_ image: CGImage, folder: String, name: String) throws {
-        let url = root.appending(path: folder).appending(path: "\(name).png")
-        let recording = ProcessInfo.processInfo.environment["SNAPSHOT_RECORD"] == "1"
+    static func verify(_ image: CGImage, in references: SnapshotReferences, name: String) throws {
+        let url = references.url.appending(path: "\(name).png")
+        let actual = try SnapshotPixels(image)
         guard !recording, FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
-            try write(image, to: url)
+            try write(actual.image(), to: url)
             if recording {
+                try references.recordEnvironment()
                 return
             }
+            Attachment.record(try actual.image(), named: "\(name)-actual", as: .png)
             throw SnapshotFailure(description: "Recorded a new reference at \(url.path(percentEncoded: false))")
         }
-        let reference = try read(url)
-        let mismatch = difference(reference, image)
-        guard mismatch <= pixelTolerance else {
-            let actual = FileManager.default.temporaryDirectory.appending(path: "\(folder)-\(name).png")
-            try write(image, to: actual)
+        let reference = try SnapshotPixels(read(url))
+        guard reference.width == actual.width, reference.height == actual.height else {
+            Attachment.record(try actual.image(), named: "\(name)-actual", as: .png)
+            Attachment.record(try reference.image(), named: "\(name)-reference", as: .png)
             throw SnapshotFailure(
-                description: "\(name) differs from its reference by \(mismatch); actual image at \(actual.path(percentEncoded: false))"
+                description:
+                    "\(name) is \(actual.width)×\(actual.height) pixels but its reference is \(reference.width)×\(reference.height)"
             )
         }
-    }
-
-    static func difference(_ lhs: CGImage, _ rhs: CGImage) -> Double {
-        guard lhs.width == rhs.width, lhs.height == rhs.height, let left = pixels(lhs), let right = pixels(rhs) else {
-            return 1
+        let difference = PerceptualDifference(reference: reference, actual: actual)
+        guard difference.isVisible else {
+            return
         }
-        var differing = 0
-        for pixel in stride(from: 0, to: left.count, by: 4) {
-            var largest = 0
-            for channel in pixel..<pixel + 4 {
-                largest = max(largest, abs(Int(left[channel]) - Int(right[channel])))
-            }
-            differing += largest > channelTolerance ? 1 : 0
-        }
-        return Double(differing) / Double(lhs.width * lhs.height)
-    }
-
-    private static func pixels(_ image: CGImage) -> [UInt8]? {
-        let width = image.width
-        let height = image.height
-        var buffer = [UInt8](repeating: 0, count: width * height * 4)
-        let drawn = buffer.withUnsafeMutableBytes { bytes -> Bool in
-            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
-                let context = CGContext(
-                    data: bytes.baseAddress,
-                    width: width,
-                    height: height,
-                    bitsPerComponent: 8,
-                    bytesPerRow: width * 4,
-                    space: space,
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-                )
-            else { return false }
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
-        }
-        return drawn ? buffer : nil
+        Attachment.record(try actual.image(), named: "\(name)-actual", as: .png)
+        Attachment.record(try reference.image(), named: "\(name)-reference", as: .png)
+        Attachment.record(try difference.picture(over: reference).image(), named: "\(name)-difference", as: .png)
+        throw SnapshotFailure(description: "\(name) differs visibly from its reference: \(difference)")
     }
 
     private static func read(_ url: URL) throws -> CGImage {

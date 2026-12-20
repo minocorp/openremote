@@ -306,7 +306,7 @@ fn thumbnails_show_only_when_saved_and_allowed() {
         (shown.thumbnail_path.as_str(), shown.thumbnail_version),
         (path.as_str(), 1)
     );
-    assert!(path.ends_with("cache/thumbnails/node-mini.png"));
+    assert!(Path::new(&path).ends_with("cache/thumbnails/node-mini.png"));
     run.feed(Event::ThumbnailSaved {
         node: MINI.to_owned(),
     });

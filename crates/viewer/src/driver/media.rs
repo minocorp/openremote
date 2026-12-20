@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 
-use openremote_media::{CallError, Presenter, PresenterFactory, PresenterSink, Surface};
+use openremote_media::{CallError, Clock, HandoffDone, Presenter, PresenterFactory, PresenterSink, Surface};
 use tokio::sync::mpsc::UnboundedSender;
 
 use super::link::Internal;
@@ -22,15 +22,16 @@ enum MediaInput {
 
 #[derive(Debug, Clone)]
 pub(crate) struct MediaThread {
-    inputs: Sender<MediaInput>,
+    inputs: Sender<(MediaInput, HandoffDone)>,
     depth: Arc<AtomicU32>,
     internal: UnboundedSender<Internal>,
     attachments: Arc<AtomicU64>,
     speaking: Arc<AtomicU64>,
+    clock: Clock,
 }
 
 impl MediaThread {
-    pub(crate) fn spawn(internal: UnboundedSender<Internal>) -> Result<Self, ViewerError> {
+    pub(crate) fn spawn(internal: UnboundedSender<Internal>, clock: Clock) -> Result<Self, ViewerError> {
         let (inputs, received) = mpsc::channel();
         let depth = Arc::new(AtomicU32::new(0));
         let counter = Arc::clone(&depth);
@@ -44,7 +45,14 @@ impl MediaThread {
             internal,
             attachments: Arc::new(AtomicU64::new(NOBODY)),
             speaking: Arc::new(AtomicU64::new(NOBODY)),
+            clock,
         })
+    }
+
+    fn hand(&self, input: MediaInput) {
+        let (handoff, done) = self.clock.hand_off();
+        let _ = self.inputs.send((input, done));
+        handoff.wait();
     }
 
     pub(crate) fn attach(&self, factory: &dyn PresenterFactory, surface: Surface) -> Result<(), CallError> {
@@ -58,18 +66,18 @@ impl MediaThread {
         let presenter = factory
             .create(surface, Box::new(feedback))
             .inspect_err(|_| self.speaking.store(previous, Ordering::Relaxed))?;
-        let _ = self.inputs.send(MediaInput::Attach(presenter));
+        self.hand(MediaInput::Attach(presenter));
         Ok(())
     }
 
     pub(crate) fn detach(&self) {
         self.speaking.store(NOBODY, Ordering::Relaxed);
-        let _ = self.inputs.send(MediaInput::Detach);
+        self.hand(MediaInput::Detach);
     }
 
     pub(crate) fn present(&self, command: PresentCommand) {
         self.depth.fetch_add(1, Ordering::Relaxed);
-        let _ = self.inputs.send(MediaInput::Command(command));
+        self.hand(MediaInput::Command(command));
     }
 }
 
@@ -97,10 +105,14 @@ impl PresenterSink for Feedback {
     }
 }
 
-fn run(inputs: &Receiver<MediaInput>, depth: &AtomicU32, internal: &UnboundedSender<Internal>) {
+fn run(
+    inputs: &Receiver<(MediaInput, HandoffDone)>,
+    depth: &AtomicU32,
+    internal: &UnboundedSender<Internal>,
+) {
     let mut presenter: Option<Box<dyn Presenter>> = None;
     let mut backlog_max = 0;
-    while let Ok(input) = inputs.recv() {
+    while let Ok((input, done)) = inputs.recv() {
         let event = match input {
             MediaInput::Attach(next) => {
                 presenter = Some(next);
@@ -120,6 +132,7 @@ fn run(inputs: &Receiver<MediaInput>, depth: &AtomicU32, internal: &UnboundedSen
         if let Some(event) = event {
             let _ = internal.send(Internal::event(event));
         }
+        done.finish();
     }
 }
 
@@ -182,7 +195,7 @@ mod tests {
 
     fn media() -> (MediaThread, UnboundedReceiver<Internal>) {
         let (internal, inbox) = unbounded_channel();
-        (MediaThread::spawn(internal).unwrap(), inbox)
+        (MediaThread::spawn(internal, Clock::new(|| 0)).unwrap(), inbox)
     }
 
     #[test]

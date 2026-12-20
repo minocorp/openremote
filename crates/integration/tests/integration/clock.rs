@@ -15,16 +15,15 @@ pub(crate) fn on_virtual_clock<F: Future>(test: F) -> F::Output {
         .block_on(test)
 }
 
-pub(crate) async fn let_threads_run() {
+pub(crate) async fn let_tasks_run() {
     for _ in 0..YIELDS_PER_STEP {
         tokio::task::yield_now().await;
-        std::thread::yield_now();
     }
 }
 
 pub(crate) async fn step() {
     tokio::time::sleep(STEP).await;
-    let_threads_run().await;
+    let_tasks_run().await;
 }
 
 pub(crate) async fn eventually(within: Duration, what: &str, mut done: impl FnMut() -> bool) -> Duration {

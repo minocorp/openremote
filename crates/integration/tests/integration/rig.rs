@@ -20,7 +20,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
-use crate::clock::{eventually, let_threads_run};
+use crate::clock::{eventually, let_tasks_run};
 
 pub(crate) const HOST_NODE: &str = "nMACMINI1";
 const STATUS: &str = r#"{"BackendState":"Running","Self":{"ID":"nMACMINI1","HostName":"Mac mini","OS":"macOS","UserID":1001,"TailscaleIPs":["100.64.0.2"],"Online":true},"Peer":{},"User":{"1001":{"ID":1001,"LoginName":"alice@example.com","DisplayName":"Alice"}}}"#;
@@ -167,6 +167,7 @@ pub(crate) struct Rig {
     pub(crate) fakes: Fakes,
     pub(crate) downloads: TempDir,
     pub(crate) base: Instant,
+    pub(crate) clock: Clock,
     _state: TempDir,
     ticker: JoinHandle<()>,
 }
@@ -181,17 +182,18 @@ impl Rig {
         let state = tempfile::tempdir().unwrap();
         let downloads = tempfile::tempdir().unwrap();
         let base = Instant::now();
-        let clock = tokio_clock(HOST_CLOCK_START_US);
+        let clock = tokio_clock(HOST_CLOCK_START_US).in_lockstep();
         let runtime =
             Runtime::start(platform(&pair, &fakes, &clock, state.path(), downloads.path())).unwrap();
         assert_eq!(runtime.request(Request::SetEnabled(true)).await, Reply::Done);
-        let ticker = tokio::spawn(capture(fakes.stream.clone(), clock));
+        let ticker = tokio::spawn(capture(fakes.stream.clone(), clock.clone()));
         let rig = Self {
             pair,
             runtime,
             fakes,
             downloads,
             base,
+            clock,
             _state: state,
             ticker,
         };
@@ -230,7 +232,7 @@ async fn capture(stream: FakeStream, clock: Clock) {
     loop {
         tokio::time::sleep(TICK).await;
         stream.tick(clock.now_us());
-        let_threads_run().await;
+        let_tasks_run().await;
     }
 }
 

@@ -3,7 +3,8 @@ use std::sync::mpsc::{self, Sender};
 use std::thread;
 
 use openremote_media::{
-    CallError, ClipboardBackend, ClipboardData, ClipboardFormat, ClipboardProvider, ClipboardSink,
+    CallError, ClipboardBackend, ClipboardData, ClipboardFormat, ClipboardProvider, ClipboardSink, Clock,
+    HandoffDone,
 };
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::oneshot;
@@ -17,7 +18,8 @@ type Job = Box<dyn FnOnce(&mut dyn ClipboardBackend) + Send>;
 
 #[derive(Clone)]
 pub(crate) struct ClipboardThread {
-    jobs: Sender<Job>,
+    jobs: Sender<(Job, HandoffDone)>,
+    clock: Clock,
 }
 
 impl fmt::Debug for ClipboardThread {
@@ -27,20 +29,23 @@ impl fmt::Debug for ClipboardThread {
 }
 
 impl ClipboardThread {
-    pub(crate) fn spawn(mut backend: Box<dyn ClipboardBackend>) -> Result<Self, ViewerError> {
-        let (jobs, received) = mpsc::channel::<Job>();
+    pub(crate) fn spawn(mut backend: Box<dyn ClipboardBackend>, clock: Clock) -> Result<Self, ViewerError> {
+        let (jobs, received) = mpsc::channel::<(Job, HandoffDone)>();
         thread::Builder::new()
             .name("openremote-clipboard".into())
             .spawn(move || {
-                while let Ok(job) = received.recv() {
+                while let Ok((job, done)) = received.recv() {
                     job(backend.as_mut());
+                    done.finish();
                 }
             })?;
-        Ok(Self { jobs })
+        Ok(Self { jobs, clock })
     }
 
     fn run(&self, job: impl FnOnce(&mut dyn ClipboardBackend) + Send + 'static) {
-        let _ = self.jobs.send(Box::new(job));
+        let (handoff, done) = self.clock.hand_off();
+        let _ = self.jobs.send((Box::new(job), done));
+        handoff.wait();
     }
 
     pub(crate) fn watch(&self, on: bool, internal: UnboundedSender<Internal>) {
@@ -54,8 +59,9 @@ impl ClipboardThread {
     }
 
     pub(crate) fn promise(&self, formats: Vec<ClipboardFormat>, internal: UnboundedSender<Internal>) {
+        let clock = self.clock.clone();
         self.run(move |backend| {
-            let _ = backend.promise(&formats, Box::new(Provider { internal }));
+            let _ = backend.promise(&formats, Box::new(Provider { internal, clock }));
         });
     }
 
@@ -81,14 +87,17 @@ impl ClipboardSink for Sink {
 
 struct Provider {
     internal: UnboundedSender<Internal>,
+    clock: Clock,
 }
 
 impl ClipboardProvider for Provider {
     fn provide(&self, format: ClipboardFormat) -> Result<ClipboardData, CallError> {
         let (reply, answer) = mpsc::sync_channel(1);
-        self.internal
-            .send(Internal::PasteWanted { format, reply })
-            .map_err(|_| CallError::Disconnected)?;
-        answer.recv().ok().flatten().ok_or(CallError::NotFound)
+        let asked = self.internal.send(Internal::PasteWanted { format, reply });
+        self.clock.hand_back();
+        asked.map_err(|_| CallError::Disconnected)?;
+        let answered = answer.recv();
+        self.clock.hand_back();
+        answered.ok().flatten().ok_or(CallError::NotFound)
     }
 }

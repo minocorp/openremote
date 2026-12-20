@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use openremote_media::{CallError, ClipboardData, ClipboardFormat};
+use openremote_media::{CallError, ClipboardData, ClipboardFormat, Clock, HandBack};
 use openremote_proto::wire::FileRefusal;
 use openremote_testkit::{ClipboardCall, FakeClipboard, PathProfile, RateLimit};
 use openremote_viewer::{Command, EndCause, Phase, Problem, TransferProgress, Update};
@@ -14,14 +14,30 @@ use crate::viewer::{Options, PATIENCE, Viewer};
 
 const FILE_LEN: usize = 3 * 1024 * 1024;
 
-fn paste_on_a_thread(clipboard: &FakeClipboard) -> JoinHandle<Result<ClipboardData, CallError>> {
-    let clipboard = clipboard.clone();
-    thread::spawn(move || clipboard.paste(ClipboardFormat::Text))
+struct Paste {
+    thread: JoinHandle<Result<ClipboardData, CallError>>,
+    answered: HandBack,
 }
 
-async fn pasted(paste: JoinHandle<Result<ClipboardData, CallError>>) -> Result<ClipboardData, CallError> {
-    eventually(PATIENCE, "the paste completes", || paste.is_finished()).await;
-    paste.join().unwrap()
+fn paste_on_a_thread(clipboard: &FakeClipboard, clock: &Clock) -> Paste {
+    let asked = clock.next_hand_back();
+    let clipboard = clipboard.clone();
+    let thread_clock = clock.clone();
+    let thread = thread::spawn(move || {
+        let pasted = clipboard.paste(ClipboardFormat::Text);
+        thread_clock.hand_back();
+        pasted
+    });
+    asked.wait();
+    Paste {
+        thread,
+        answered: clock.next_hand_back(),
+    }
+}
+
+async fn pasted(paste: Paste) -> Result<ClipboardData, CallError> {
+    eventually(PATIENCE, "the paste is answered", || paste.answered.arrived()).await;
+    paste.thread.join().unwrap()
 }
 
 async fn streaming(rig: &Rig) -> Viewer {
@@ -48,7 +64,7 @@ fn text_copied_on_the_viewer_is_pulled_by_the_host_only_when_pasted() {
         })
         .await;
         assert_eq!(rig.fakes.clipboard.contents(), []);
-        let paste = paste_on_a_thread(&rig.fakes.clipboard);
+        let paste = paste_on_a_thread(&rig.fakes.clipboard, &rig.clock);
         assert_eq!(
             pasted(paste).await,
             Ok(ClipboardData::Text("from the iPad".to_owned()))
@@ -69,7 +85,7 @@ fn text_pasted_into_the_session_reaches_the_host_through_the_same_pull() {
             rig.fakes.clipboard.promised() == [ClipboardFormat::Text]
         })
         .await;
-        let paste = paste_on_a_thread(&rig.fakes.clipboard);
+        let paste = paste_on_a_thread(&rig.fakes.clipboard, &rig.clock);
         assert_eq!(
             pasted(paste).await,
             Ok(ClipboardData::Text("pasted by hand".to_owned()))
@@ -102,7 +118,7 @@ fn text_copied_on_the_host_is_pulled_by_the_viewer_only_when_pasted() {
             .filter(|call| matches!(call, ClipboardCall::Read(_)))
             .count();
         assert_eq!(reads_before, 0);
-        let paste = paste_on_a_thread(&viewer.clipboard);
+        let paste = paste_on_a_thread(&viewer.clipboard, &viewer.clock);
         assert_eq!(
             pasted(paste).await,
             Ok(ClipboardData::Text("from the Mac".to_owned()))
