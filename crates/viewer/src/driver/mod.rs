@@ -1,4 +1,5 @@
 mod audio;
+mod blocking;
 mod clipboard;
 mod connector;
 mod files;
@@ -72,22 +73,29 @@ impl SessionHandle {
         let (internal, internal_inbox) = mpsc::unbounded_channel();
         let (updates, update_outbox) = mpsc::unbounded_channel();
         config.viewer.biometric_public_key = deps.biometric.as_ref().map(|key| key.public_key().to_vec());
-        let media = MediaThread::spawn(internal.clone())?;
-        let audio = deps.audio.map(AudioThread::spawn).transpose()?;
-        let clipboard = deps.clipboard.map(ClipboardThread::spawn).transpose()?;
+        let clock = deps.clock;
+        let media = MediaThread::spawn(internal.clone(), clock.clone())?;
+        let audio = deps
+            .audio
+            .map(|factory| AudioThread::spawn(factory, clock.clone()))
+            .transpose()?;
+        let clipboard = deps
+            .clipboard
+            .map(|backend| ClipboardThread::spawn(backend, clock.clone()))
+            .transpose()?;
         let stats = Arc::new(Mutex::new(StatsRing::default()));
         let driver = Driver {
             connector: deps.connector,
             address: deps.address,
             biometric: deps.biometric,
-            transfers: TransferIo::new(clipboard, internal.clone(), deps.paths),
+            transfers: TransferIo::new(clipboard, internal.clone(), deps.paths, clock.clone()),
             internal,
             updates,
             links: HashMap::new(),
             media: media.clone(),
             audio,
             stats: Arc::clone(&stats),
-            clock: deps.clock,
+            clock,
         };
         tokio::spawn(driver.run(Session::new(config), request_inbox, internal_inbox));
         Ok((

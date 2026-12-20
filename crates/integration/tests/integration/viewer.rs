@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use openremote_auth::{BiometricKey, generate_tls_identity};
-use openremote_media::{ClipboardBackend, CodecCaps, EncodedFrame, Size, StreamBackend, Surface};
+use openremote_media::{ClipboardBackend, Clock, CodecCaps, EncodedFrame, Size, StreamBackend, Surface};
 use openremote_proto::wire;
 use openremote_store::testing::DirPaths;
 use openremote_testkit::{
@@ -56,6 +56,7 @@ impl Default for Options {
 pub(crate) struct Viewer {
     pub(crate) handle: SessionHandle,
     pub(crate) clipboard: FakeClipboard,
+    pub(crate) clock: Clock,
     factory: FakePresenterFactory,
     log: Arc<Mutex<Vec<(Duration, Update)>>>,
     checked: Mutex<Vec<Shown>>,
@@ -76,6 +77,7 @@ impl Viewer {
         .unwrap();
         let tls = generate_tls_identity(SystemTime::now()).unwrap();
         let clipboard = FakeClipboard::default();
+        let clock = tokio_clock(VIEWER_CLOCK_START_US).in_lockstep();
         let mut record = HostRecord::new(HOST_NODE);
         record.last_bitrate_bps = options.last_bitrate_bps;
         let config = SessionConfig {
@@ -89,7 +91,7 @@ impl Viewer {
             biometric: options.biometric,
             clipboard: Some(Box::new(clipboard.clone()) as Box<dyn ClipboardBackend>),
             audio: None,
-            clock: tokio_clock(VIEWER_CLOCK_START_US),
+            clock: clock.clone(),
             paths: Arc::new(DirPaths::new(Path::new("/fake/viewer")).with_free_bytes(options.free_bytes)),
         };
         let (handle, mut updates) = SessionHandle::spawn(config, deps).unwrap();
@@ -111,6 +113,7 @@ impl Viewer {
         Self {
             handle,
             clipboard,
+            clock,
             factory,
             log,
             checked: Mutex::new(Vec::new()),

@@ -45,8 +45,20 @@ fn remembered_bitrate(viewer: &Viewer) -> Option<u32> {
 }
 
 fn bitrates(stream: &FakeStream) -> Vec<u32> {
-    stream
-        .calls()
+    set_bitrates(stream.calls())
+}
+
+fn bitrates_since_start_of(stream: &FakeStream, epoch: u32) -> Vec<u32> {
+    let calls = stream.calls();
+    let started = calls
+        .iter()
+        .position(|call| matches!(call, StreamCall::Start(request) if u32::from(request.epoch) == epoch))
+        .unwrap_or_else(|| panic!("the stream of epoch {epoch} never started"));
+    set_bitrates(calls.into_iter().skip(started))
+}
+
+fn set_bitrates(calls: impl IntoIterator<Item = StreamCall>) -> Vec<u32> {
+    calls
         .into_iter()
         .filter_map(|call| match call {
             StreamCall::SetBitrate(bps) => Some(bps),
@@ -88,9 +100,13 @@ fn a_viewer_taking_over_from_a_slow_link_keeps_its_own_bandwidth_estimate() {
             matches!(second.phase(), Some(Phase::AwaitingTakeOver { .. }))
         })
         .await;
-        let before = bitrates(&rig.fakes.stream).len();
         second.command(Command::TakeOver);
         second.reached(&Phase::Streaming).await;
+        let epoch = second
+            .streams()
+            .first()
+            .expect("the taken-over stream started")
+            .epoch;
         first
             .reached(&Phase::Ended(EndCause::Reason {
                 reason: EndReason::TakenOver,
@@ -98,7 +114,7 @@ fn a_viewer_taking_over_from_a_slow_link_keeps_its_own_bandwidth_estimate() {
             }))
             .await;
         pass(Duration::from_secs(4)).await;
-        let after = bitrates(&rig.fakes.stream).split_off(before);
+        let after = bitrates_since_start_of(&rig.fakes.stream, epoch);
         let lowest = after.iter().copied().min().unwrap_or(START_BPS);
         assert!(
             lowest >= START_BPS / 2,

@@ -19,7 +19,7 @@ use super::backends::BackendOp;
 use super::conn::{Outgoing, accept_loop, spawn_connection};
 use super::session::Attached;
 use super::transfer::{discard, fetch, list_downloads, measure_downloads};
-use super::{Inbound, PORT, Shared, publish, sleep_until, tailnet};
+use super::{Inbound, PORT, Shared, blocking, publish, sleep_until, tailnet};
 use crate::control::Reply;
 use crate::machine::{ClipboardOp, ConnId, HostCommand, HostMachine, HostSignal, Save};
 use crate::uploads::UploadOp;
@@ -221,7 +221,7 @@ impl Executor {
             }
             UploadOp::MakeDir(path) => {
                 self.tasks.spawn(async move {
-                    let _ = tokio::fs::create_dir_all(path).await;
+                    let _ = blocking::spawn(&shared.clock, move || std::fs::create_dir_all(path)).await;
                 });
             }
             UploadOp::Fetch { conn, request, path } => {
@@ -229,7 +229,7 @@ impl Executor {
                 self.fetching = Some(tokio::spawn(fetch(shared, connection, conn, request, path)));
             }
             UploadOp::Discard(path) => {
-                self.tasks.spawn(discard(self.fetching.take(), path));
+                self.tasks.spawn(discard(shared, self.fetching.take(), path));
             }
         }
     }
@@ -371,5 +371,5 @@ pub(super) async fn drive(
     }
     executor.shared.backend(BackendOp::Stop);
     drop(executor);
-    let _ = tokio::task::spawn_blocking(move || backend_thread.join()).await;
+    let _ = blocking::spawn(&clock, move || backend_thread.join()).await;
 }

@@ -1,18 +1,19 @@
 use std::collections::HashMap;
-use std::io::SeekFrom;
+use std::fs::{File, OpenOptions};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::SyncSender;
 
 use bytes::Bytes;
-use openremote_media::{ClipboardData, ClipboardFormat};
+use openremote_media::{ClipboardData, ClipboardFormat, Clock};
 use openremote_proto::{WireEnum, wire};
 use openremote_store::Paths;
 use openremote_transport::{Channel, MessageSender, open_bi};
 use quinn::Connection;
-use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 use tokio::sync::mpsc::UnboundedSender;
 
+use super::blocking;
 use super::clipboard::ClipboardThread;
 use super::link::{HostRequest, Internal};
 use crate::session::SessionEvent;
@@ -28,6 +29,7 @@ pub(crate) struct TransferIo {
     streams: HashMap<u64, MessageSender>,
     pastes: HashMap<u64, SyncSender<Option<ClipboardData>>>,
     next_id: u64,
+    clock: Clock,
 }
 
 impl std::fmt::Debug for TransferIo {
@@ -45,6 +47,7 @@ impl TransferIo {
         clipboard: Option<ClipboardThread>,
         internal: UnboundedSender<Internal>,
         paths: Arc<dyn Paths>,
+        clock: Clock,
     ) -> Self {
         Self {
             clipboard,
@@ -53,6 +56,7 @@ impl TransferIo {
             streams: HashMap::new(),
             pastes: HashMap::new(),
             next_id: 0,
+            clock,
         }
     }
 
@@ -113,19 +117,18 @@ impl TransferIo {
                 let data = pull(connection, offer_id, format).await;
                 TransferEvent::Pulled { paste, data }
             }),
-            TransferAction::Deliver { paste, data } => {
-                if let Some(reply) = self.pastes.remove(&paste) {
-                    let _ = reply.send(data);
-                }
-            }
+            TransferAction::Deliver { paste, data } => self.deliver(paste, data),
             TransferAction::PullFileList { offer_id } => self.report(async move {
                 let data = pull(connection, offer_id, ClipboardFormat::Files).await;
                 TransferEvent::FileListPulled { offer_id, data }
             }),
-            TransferAction::ScanFiles(paths) => self.report(async move {
-                let files = tokio::task::spawn_blocking(move || scan(&paths)).await;
-                TransferEvent::Scanned(files.unwrap_or_default())
-            }),
+            TransferAction::ScanFiles(paths) => {
+                let clock = self.clock.clone();
+                self.report(async move {
+                    let files = blocking::spawn(&clock, move || scan(&paths)).await;
+                    TransferEvent::Scanned(files.unwrap_or_default())
+                });
+            }
             TransferAction::ServeFile {
                 stream,
                 transfer_id,
@@ -133,8 +136,9 @@ impl TransferIo {
                 offset,
             } => {
                 if let Some(sender) = self.streams.remove(&stream) {
+                    let clock = self.clock.clone();
                     self.report(async move {
-                        let bytes = serve_file(sender, &path, offset).await;
+                        let bytes = serve_file(&clock, sender, path, offset).await;
                         TransferEvent::Served { transfer_id, bytes }
                     });
                 }
@@ -144,20 +148,11 @@ impl TransferIo {
                     tokio::spawn(refuse_file(sender));
                 }
             }
-            TransferAction::ListFolder(folder) => {
-                let paths = self.paths.clone();
-                self.report(async move {
-                    let names = list_folder(&folder).await;
-                    let free_bytes = tokio::task::spawn_blocking(move || paths.free_bytes(&folder))
-                        .await
-                        .ok()
-                        .flatten();
-                    TransferEvent::FolderListed { names, free_bytes }
-                });
-            }
+            TransferAction::ListFolder(folder) => self.list_folder(folder),
             TransferAction::MakeDir(path) => {
+                let clock = self.clock.clone();
                 tokio::spawn(async move {
-                    let _ = tokio::fs::create_dir_all(path).await;
+                    let _ = blocking::spawn(&clock, move || std::fs::create_dir_all(path)).await;
                 });
             }
             TransferAction::Fetch {
@@ -165,22 +160,46 @@ impl TransferIo {
                 index,
                 offset,
                 dest,
-            } => self.report(async move {
-                let request = wire::FileRequest {
-                    transfer_id,
-                    index,
-                    offset,
-                };
-                let (received, complete) = fetch(connection, request, &dest).await;
-                TransferEvent::Fetched {
-                    transfer_id,
-                    index,
-                    received,
-                    complete,
-                }
-            }),
+            } => {
+                let clock = self.clock.clone();
+                self.report(async move {
+                    let request = wire::FileRequest {
+                        transfer_id,
+                        index,
+                        offset,
+                    };
+                    let (received, complete) = fetch(&clock, connection, request, dest).await;
+                    TransferEvent::Fetched {
+                        transfer_id,
+                        index,
+                        received,
+                        complete,
+                    }
+                });
+            }
             TransferAction::Control(_) | TransferAction::IncomingFiles(_) | TransferAction::Progress(_) => {}
         }
+    }
+
+    fn deliver(&mut self, paste: u64, data: Option<ClipboardData>) {
+        if let Some(reply) = self.pastes.remove(&paste) {
+            let taken = self.clock.next_hand_back();
+            if reply.send(data).is_ok() {
+                taken.wait();
+            }
+        }
+    }
+
+    fn list_folder(&self, folder: PathBuf) {
+        let paths = self.paths.clone();
+        let clock = self.clock.clone();
+        self.report(async move {
+            let (names, free_bytes) =
+                blocking::spawn(&clock, move || (folder_names(&folder), paths.free_bytes(&folder)))
+                    .await
+                    .unwrap_or_default();
+            TransferEvent::FolderListed { names, free_bytes }
+        });
     }
 }
 
@@ -267,8 +286,11 @@ fn walk(path: &Path, name: String, files: &mut Vec<LocalFile>) {
     }
 }
 
-async fn serve_file(mut sender: MessageSender, path: &Path, offset: u64) -> u64 {
-    let Some((mut file, remaining)) = open_at(path, offset).await else {
+async fn serve_file(clock: &Clock, mut sender: MessageSender, path: PathBuf, offset: u64) -> u64 {
+    let Some((mut file, remaining)) = blocking::spawn(clock, move || open_at(&path, offset))
+        .await
+        .flatten()
+    else {
         refuse_file(sender).await;
         return 0;
     };
@@ -280,27 +302,37 @@ async fn serve_file(mut sender: MessageSender, path: &Path, offset: u64) -> u64 
         return 0;
     }
     let mut sent = 0;
-    let mut buffer = vec![0; CHUNK];
-    while let Ok(read) = file.read(&mut buffer).await {
-        if read == 0
-            || sender
-                .send_raw(Bytes::copy_from_slice(&buffer[..read]))
-                .await
-                .is_err()
-        {
+    while let Some((still_open, Ok(chunk))) = blocking::spawn(clock, move || read_chunk(file)).await {
+        file = still_open;
+        let read = chunk.len() as u64;
+        if chunk.is_empty() || sender.send_raw(chunk).await.is_err() {
             break;
         }
-        sent += read as u64;
+        sent += read;
     }
     let _ = sender.finish();
     sent
 }
 
-async fn open_at(path: &Path, offset: u64) -> Option<(tokio::fs::File, u64)> {
-    let mut file = tokio::fs::File::open(path).await.ok()?;
-    let length = file.metadata().await.ok()?.len();
-    file.seek(SeekFrom::Start(offset)).await.ok()?;
+fn open_at(path: &Path, offset: u64) -> Option<(File, u64)> {
+    let mut file = File::open(path).ok()?;
+    let length = file.metadata().ok()?.len();
+    file.seek(SeekFrom::Start(offset)).ok()?;
     Some((file, length.saturating_sub(offset)))
+}
+
+fn read_chunk(mut file: File) -> (File, io::Result<Bytes>) {
+    let mut buffer = vec![0; CHUNK];
+    let chunk = file.read(&mut buffer).map(|read| {
+        buffer.truncate(read);
+        Bytes::from(buffer)
+    });
+    (file, chunk)
+}
+
+fn write_chunk(mut file: File, bytes: &[u8]) -> io::Result<File> {
+    file.write_all(bytes)?;
+    Ok(file)
 }
 
 async fn refuse_file(mut sender: MessageSender) {
@@ -313,28 +345,33 @@ async fn refuse_file(mut sender: MessageSender) {
     let _ = sender.finish();
 }
 
-async fn list_folder(folder: &Path) -> Vec<String> {
-    let mut names = Vec::new();
-    if let Ok(mut entries) = tokio::fs::read_dir(folder).await {
-        while let Ok(Some(entry)) = entries.next_entry().await {
-            names.push(entry.file_name().to_string_lossy().into_owned());
-        }
-    }
-    names
+fn folder_names(folder: &Path) -> Vec<String> {
+    std::fs::read_dir(folder).map_or_default(|entries| {
+        entries
+            .map_while(Result::ok)
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect()
+    })
 }
 
-async fn fetch(connection: Option<Connection>, request: wire::FileRequest, dest: &Path) -> (u64, bool) {
+async fn fetch(
+    clock: &Clock,
+    connection: Option<Connection>,
+    request: wire::FileRequest,
+    dest: PathBuf,
+) -> (u64, bool) {
     let offset = request.offset;
-    let Some((written, remaining)) = receive_file(connection, request, dest).await else {
+    let Some((written, remaining)) = receive_file(clock, connection, request, dest).await else {
         return (offset, false);
     };
     (offset + written, remaining == Some(written))
 }
 
 async fn receive_file(
+    clock: &Clock,
     connection: Option<Connection>,
     request: wire::FileRequest,
-    dest: &Path,
+    dest: PathBuf,
 ) -> Option<(u64, Option<u64>)> {
     let (mut sender, mut receiver) = open_bi(&connection?, Channel::File).await.ok()?;
     sender.send(&request).await.ok()?;
@@ -345,28 +382,35 @@ async fn receive_file(
         .ok()
         .flatten()
         .filter(|reply| reply.ok)?;
-    let mut file = tokio::fs::OpenOptions::new()
-        .create(true)
-        .write(true)
-        .truncate(false)
-        .open(dest)
-        .await
+    let offset = request.offset;
+    let mut file = blocking::spawn(clock, move || resume_at(&dest, offset))
+        .await?
         .ok()?;
-    file.set_len(request.offset).await.ok()?;
-    file.seek(SeekFrom::Start(request.offset)).await.ok()?;
     let (head, mut stream) = receiver.into_raw();
     let mut written = 0;
     let mut chunk = Some(head);
     while let Some(bytes) = chunk {
-        if file.write_all(&bytes).await.is_err() {
-            return Some((written, None));
-        }
         written += bytes.len() as u64;
+        let writing = blocking::spawn(clock, move || write_chunk(file, &bytes));
         chunk = match stream.read_chunk(CHUNK, true).await {
             Ok(next) => next.map(|next| next.bytes),
             Err(_) => return Some((written, None)),
         };
+        file = match writing.await {
+            Some(Ok(file)) => file,
+            _ => return Some((written, None)),
+        };
     }
-    let _ = file.flush().await;
     Some((written, Some(reply.remaining)))
+}
+
+fn resume_at(dest: &Path, offset: u64) -> io::Result<File> {
+    let mut file = OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(false)
+        .open(dest)?;
+    file.set_len(offset)?;
+    file.seek(SeekFrom::Start(offset))?;
+    Ok(file)
 }

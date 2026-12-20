@@ -27,7 +27,7 @@ pub use backend::{
     stream_backend_remote, stream_sink_remote, system_backend_remote, system_sink_remote,
 };
 pub use bytes::Bytes;
-pub use clock::Clock;
+pub use clock::{Clock, HandBack, Handoff, HandoffDone};
 pub use gate::{AfterFailure, KeyframeGate};
 pub use negotiate::{Link, Negotiated, Target, negotiate};
 pub use present::{

@@ -4,8 +4,9 @@ use std::sync::mpsc::Receiver;
 
 use openremote_media::{
     AudioBackend, AudioSink, BackendFailure, Bytes, CallError, ClipboardData, ClipboardFormat,
-    ClipboardProvider, ClipboardSink, CursorPosition, CursorShape, DisplayBackend, DisplayInfo, DisplaySink,
-    EncodedFrame, Rect, RefineTile, StreamBackend, StreamSink, SystemBackend, SystemSink, SystemState,
+    ClipboardProvider, ClipboardSink, Clock, CursorPosition, CursorShape, DisplayBackend, DisplayInfo,
+    DisplaySink, EncodedFrame, HandoffDone, Rect, RefineTile, StreamBackend, StreamSink, SystemBackend,
+    SystemSink, SystemState,
 };
 use openremote_proto::ipc::SetupStep;
 use openremote_store::{load, save};
@@ -51,14 +52,15 @@ pub(super) struct Backends {
 }
 
 impl Backends {
-    pub(super) fn run(mut self, ops: &Receiver<BackendOp>) {
+    pub(super) fn run(mut self, ops: &Receiver<(BackendOp, HandoffDone)>) {
         self.displays.watch(Box::new(Watcher(self.shared.clone())));
         self.system.watch(Box::new(Watcher(self.shared.clone())));
-        while let Ok(op) = ops.recv() {
+        while let Ok((op, done)) = ops.recv() {
             if matches!(op, BackendOp::Stop) {
                 return;
             }
             self.execute(op);
+            done.finish();
         }
     }
 
@@ -86,6 +88,7 @@ impl Backends {
                     connection,
                     offer_id,
                     runtime: self.runtime.clone(),
+                    clock: self.shared.clock.clone(),
                 };
                 let _ = self.shared.clipboard.lock().promise(&formats, Box::new(provider));
             }
@@ -278,6 +281,7 @@ struct ViewerClipboard {
     connection: Connection,
     offer_id: u64,
     runtime: tokio::runtime::Handle,
+    clock: Clock,
 }
 
 impl ClipboardProvider for ViewerClipboard {
@@ -285,11 +289,22 @@ impl ClipboardProvider for ViewerClipboard {
         let (sender, receiver) = std::sync::mpsc::channel();
         let connection = self.connection.clone();
         let offer_id = self.offer_id;
+        let clock = self.clock.clone();
         self.runtime.spawn(async move {
-            let _ = sender.send(fetch_viewer_clipboard(&connection, offer_id, format).await);
+            let fetched = tokio::time::timeout(
+                super::transfer::CLIPBOARD_WAIT,
+                fetch_viewer_clipboard(&connection, offer_id, format),
+            )
+            .await
+            .unwrap_or(Err(CallError::TimedOut));
+            let taken = clock.next_hand_back();
+            if sender.send(fetched).is_ok() {
+                taken.wait();
+            }
         });
-        receiver
-            .recv_timeout(super::transfer::CLIPBOARD_WAIT)
-            .map_err(|_| CallError::TimedOut)?
+        self.clock.hand_back();
+        let answered = receiver.recv();
+        self.clock.hand_back();
+        answered.unwrap_or(Err(CallError::TimedOut))
     }
 }

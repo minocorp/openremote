@@ -1,4 +1,5 @@
 mod backends;
+mod blocking;
 mod conn;
 mod host;
 mod ring;
@@ -13,7 +14,7 @@ use std::time::SystemTime;
 
 use ::ring::rand::{SecureRandom, SystemRandom};
 use openremote_auth::{Fingerprint, certificate_fingerprint, generate_tls_identity};
-use openremote_media::{ClipboardBackend, Clock, InputBackend};
+use openremote_media::{ClipboardBackend, Clock, Handoff, HandoffDone, InputBackend};
 use openremote_proto::ipc::{FailedReason, HostStatus, app_message, hostd_message};
 use openremote_store::{Paths, SecretStore, load};
 use openremote_transport::{Identity, server_config, server_tls};
@@ -72,7 +73,7 @@ pub(crate) struct Shared {
     pub(crate) routes: Mutex<Option<Routes>>,
     pub(crate) input: Mutex<Box<dyn InputBackend>>,
     pub(crate) clipboard: Mutex<Box<dyn ClipboardBackend>>,
-    pub(crate) backend: Mutex<std::sync::mpsc::Sender<BackendOp>>,
+    pub(crate) backend: Mutex<std::sync::mpsc::Sender<(BackendOp, HandoffDone)>>,
     pub(crate) host_files: Mutex<Option<(u64, Vec<PathBuf>)>>,
     pub(crate) rings: Rings,
     pub(crate) clock: Clock,
@@ -88,6 +89,13 @@ impl std::fmt::Debug for Shared {
 impl Shared {
     pub(crate) fn signal(&self, signal: HostSignal) {
         let _ = self.inbound.send(Inbound::Signal(signal));
+    }
+
+    pub(crate) fn signal_from(&self, conn: ConnId, signal: HostSignal) {
+        let routes = self.routes.lock();
+        if routes.as_ref().is_some_and(|routes| routes.conn == conn) {
+            let _ = self.inbound.send(Inbound::Signal(signal));
+        }
     }
 
     pub(crate) fn to_media(&self, signal: MediaSignal) {
@@ -109,7 +117,22 @@ impl Shared {
     }
 
     pub(crate) fn backend(&self, op: BackendOp) {
-        let _ = self.backend.lock().send(op);
+        self.hand_to_backend(op).wait();
+    }
+
+    pub(crate) fn backend_from(&self, conn: ConnId, op: BackendOp) {
+        let routes = self.routes.lock();
+        if routes.as_ref().is_some_and(|routes| routes.conn == conn) {
+            let handoff = self.hand_to_backend(op);
+            drop(routes);
+            handoff.wait();
+        }
+    }
+
+    fn hand_to_backend(&self, op: BackendOp) -> Handoff {
+        let (handoff, done) = self.clock.hand_off();
+        let _ = self.backend.lock().send((op, done));
+        handoff
     }
 }
 
@@ -270,9 +293,76 @@ fn seed() -> [u8; 32] {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
     use futures::FutureExt;
+    use openremote_store::testing::DirPaths;
+    use openremote_testkit::{FakeClipboard, FakeInput};
 
     use super::*;
+    use crate::media::StreamCall;
+
+    const TAKEN_OVER: ConnId = ConnId(1);
+    const TAKING_OVER: ConnId = ConnId(2);
+
+    struct Wiring {
+        shared: Shared,
+        ops: std::sync::mpsc::Receiver<(BackendOp, HandoffDone)>,
+        inbox: mpsc::UnboundedReceiver<Inbound>,
+    }
+
+    fn routed_to(conn: Option<ConnId>) -> Wiring {
+        let (inbound, inbox) = mpsc::unbounded_channel();
+        let (backend, ops) = std::sync::mpsc::channel();
+        let routes = conn.map(|conn| Routes {
+            conn,
+            media: mpsc::unbounded_channel().0,
+            input: mpsc::unbounded_channel().0,
+        });
+        let shared = Shared {
+            inbound,
+            routes: Mutex::new(routes),
+            input: Mutex::new(Box::new(FakeInput::default())),
+            clipboard: Mutex::new(Box::new(FakeClipboard::default())),
+            backend: Mutex::new(backend),
+            host_files: Mutex::new(None),
+            rings: Rings::default(),
+            clock: Clock::new(|| 0),
+            paths: Arc::new(DirPaths::new(Path::new("/fake/host"))),
+        };
+        Wiring { shared, ops, inbox }
+    }
+
+    fn set_bitrate(wiring: &Wiring, from: ConnId, bps: u32) {
+        wiring
+            .shared
+            .backend_from(from, BackendOp::Call(StreamCall::SetBitrate(bps)));
+        wiring.shared.signal_from(from, HostSignal::Bitrate(bps));
+    }
+
+    #[test]
+    fn a_link_that_no_longer_owns_the_stream_cannot_set_its_bitrate() {
+        for owner in [None, Some(TAKING_OVER)] {
+            let mut wiring = routed_to(owner);
+            set_bitrate(&wiring, TAKEN_OVER, 1_233_071);
+            assert!(wiring.ops.try_recv().is_err(), "owner {owner:?}");
+            assert!(wiring.inbox.try_recv().is_err(), "owner {owner:?}");
+        }
+    }
+
+    #[test]
+    fn the_link_that_owns_the_stream_sets_the_encoder_and_session_bitrate() {
+        let mut wiring = routed_to(Some(TAKING_OVER));
+        set_bitrate(&wiring, TAKING_OVER, 10_116_110);
+        assert!(matches!(
+            wiring.ops.try_recv(),
+            Ok((BackendOp::Call(StreamCall::SetBitrate(10_116_110)), _))
+        ));
+        assert!(matches!(
+            wiring.inbox.try_recv(),
+            Ok(Inbound::Signal(HostSignal::Bitrate(10_116_110)))
+        ));
+    }
 
     fn enabled(enabled: bool) -> HostStatus {
         HostStatus {

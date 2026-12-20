@@ -50,6 +50,7 @@ impl Attached {
         let policy = shared.input.lock().policy();
         let input_machine = InputMachine::new(attachment.role == Role::Control, policy, attachment.input_seq);
         let media_task = tokio::spawn(drive_media(
+            attachment.conn,
             machine,
             media_inbox,
             (connection.clone(), link),
@@ -85,6 +86,7 @@ impl Attached {
 }
 
 async fn drive_media(
+    conn: ConnId,
     mut machine: MediaMachine,
     mut inbox: mpsc::UnboundedReceiver<MediaSignal>,
     (connection, link): (Connection, Option<Arc<CongestionLink>>),
@@ -127,13 +129,13 @@ async fn drive_media(
                         tokio::spawn(write_refine(connection.clone(), header, tiles, cancelled));
                     }
                 }
-                MediaCommand::Stream(call) => shared.backend(BackendOp::Call(call)),
+                MediaCommand::Stream(call) => shared.backend_from(conn, BackendOp::Call(call)),
                 MediaCommand::CongestionTarget(bps) => {
                     if let Some(link) = &link {
                         link.set_target_bps(u64::from(bps));
                     }
                 }
-                MediaCommand::Host(signal) => shared.signal(signal),
+                MediaCommand::Host(signal) => shared.signal_from(conn, signal),
             }
         }
     }
