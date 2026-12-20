@@ -13,6 +13,7 @@ const APP: &str = "apps/windows/App/OpenRemote.App.csproj";
 const INSTALLER: &str = "apps/windows/Installer/Product.wxs";
 const MISE: &str = "mise.toml";
 const FIREWALL: &str = "WixToolset.Firewall.wixext";
+const ACCEPTED_EULA: &str = "wix7";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Target {
@@ -95,6 +96,8 @@ impl Build {
             "add".to_owned(),
             "--global".to_owned(),
             format!("{FIREWALL}/{wix}"),
+            "-acceptEula".to_owned(),
+            ACCEPTED_EULA.to_owned(),
         ]
     }
 
@@ -114,6 +117,8 @@ impl Build {
             format!("native={}", self.native.display()),
             "-o".to_owned(),
             self.msi.display().to_string(),
+            "-acceptEula".to_owned(),
+            ACCEPTED_EULA.to_owned(),
         ]
     }
 }
@@ -235,6 +240,16 @@ mod tests {
             assert!(args.contains(&expected), "{expected}");
         }
         assert_eq!(Build::extension("7.0.1")[3], "WixToolset.Firewall.wixext/7.0.1");
+    }
+
+    #[test]
+    fn every_wix_command_accepts_the_wix_7_maintenance_fee_eula() {
+        for args in [Build::extension("7.0.1"), build().installer("7.0.1")] {
+            assert!(
+                args.ends_with(&["-acceptEula".to_owned(), "wix7".to_owned()]),
+                "{args:?}"
+            );
+        }
     }
 
     #[test]
