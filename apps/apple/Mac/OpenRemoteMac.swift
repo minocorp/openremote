@@ -32,6 +32,11 @@ struct OpenRemoteMac: App {
                 .labelLanguage(store.state.language)
         }
         .defaultSize(width: 900, height: 600)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button(Labels(language: store.state.language)("settings.check_now")) { Updates.checkNow() }
+            }
+        }
 
         WindowGroup("OpenRemote", id: SceneID.session, for: UInt64.self) { $session in
             SessionWindow(id: session)
@@ -62,6 +67,11 @@ struct OpenRemoteMac: App {
                 .onChange(of: store.state.host.enabled, initial: true) { _, hosting in
                     if CoreFactory.isLive {
                         LoginItem.follow(hosting: hosting)
+                    }
+                }
+                .onChange(of: store.state.settings.checkForUpdates, initial: true) { _, checking in
+                    if CoreFactory.isLive {
+                        Updates.follow(checking: checking)
                     }
                 }
         }

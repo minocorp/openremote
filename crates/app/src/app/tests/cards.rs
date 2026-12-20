@@ -316,6 +316,7 @@ fn thumbnails_show_only_when_saved_and_allowed() {
         ui::intent::Intent::SetSettings(ui::Settings {
             save_last_screen: false,
             data_saver: false,
+            check_for_updates: true,
         }),
     );
     assert!(off.contains(&Action::DeleteThumbnails(vec![MINI.to_owned()])));

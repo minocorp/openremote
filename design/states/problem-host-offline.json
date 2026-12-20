@@ -2,7 +2,8 @@
   "tailnet": "TAILNET_STATUS_READY",
   "settings": {
     "saveLastScreen": true,
-    "dataSaver": false
+    "dataSaver": false,
+    "checkForUpdates": true
   },
   "host": {
     "enabled": true,

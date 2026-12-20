@@ -1,0 +1,169 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PUBLISH: ${{ github.event_name == 'push' }}
+
+jobs:
+  mac:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    environment: release
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      MISE_TASK_RUN_AUTO_INSTALL: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: github:sparkle-project/Sparkle
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: read the version, which a tag must match
+        run: |
+          version=$(sed -n 's/^MARKETING_VERSION = //p' apps/apple/Config/Project.xcconfig)
+          test -n "$version"
+          if [ "$PUBLISH" = true ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::$GITHUB_REF_NAME does not match MARKETING_VERSION $version in apps/apple/Config/Project.xcconfig"
+            exit 1
+          fi
+          {
+            echo "VERSION=$version"
+            echo "BUILD_NUMBER=$(date -u +%y%j%H%M)"
+            echo "DMG=$RUNNER_TEMP/dist/OpenRemote-$version.dmg"
+          } >> "$GITHUB_ENV"
+
+      - run: cargo xtask apple
+
+      - name: put the Developer ID certificate and profile in place
+        env:
+          MAC_DEVELOPER_ID_CERTIFICATE: ${{ secrets.MAC_DEVELOPER_ID_CERTIFICATE }}
+          MAC_DEVELOPER_ID_CERTIFICATE_PASSWORD: ${{ secrets.MAC_DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          MAC_PROVISIONING_PROFILE: ${{ secrets.MAC_PROVISIONING_PROFILE }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -hex 16)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$MAC_DEVELOPER_ID_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$MAC_DEVELOPER_ID_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" "$(security default-keychain -d user | tr -d '" ')"
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
+          test -n "$identity"
+          echo "SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          mkdir -p "$profiles"
+          printf '%s' "$MAC_PROVISIONING_PROFILE" | base64 --decode > "$RUNNER_TEMP/app.provisionprofile"
+          uuid=$(security cms -D -i "$RUNNER_TEMP/app.provisionprofile" | plutil -extract UUID raw -)
+          mv "$RUNNER_TEMP/app.provisionprofile" "$profiles/$uuid.provisionprofile"
+
+      - name: archive and export the app
+        run: |
+          xcodebuild archive \
+            -project apps/apple/OpenRemote.xcodeproj \
+            -scheme "OpenRemote Mac" \
+            -destination "generic/platform=macOS" \
+            -archivePath "$RUNNER_TEMP/OpenRemote.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/OpenRemote.xcarchive" \
+            -exportOptionsPlist apps/apple/Config/Mac-ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/export/OpenRemote.app"
+
+      - name: pack the disk image
+        run: |
+          stage="$RUNNER_TEMP/stage"
+          mkdir -p "$stage" "$(dirname "$DMG")"
+          ditto "$RUNNER_TEMP/export/OpenRemote.app" "$stage/OpenRemote.app"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname OpenRemote -srcfolder "$stage" -fs APFS -format ULMO "$DMG"
+          codesign --sign "$SIGN_IDENTITY" --timestamp "$DMG"
+
+      - name: notarize and staple the disk image
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$APPLE_API_KEY" > "$key"
+          auth=(--key "$key" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER")
+          result=$(xcrun notarytool submit "$DMG" "${auth[@]}" --wait --timeout 1h --output-format json) || true
+          echo "$result"
+          if [ "$(jq -r .status <<< "$result")" != Accepted ]; then
+            id=$(jq -r '.id // empty' <<< "$result")
+            if [ -n "$id" ]; then xcrun notarytool log "$id" "${auth[@]}"; fi
+            exit 1
+          fi
+          rm "$key"
+          xcrun stapler staple "$DMG"
+          spctl --assess --type open --context context:primary-signature --verbose "$DMG"
+
+      - name: write the release notes
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" --jq .body \
+            > "$RUNNER_TEMP/notes.md"
+
+      - name: add this version to the update feed
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          feed="$RUNNER_TEMP/feed"
+          mkdir "$feed"
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern appcast.xml --dir "$feed" \
+            || echo "no earlier appcast: starting a new one"
+          cp "$DMG" "$feed/"
+          if [ -f "$RUNNER_TEMP/notes.md" ]; then
+            cp "$RUNNER_TEMP/notes.md" "$feed/OpenRemote-$VERSION.md"
+          fi
+          printf '%s' "$SPARKLE_PRIVATE_KEY" | generate_appcast --ed-key-file - \
+            --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/" \
+            --full-release-notes-url "https://github.com/$GITHUB_REPOSITORY/releases" \
+            --embed-release-notes \
+            "$feed"
+          cp "$feed/appcast.xml" "$RUNNER_TEMP/dist/appcast.xml"
+          grep -q "<sparkle:version>$BUILD_NUMBER</sparkle:version>" "$RUNNER_TEMP/dist/appcast.xml"
+
+      - name: keep the dry run
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OpenRemote-${{ env.VERSION }}
+          path: ${{ runner.temp }}/dist
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: publish the release
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "OpenRemote $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            "$DMG" "$RUNNER_TEMP/dist/appcast.xml"
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+
+      - name: remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

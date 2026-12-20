@@ -47,7 +47,8 @@
     "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
   },
   "settings": {
-    "saveLastScreen": true
+    "saveLastScreen": true,
+    "checkForUpdates": true
   },
   "problem": {
     "remedy": {

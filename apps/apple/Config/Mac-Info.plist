@@ -4,5 +4,11 @@
 <dict>
 	<key>OpenRemoteKeychainAccessGroup</key>
 	<string>$(AppIdentifierPrefix)ai.minocorp.openremote</string>
+	<key>SUFeedURL</key>
+	<string>https://github.com/minocorp/openremote/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>2IF4bIIeeJHkXRQTLSkcHSf22Nt8tOykMJLtC23NlSM=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
 </dict>
 </plist>

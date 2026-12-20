@@ -275,6 +275,7 @@ fn settings_are_saved_and_data_saver_reaches_every_live_session() {
         ui::intent::Intent::SetSettings(ui::Settings {
             save_last_screen: true,
             data_saver: true,
+            check_for_updates: true,
         }),
     );
     assert!(saved_settings(&actions)[0].data_saver);
@@ -284,6 +285,7 @@ fn settings_are_saved_and_data_saver_reaches_every_live_session() {
         Some(ui::Settings {
             save_last_screen: true,
             data_saver: true,
+            check_for_updates: true,
         })
     );
     let same = send(
@@ -291,9 +293,24 @@ fn settings_are_saved_and_data_saver_reaches_every_live_session() {
         ui::intent::Intent::SetSettings(ui::Settings {
             save_last_screen: true,
             data_saver: true,
+            check_for_updates: true,
         }),
     );
     assert_eq!(saved_settings(&same), []);
+}
+
+#[test]
+fn turning_off_update_checks_is_saved_and_reaches_no_session() {
+    let (mut run, _) = streaming();
+    let off = ui::Settings {
+        save_last_screen: true,
+        data_saver: false,
+        check_for_updates: false,
+    };
+    let actions = send(&mut run, ui::intent::Intent::SetSettings(off));
+    assert!(!saved_settings(&actions)[0].check_for_updates);
+    assert_eq!(commands(&actions), []);
+    assert_eq!(state(&run).settings, Some(off));
 }
 
 #[test]

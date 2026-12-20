@@ -11,6 +11,7 @@
 		A1B2C3D40000000000000024 /* SwiftProtobuf in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D40000000000000022 /* SwiftProtobuf */; };
 		A1B2C3D40000000000000042 /* COpenRemote.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000041 /* COpenRemote.xcframework */; };
 		A1B2C3D40000000000000043 /* COpenRemote.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000041 /* COpenRemote.xcframework */; };
+		A1B2C3D4000000000000004A /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D40000000000000049 /* Sparkle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -91,6 +92,7 @@
 			files = (
 				A1B2C3D40000000000000023 /* SwiftProtobuf in Frameworks */,
 				A1B2C3D40000000000000042 /* COpenRemote.xcframework in Frameworks */,
+				A1B2C3D4000000000000004A /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -204,6 +206,7 @@
 			name = "OpenRemote Mac";
 			packageProductDependencies = (
 				A1B2C3D40000000000000021,
+				A1B2C3D40000000000000049,
 			);
 			productName = OpenRemote;
 			productReference = A1B2C3D40000000000000010;
@@ -311,6 +314,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A1B2C3D40000000000000020 /* XCRemoteSwiftPackageReference "swift-protobuf" */,
+				A1B2C3D4000000000000004B /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A1B2C3D40000000000000003 /* Products */;
@@ -530,6 +534,14 @@
 				version = 1.44.0;
 			};
 		};
+		A1B2C3D4000000000000004B /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -542,6 +554,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1B2C3D40000000000000020 /* XCRemoteSwiftPackageReference "swift-protobuf" */;
 			productName = SwiftProtobuf;
+		};
+		A1B2C3D40000000000000049 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D4000000000000004B /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

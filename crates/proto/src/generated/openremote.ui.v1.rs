@@ -396,6 +396,8 @@ pub struct Settings {
     pub save_last_screen: bool,
     #[prost(bool, tag = "2")]
     pub data_saver: bool,
+    #[prost(bool, tag = "3")]
+    pub check_for_updates: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Problem {

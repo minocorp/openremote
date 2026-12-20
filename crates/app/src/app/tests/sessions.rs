@@ -753,6 +753,7 @@ fn thumbnails_from_a_session_are_saved_only_when_allowed() {
         ui::intent::Intent::SetSettings(ui::Settings {
             save_last_screen: false,
             data_saver: false,
+            check_for_updates: true,
         }),
     );
     assert!(

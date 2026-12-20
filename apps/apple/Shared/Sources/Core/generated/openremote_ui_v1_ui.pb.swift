@@ -1539,6 +1539,9 @@ nonisolated struct Openremote_Ui_V1_Settings: Sendable {
 
   var dataSaver: Bool = false
 
+  /// Lets the app look for a newer version by itself. Only a shell with an in-app updater shows it (Mac)
+  var checkForUpdates: Bool = false
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
@@ -4852,7 +4855,7 @@ nonisolated extension Openremote_Ui_V1_KeyboardPrefs: SwiftProtobuf.Message, Swi
 
 nonisolated extension Openremote_Ui_V1_Settings: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".Settings"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}save_last_screen\0\u{3}data_saver\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}save_last_screen\0\u{3}data_saver\0\u{3}check_for_updates\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -4862,6 +4865,7 @@ nonisolated extension Openremote_Ui_V1_Settings: SwiftProtobuf.Message, SwiftPro
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularBoolField(value: &self.saveLastScreen) }()
       case 2: try { try decoder.decodeSingularBoolField(value: &self.dataSaver) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.checkForUpdates) }()
       default: break
       }
     }
@@ -4874,12 +4878,16 @@ nonisolated extension Openremote_Ui_V1_Settings: SwiftProtobuf.Message, SwiftPro
     if self.dataSaver != false {
       try visitor.visitSingularBoolField(value: self.dataSaver, fieldNumber: 2)
     }
+    if self.checkForUpdates != false {
+      try visitor.visitSingularBoolField(value: self.checkForUpdates, fieldNumber: 3)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   static func ==(lhs: Openremote_Ui_V1_Settings, rhs: Openremote_Ui_V1_Settings) -> Bool {
     if lhs.saveLastScreen != rhs.saveLastScreen {return false}
     if lhs.dataSaver != rhs.dataSaver {return false}
+    if lhs.checkForUpdates != rhs.checkForUpdates {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -624,6 +624,12 @@
   <data name="settings.approved_devices" xml:space="preserve">
     <value>Approved devices</value>
   </data>
+  <data name="settings.check_for_updates" xml:space="preserve">
+    <value>Check for updates automatically</value>
+  </data>
+  <data name="settings.check_now" xml:space="preserve">
+    <value>Check for Updates…</value>
+  </data>
   <data name="settings.copy_diagnostics" xml:space="preserve">
     <value>Copy Diagnostics</value>
   </data>
@@ -665,6 +671,9 @@
   </data>
   <data name="settings.title" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="settings.updates" xml:space="preserve">
+    <value>Updates</value>
   </data>
   <data name="settings.verify" xml:space="preserve">
     <value>Verification</value>

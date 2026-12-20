@@ -401,6 +401,7 @@ impl App {
         let previous: ViewerSettings = self.settings.clone();
         self.settings.save_last_screen = settings.save_last_screen;
         self.settings.data_saver = settings.data_saver;
+        self.settings.check_for_updates = settings.check_for_updates;
         if previous == self.settings {
             return;
         }
