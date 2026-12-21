@@ -1,0 +1,44 @@
+name: Notarize
+description: Sends a signed app or disk image to Apple's notary service and staples the ticket to it
+inputs:
+  path:
+    description: The signed .app or .dmg
+    required: true
+  api-key:
+    description: App Store Connect API key (.p8 contents)
+    required: true
+  api-key-id:
+    description: App Store Connect API key ID
+    required: true
+  api-issuer:
+    description: App Store Connect issuer ID
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TARGET: ${{ inputs.path }}
+        APPLE_API_KEY: ${{ inputs.api-key }}
+        APPLE_API_KEY_ID: ${{ inputs.api-key-id }}
+        APPLE_API_ISSUER: ${{ inputs.api-issuer }}
+      run: |
+        work=$(mktemp -d "$RUNNER_TEMP/notarize.XXXXXX")
+        trap 'rm -rf "$work"' EXIT
+        key="$work/AuthKey.p8"
+        printf '%s\n' "$APPLE_API_KEY" > "$key"
+        auth=(--key "$key" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER")
+        upload="$TARGET"
+        if [ -d "$TARGET" ]; then
+          upload="$work/$(basename "$TARGET").zip"
+          ditto -c -k --keepParent "$TARGET" "$upload"
+        fi
+        result=$(xcrun notarytool submit "$upload" "${auth[@]}" --wait --timeout 1h --output-format json) || true
+        echo "$result"
+        if [ "$(jq -r .status <<< "$result")" != Accepted ]; then
+          id=$(jq -r '.id // empty' <<< "$result")
+          if [ -n "$id" ]; then xcrun notarytool log "$id" "${auth[@]}"; fi
+          exit 1
+        fi
+        xcrun stapler staple "$TARGET"
+        xcrun stapler validate "$TARGET"
