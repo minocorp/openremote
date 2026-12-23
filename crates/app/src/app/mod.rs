@@ -31,6 +31,7 @@ use crate::error::HostControlError;
 use crate::platform::Device;
 use crate::problem::{self, Kind};
 use crate::settings::ViewerSettings;
+use crate::surroundings::Surroundings;
 
 pub(crate) const PRECONNECT_DWELL_US: u64 = 150_000;
 pub(crate) const DISCOVERY_CACHE_US: u64 = 600_000_000;
@@ -44,6 +45,7 @@ pub(crate) struct Env {
     pub(crate) paths: Arc<dyn Paths>,
     pub(crate) local_api: bool,
     pub(crate) host: bool,
+    pub(crate) surveys: bool,
 }
 
 impl fmt::Debug for Env {
@@ -54,6 +56,7 @@ impl fmt::Debug for Env {
             .field("language", &self.language)
             .field("local_api", &self.local_api)
             .field("host", &self.host)
+            .field("surveys", &self.surveys)
             .finish_non_exhaustive()
     }
 }
@@ -103,6 +106,7 @@ pub(crate) enum Event {
     HostGone(Option<HostControlError>),
     HostStatus(Box<HostStatus>),
     HostReply(Box<Result<hostd_message::Msg, HostControlError>>),
+    Surveyed(Surroundings),
     ThumbnailSaved {
         node: String,
     },
@@ -134,6 +138,7 @@ impl Event {
             Self::HostGone(_) => "host.gone",
             Self::HostStatus(_) => "host.status",
             Self::HostReply(_) => "host.reply",
+            Self::Surveyed(_) => "surveyed",
             Self::ThumbnailSaved { .. } => "thumbnail.saved",
             Self::Failed(_) => "failed",
             Self::Timer => "timer",
@@ -205,6 +210,7 @@ fn intent_label(intent: &ui::intent::Intent) -> &'static str {
 pub(crate) enum Action {
     Emit(Box<ui::AppState>),
     Reword,
+    Survey,
     Notify(Box<ui::Notice>),
     OpenUrl(String),
     Cursor(Box<ui::CursorUpdate>),
@@ -295,6 +301,7 @@ pub(crate) struct App {
     auto_preconnect: bool,
     host: Option<HostStatus>,
     host_problem: Option<Kind>,
+    surroundings: Surroundings,
     host_retry_us: Option<u64>,
     approvals: BTreeSet<Bytes>,
     screen_problem: Option<Kind>,
@@ -330,6 +337,7 @@ impl App {
             auto_preconnect: false,
             host: None,
             host_problem: None,
+            surroundings: Surroundings::default(),
             host_retry_us: None,
             approvals: BTreeSet::new(),
             screen_problem: None,
@@ -365,6 +373,7 @@ impl App {
         if let Some(id) = failure {
             self.screen_problem = Some(Kind::Unexpected(id));
         }
+        self.survey(out);
         if self.env.local_api {
             self.refresh_tailnet(out);
             out.push(Action::WatchTailnet);
@@ -373,6 +382,12 @@ impl App {
         }
         if self.env.host {
             out.push(Action::ConnectHost);
+        }
+    }
+
+    fn survey(&self, out: &mut Vec<Action>) {
+        if self.env.surveys {
+            out.push(Action::Survey);
         }
     }
 
@@ -785,15 +800,15 @@ impl App {
             }
         }
         self.approvals = keys;
+        self.survey(out);
         self.host = Some(status);
     }
 
-    fn host_reply(&mut self, reply: Result<hostd_message::Msg, HostControlError>) {
+    fn host_reply(&mut self, reply: Result<hostd_message::Msg, HostControlError>, out: &mut Vec<Action>) {
         match reply {
             Ok(hostd_message::Msg::Status(status)) => {
                 self.host_problem = None;
-                let mut ignored = Vec::new();
-                self.host_status(status, &mut ignored);
+                self.host_status(status, out);
             }
             Ok(reply) => self.host_problem = problem::host_reply(&reply),
             Err(error) => self.host_problem = problem::host_error(&error),
@@ -918,7 +933,8 @@ impl StateMachine for App {
             Event::HostConnected => self.host_retry_us = None,
             Event::HostGone(error) => self.host_gone(now_us, error.as_ref()),
             Event::HostStatus(status) => self.host_status(*status, out),
-            Event::HostReply(reply) => self.host_reply(*reply),
+            Event::HostReply(reply) => self.host_reply(*reply, out),
+            Event::Surveyed(surroundings) => self.surroundings = surroundings,
             Event::ThumbnailSaved { node } => self.nodes.entry(node).or_default().thumbnail += 1,
             Event::Failed(id) => self.screen_problem = Some(Kind::Unexpected(id)),
             Event::Timer => self.timers(now_us, out),

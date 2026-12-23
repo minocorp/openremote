@@ -8,7 +8,7 @@
   "host": {
     "enabled": true,
     "backend": "BACKEND_MACOS",
-    "readiness": "READINESS_READY",
+    "readiness": "READINESS_VIEW_ONLY",
     "settings": {
       "requireBiometric": true,
       "lockOnEnd": false
@@ -16,7 +16,10 @@
     "approvedDevices": [],
     "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA",
     "pendingSteps": [
-      "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
+      "SETUP_STEP_INPUT_PERMISSION"
+    ],
+    "conditions": [
+      "HOST_CONDITION_INPUT_PERMISSION_MISSING"
     ]
   },
   "machines": [
@@ -80,16 +83,11 @@
       },
       {
         "step": "SETUP_STEP_INPUT_PERMISSION",
-        "done": true,
+        "warning": true,
         "action": {
           "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
-        }
-      },
-      {
-        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
-        "action": {
-          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
-        }
+        },
+        "inputAccess": "INPUT_ACCESS_OVERRIDE_LIMITED"
       }
     ]
   }

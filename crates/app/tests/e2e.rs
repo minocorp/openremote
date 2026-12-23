@@ -156,6 +156,7 @@ fn viewer_platform(
         secrets: Arc::new(MemorySecretStore::default()),
         biometric: None,
         host,
+        survey: None,
     }
 }
 

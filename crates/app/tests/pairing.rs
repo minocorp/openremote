@@ -168,6 +168,7 @@ fn phone_platform(network: Arc<Simulated>, root: &Path) -> Platform {
         secrets: Arc::new(MemorySecretStore::default()),
         biometric: None,
         host: None,
+        survey: None,
     }
 }
 

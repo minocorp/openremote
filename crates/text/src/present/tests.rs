@@ -1931,8 +1931,13 @@ fn every_host() -> Vec<ipc::HostStatus> {
 
 fn every_state() -> Vec<ui::AppState> {
     let steps = (1..=7)
-        .map(|step| ui::SetupItem {
+        .flat_map(|step| (0..=3).map(move |input_access| (step, input_access)))
+        .filter(|&(step, input_access)| {
+            input_access == 0 || step == i32::from(ipc::SetupStep::InputPermission)
+        })
+        .map(|(step, input_access)| ui::SetupItem {
             step,
+            input_access,
             action: Some(ui::Intent::default()),
             ..ui::SetupItem::default()
         })

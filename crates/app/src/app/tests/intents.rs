@@ -385,6 +385,18 @@ fn help_opens_a_page_and_odd_keys_open_nothing() {
 }
 
 #[test]
+fn becoming_active_looks_at_the_surroundings_again() {
+    let surveying = Env {
+        surveys: true,
+        ..env(true, false)
+    };
+    let (mut run, first) = started(surveying, Stored::default());
+    assert!(first.contains(&Action::Survey));
+    assert!(show_home(&mut run, true, true).contains(&Action::Survey));
+    assert!(!show_home(&mut run, false, true).contains(&Action::Survey));
+}
+
+#[test]
 fn an_empty_intent_does_nothing() {
     let mut run = viewer(Stored::default());
     run.advance(std::time::Duration::from_secs(1));

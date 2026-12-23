@@ -363,13 +363,18 @@ done = "완료됨"
 warning = "시스템이 보여 줄 경고"
 
 [setup_step.screen_permission]
-title = "화면 기록"
-sentence = "다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요"
+title = "화면 및 시스템 오디오 녹음"
+sentence = "다른 기기에서 이 화면을 보려면 OpenRemote를 켜 주세요. macOS가 한 달에 한 번쯤 다시 물을 수 있어요"
 action = "허용…"
 
 [setup_step.input_permission]
 title = "손쉬운 사용"
 sentence = "다른 기기에서 조작하려면 손쉬운 사용을 허용해 주세요"
+title_device_control = "기기 제어 및 데이터 접근"
+sentence_device_control = "다른 기기에서 조작하려면 기기 제어 및 데이터 접근에서 OpenRemote를 켜 주세요"
+title_override = "시스템 및 앱 보호 기능 오버라이드"
+sentence_override = "OpenRemote를 추가하고 ‘시스템 보호 기능 오버라이드’를 누르세요. ‘앱 선택’을 누르면 고른 앱만 조작할 수 있어요"
+sentence_override_limited = "지금은 고른 앱만 조작할 수 있어요. OpenRemote의 권한을 ‘Mac 전체 및 모든 앱 제어’로 바꿔 주세요"
 action = "허용…"
 
 [setup_step.remote_desktop_permission]

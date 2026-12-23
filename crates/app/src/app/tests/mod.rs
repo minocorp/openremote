@@ -38,6 +38,7 @@ fn env(local_api: bool, host: bool) -> Env {
         paths: Arc::new(DirPaths::new(Path::new("/data"))),
         local_api,
         host,
+        surveys: false,
     }
 }
 

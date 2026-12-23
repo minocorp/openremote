@@ -45,6 +45,7 @@ fn platform() -> Platform {
         secrets: Arc::new(MemorySecretStore::default()),
         biometric: None,
         host: None,
+        survey: None,
     }
 }
 

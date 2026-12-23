@@ -2,12 +2,12 @@ mod setup;
 
 use std::sync::Arc;
 
-use openremote_app::{Device, HostConnector, InProcessHost, Platform};
+use openremote_app::{Device, HostConnector, InProcessHost, Platform, Surroundings};
 use openremote_host::HostPlatform;
 use openremote_media::ClipboardBackend;
 use openremote_platform_apple::{
     AppleError, EventInputBackend, HostIndicator, MacDisplays, MacSystem, PasteboardClipboard,
-    ScreenAudioBackend, ScreenStreamBackend, TailscaleConnector, downloads_folder,
+    ScreenAudioBackend, ScreenStreamBackend, TailscaleConnector, downloads_folder, os_version, permissions,
 };
 use openremote_proto::ipc::Backend;
 
@@ -32,7 +32,15 @@ pub(crate) fn mac_platform() -> Platform {
         clipboard: Some(Arc::new(pasteboard)),
         local_api: Some(local_api),
         host,
+        survey: Some(Arc::new(surroundings)),
         ..viewer
+    }
+}
+
+fn surroundings() -> Surroundings {
+    Surroundings {
+        os_version: os_version(),
+        controls_some_apps_only: permissions::controls_some_apps_only(),
     }
 }
 

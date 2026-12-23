@@ -3843,6 +3843,57 @@
         }
       }
     },
+    "setup_step.input_permission.sentence_device_control" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on OpenRemote in Device Control and Data Access so your other devices can control this computer"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기에서 조작하려면 기기 제어 및 데이터 접근에서 OpenRemote를 켜 주세요"
+          }
+        }
+      }
+    },
+    "setup_step.input_permission.sentence_override" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add OpenRemote and click Override System Protections. Choose Apps would limit it to the apps you pick"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRemote를 추가하고 ‘시스템 보호 기능 오버라이드’를 누르세요. ‘앱 선택’을 누르면 고른 앱만 조작할 수 있어요"
+          }
+        }
+      }
+    },
+    "setup_step.input_permission.sentence_override_limited" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRemote can control only some apps. Change its access to Control Your Entire Mac and All Apps"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 고른 앱만 조작할 수 있어요. OpenRemote의 권한을 ‘Mac 전체 및 모든 앱 제어’로 바꿔 주세요"
+          }
+        }
+      }
+    },
     "setup_step.input_permission.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3856,6 +3907,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "손쉬운 사용"
+          }
+        }
+      }
+    },
+    "setup_step.input_permission.title_device_control" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device Control and Data Access"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기 제어 및 데이터 접근"
+          }
+        }
+      }
+    },
+    "setup_step.input_permission.title_override" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 및 앱 보호 기능 오버라이드"
           }
         }
       }
@@ -3985,13 +4070,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow screen recording so your other devices can see this screen"
+            "value" : "Turn on OpenRemote so your other devices can see this screen. macOS may ask again about once a month"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요"
+            "value" : "다른 기기에서 이 화면을 보려면 OpenRemote를 켜 주세요. macOS가 한 달에 한 번쯤 다시 물을 수 있어요"
           }
         }
       }
@@ -4002,13 +4087,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screen Recording"
+            "value" : "Screen & System Audio Recording"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면 기록"
+            "value" : "화면 및 시스템 오디오 녹음"
           }
         }
       }

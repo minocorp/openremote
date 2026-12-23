@@ -541,6 +541,8 @@ pub struct SetupItem {
     pub sentence: ::prost::alloc::string::String,
     #[prost(string, tag = "7")]
     pub button: ::prost::alloc::string::String,
+    #[prost(enumeration = "InputAccess", tag = "8")]
+    pub input_access: i32,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct HostingView {
@@ -1021,6 +1023,38 @@ impl StageBackdrop {
             "STAGE_BACKDROP_CLEAR" => Some(Self::Clear),
             "STAGE_BACKDROP_BLURRED" => Some(Self::Blurred),
             "STAGE_BACKDROP_FADED" => Some(Self::Faded),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum InputAccess {
+    Unspecified = 0,
+    DeviceControl = 1,
+    Override = 2,
+    OverrideLimited = 3,
+}
+impl InputAccess {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INPUT_ACCESS_UNSPECIFIED",
+            Self::DeviceControl => "INPUT_ACCESS_DEVICE_CONTROL",
+            Self::Override => "INPUT_ACCESS_OVERRIDE",
+            Self::OverrideLimited => "INPUT_ACCESS_OVERRIDE_LIMITED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INPUT_ACCESS_UNSPECIFIED" => Some(Self::Unspecified),
+            "INPUT_ACCESS_DEVICE_CONTROL" => Some(Self::DeviceControl),
+            "INPUT_ACCESS_OVERRIDE" => Some(Self::Override),
+            "INPUT_ACCESS_OVERRIDE_LIMITED" => Some(Self::OverrideLimited),
             _ => None,
         }
     }

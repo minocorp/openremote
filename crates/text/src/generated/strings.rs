@@ -370,7 +370,27 @@ const EN: &[(&str, &str)] = &[
         "setup_step.input_permission.sentence",
         "Allow Accessibility so your other devices can control this computer",
     ),
+    (
+        "setup_step.input_permission.sentence_device_control",
+        "Turn on OpenRemote in Device Control and Data Access so your other devices can control this computer",
+    ),
+    (
+        "setup_step.input_permission.sentence_override",
+        "Add OpenRemote and click Override System Protections. Choose Apps would limit it to the apps you pick",
+    ),
+    (
+        "setup_step.input_permission.sentence_override_limited",
+        "OpenRemote can control only some apps. Change its access to Control Your Entire Mac and All Apps",
+    ),
     ("setup_step.input_permission.title", "Accessibility"),
+    (
+        "setup_step.input_permission.title_device_control",
+        "Device Control and Data Access",
+    ),
+    (
+        "setup_step.input_permission.title_override",
+        "System & App Protection Override",
+    ),
     ("setup_step.portal_consent.action", "Allow…"),
     (
         "setup_step.portal_consent.sentence",
@@ -386,9 +406,12 @@ const EN: &[(&str, &str)] = &[
     ("setup_step.screen_permission.action", "Allow…"),
     (
         "setup_step.screen_permission.sentence",
-        "Allow screen recording so your other devices can see this screen",
+        "Turn on OpenRemote so your other devices can see this screen. macOS may ask again about once a month",
     ),
-    ("setup_step.screen_permission.title", "Screen Recording"),
+    (
+        "setup_step.screen_permission.title",
+        "Screen & System Audio Recording",
+    ),
     ("setup_step.service.action", "Restart"),
     (
         "setup_step.service.sentence",
@@ -759,7 +782,27 @@ const KO: &[(&str, &str)] = &[
         "setup_step.input_permission.sentence",
         "다른 기기에서 조작하려면 손쉬운 사용을 허용해 주세요",
     ),
+    (
+        "setup_step.input_permission.sentence_device_control",
+        "다른 기기에서 조작하려면 기기 제어 및 데이터 접근에서 OpenRemote를 켜 주세요",
+    ),
+    (
+        "setup_step.input_permission.sentence_override",
+        "OpenRemote를 추가하고 ‘시스템 보호 기능 오버라이드’를 누르세요. ‘앱 선택’을 누르면 고른 앱만 조작할 수 있어요",
+    ),
+    (
+        "setup_step.input_permission.sentence_override_limited",
+        "지금은 고른 앱만 조작할 수 있어요. OpenRemote의 권한을 ‘Mac 전체 및 모든 앱 제어’로 바꿔 주세요",
+    ),
     ("setup_step.input_permission.title", "손쉬운 사용"),
+    (
+        "setup_step.input_permission.title_device_control",
+        "기기 제어 및 데이터 접근",
+    ),
+    (
+        "setup_step.input_permission.title_override",
+        "시스템 및 앱 보호 기능 오버라이드",
+    ),
     ("setup_step.portal_consent.action", "허용…"),
     (
         "setup_step.portal_consent.sentence",
@@ -775,9 +818,9 @@ const KO: &[(&str, &str)] = &[
     ("setup_step.screen_permission.action", "허용…"),
     (
         "setup_step.screen_permission.sentence",
-        "다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요",
+        "다른 기기에서 이 화면을 보려면 OpenRemote를 켜 주세요. macOS가 한 달에 한 번쯤 다시 물을 수 있어요",
     ),
-    ("setup_step.screen_permission.title", "화면 기록"),
+    ("setup_step.screen_permission.title", "화면 및 시스템 오디오 녹음"),
     ("setup_step.service.action", "다시 시작"),
     (
         "setup_step.service.sentence",

@@ -65,14 +65,8 @@
         "done": true,
         "action": {
           "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
-        }
-      },
-      {
-        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
-        "done": true,
-        "action": {
-          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
-        }
+        },
+        "inputAccess": "INPUT_ACCESS_OVERRIDE"
       }
     ]
   }

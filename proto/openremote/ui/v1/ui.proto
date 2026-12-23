@@ -380,6 +380,15 @@ message SetupItem {
   string title = 5;
   string sentence = 6;
   string button = 7;  // Step button name
+  InputAccess input_access = 8;   // Wording input for the macOS input step; empty when it reaches the shell
+}
+
+// What this macOS calls the permission to control the Mac, and how much of it was given
+enum InputAccess {
+  INPUT_ACCESS_UNSPECIFIED = 0;        // Accessibility, up to macOS 26
+  INPUT_ACCESS_DEVICE_CONTROL = 1;     // Device Control and Data Access, macOS 27.0 to 27.2
+  INPUT_ACCESS_OVERRIDE = 2;           // System & App Protection Override, from macOS 27.3
+  INPUT_ACCESS_OVERRIDE_LIMITED = 3;   // The same, allowed for some apps only
 }
 
 // Sentences for the settings window and tray when this device is a host

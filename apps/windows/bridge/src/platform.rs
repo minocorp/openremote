@@ -46,6 +46,7 @@ pub(crate) fn windows_platform() -> Platform {
             Err(_) => None,
         },
         host: Some(Box::new(IpcHost::new(AppPipe))),
+        survey: None,
     }
 }
 

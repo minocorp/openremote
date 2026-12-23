@@ -363,13 +363,18 @@ done = "Done"
 warning = "What the system will show"
 
 [setup_step.screen_permission]
-title = "Screen Recording"
-sentence = "Allow screen recording so your other devices can see this screen"
+title = "Screen & System Audio Recording"
+sentence = "Turn on OpenRemote so your other devices can see this screen. macOS may ask again about once a month"
 action = "Allow…"
 
 [setup_step.input_permission]
 title = "Accessibility"
 sentence = "Allow Accessibility so your other devices can control this computer"
+title_device_control = "Device Control and Data Access"
+sentence_device_control = "Turn on OpenRemote in Device Control and Data Access so your other devices can control this computer"
+title_override = "System & App Protection Override"
+sentence_override = "Add OpenRemote and click Override System Protections. Choose Apps would limit it to the apps you pick"
+sentence_override_limited = "OpenRemote can control only some apps. Change its access to Control Your Entire Mac and All Apps"
 action = "Allow…"
 
 [setup_step.remote_desktop_permission]

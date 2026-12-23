@@ -690,8 +690,23 @@
   <data name="setup_step.input_permission.sentence" xml:space="preserve">
     <value>Allow Accessibility so your other devices can control this computer</value>
   </data>
+  <data name="setup_step.input_permission.sentence_device_control" xml:space="preserve">
+    <value>Turn on OpenRemote in Device Control and Data Access so your other devices can control this computer</value>
+  </data>
+  <data name="setup_step.input_permission.sentence_override" xml:space="preserve">
+    <value>Add OpenRemote and click Override System Protections. Choose Apps would limit it to the apps you pick</value>
+  </data>
+  <data name="setup_step.input_permission.sentence_override_limited" xml:space="preserve">
+    <value>OpenRemote can control only some apps. Change its access to Control Your Entire Mac and All Apps</value>
+  </data>
   <data name="setup_step.input_permission.title" xml:space="preserve">
     <value>Accessibility</value>
+  </data>
+  <data name="setup_step.input_permission.title_device_control" xml:space="preserve">
+    <value>Device Control and Data Access</value>
+  </data>
+  <data name="setup_step.input_permission.title_override" xml:space="preserve">
+    <value>System &amp; App Protection Override</value>
   </data>
   <data name="setup_step.portal_consent.action" xml:space="preserve">
     <value>Allow…</value>
@@ -715,10 +730,10 @@
     <value>Allow…</value>
   </data>
   <data name="setup_step.screen_permission.sentence" xml:space="preserve">
-    <value>Allow screen recording so your other devices can see this screen</value>
+    <value>Turn on OpenRemote so your other devices can see this screen. macOS may ask again about once a month</value>
   </data>
   <data name="setup_step.screen_permission.title" xml:space="preserve">
-    <value>Screen Recording</value>
+    <value>Screen &amp; System Audio Recording</value>
   </data>
   <data name="setup_step.service.action" xml:space="preserve">
     <value>Restart</value>

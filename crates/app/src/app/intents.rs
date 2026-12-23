@@ -108,6 +108,7 @@ impl App {
         }
         if next.app_active && !previous.app_active {
             self.auto_preconnect = true;
+            self.survey(out);
             self.refresh_tailnet(out);
             self.host_request(app_message::Msg::Subscribe(ipc::Subscribe {}), out);
         }

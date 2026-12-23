@@ -1,6 +1,8 @@
 use std::ffi::CStr;
 
-use objc2_application_services::{AXIsProcessTrustedWithOptions, kAXTrustedCheckOptionPrompt};
+use objc2_application_services::{
+    AXIsProcessTrusted, AXIsProcessTrustedWithOptions, kAXTrustedCheckOptionPrompt,
+};
 use objc2_core_foundation::{CFString, CFType};
 use objc2_core_graphics::{CGPreflightScreenCaptureAccess, CGRequestScreenCaptureAccess};
 use openremote_media::PermissionKind;
@@ -19,6 +21,14 @@ pub fn request(kind: PermissionKind) -> bool {
         PermissionKind::Screen => CGRequestScreenCaptureAccess(),
         PermissionKind::Input => input_trusted(true),
     }
+}
+
+pub fn controls_some_apps_only() -> bool {
+    trusted_for_some_app() && !input_trusted(false)
+}
+
+fn trusted_for_some_app() -> bool {
+    unsafe { AXIsProcessTrusted() }
 }
 
 fn input_trusted(prompt: bool) -> bool {
@@ -48,6 +58,11 @@ mod tests {
         for kind in [PermissionKind::Screen, PermissionKind::Input] {
             assert_eq!(granted(kind), granted(kind));
         }
+    }
+
+    #[test]
+    fn full_control_is_never_reported_as_control_of_some_apps_only() {
+        assert!(!(granted(PermissionKind::Input) && controls_some_apps_only()));
     }
 
     #[test]

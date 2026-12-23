@@ -35,9 +35,12 @@ impl App {
                 .screen_problem()
                 .map(|kind| remedy::problem(kind, &Subject::SCREEN)),
             setup: self.host.as_ref().map(|host| {
-                setup(host, self.settings.host_question_answered, |step| {
-                    self.settings.marked(step)
-                })
+                setup(
+                    host,
+                    self.settings.host_question_answered,
+                    self.surroundings.input_access(),
+                    |step| self.settings.marked(step),
+                )
             }),
             pairing: (!self.env.local_api).then(|| self.pairing_view()),
             language: self.env.language.code().to_owned(),

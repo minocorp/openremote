@@ -282,6 +282,57 @@ nonisolated enum Openremote_Ui_V1_StageBackdrop: SwiftProtobuf.Enum, Swift.CaseI
 
 }
 
+/// What this macOS calls the permission to control the Mac, and how much of it was given
+nonisolated enum Openremote_Ui_V1_InputAccess: SwiftProtobuf.Enum, Swift.CaseIterable {
+  typealias RawValue = Int
+
+  /// Accessibility, up to macOS 26
+  case unspecified // = 0
+
+  /// Device Control and Data Access, macOS 27.0 to 27.2
+  case deviceControl // = 1
+
+  /// System & App Protection Override, from macOS 27.3
+  case override // = 2
+
+  /// The same, allowed for some apps only
+  case overrideLimited // = 3
+  case UNRECOGNIZED(Int)
+
+  init() {
+    self = .unspecified
+  }
+
+  init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .deviceControl
+    case 2: self = .override
+    case 3: self = .overrideLimited
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .deviceControl: return 1
+    case .override: return 2
+    case .overrideLimited: return 3
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  static let allCases: [Openremote_Ui_V1_InputAccess] = [
+    .unspecified,
+    .deviceControl,
+    .override,
+    .overrideLimited,
+  ]
+
+}
+
 /// Whether another device is connected to this device. An indicator that can't be hidden
 nonisolated enum Openremote_Ui_V1_HostIndicator: SwiftProtobuf.Enum, Swift.CaseIterable {
   typealias RawValue = Int
@@ -2025,6 +2076,9 @@ nonisolated struct Openremote_Ui_V1_SetupItem: Sendable {
   /// Step button name
   var button: String = String()
 
+  /// Wording input for the macOS input step; empty when it reaches the shell
+  var inputAccess: Openremote_Ui_V1_InputAccess = .unspecified
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
@@ -2992,6 +3046,10 @@ nonisolated extension Openremote_Ui_V1_InputCapture: SwiftProtobuf._ProtoNamePro
 
 nonisolated extension Openremote_Ui_V1_StageBackdrop: SwiftProtobuf._ProtoNameProviding {
   static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0STAGE_BACKDROP_UNSPECIFIED\0\u{1}STAGE_BACKDROP_CLEAR\0\u{1}STAGE_BACKDROP_BLURRED\0\u{1}STAGE_BACKDROP_FADED\0")
+}
+
+nonisolated extension Openremote_Ui_V1_InputAccess: SwiftProtobuf._ProtoNameProviding {
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0INPUT_ACCESS_UNSPECIFIED\0\u{1}INPUT_ACCESS_DEVICE_CONTROL\0\u{1}INPUT_ACCESS_OVERRIDE\0\u{1}INPUT_ACCESS_OVERRIDE_LIMITED\0")
 }
 
 nonisolated extension Openremote_Ui_V1_HostIndicator: SwiftProtobuf._ProtoNameProviding {
@@ -5632,7 +5690,7 @@ nonisolated extension Openremote_Ui_V1_Pairing: SwiftProtobuf.Message, SwiftProt
 
 nonisolated extension Openremote_Ui_V1_SetupItem: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".SetupItem"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}step\0\u{1}done\0\u{1}warning\0\u{1}action\0\u{1}title\0\u{1}sentence\0\u{1}button\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}step\0\u{1}done\0\u{1}warning\0\u{1}action\0\u{1}title\0\u{1}sentence\0\u{1}button\0\u{3}input_access\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -5647,6 +5705,7 @@ nonisolated extension Openremote_Ui_V1_SetupItem: SwiftProtobuf.Message, SwiftPr
       case 5: try { try decoder.decodeSingularStringField(value: &self.title) }()
       case 6: try { try decoder.decodeSingularStringField(value: &self.sentence) }()
       case 7: try { try decoder.decodeSingularStringField(value: &self.button) }()
+      case 8: try { try decoder.decodeSingularEnumField(value: &self.inputAccess) }()
       default: break
       }
     }
@@ -5678,6 +5737,9 @@ nonisolated extension Openremote_Ui_V1_SetupItem: SwiftProtobuf.Message, SwiftPr
     if !self.button.isEmpty {
       try visitor.visitSingularStringField(value: self.button, fieldNumber: 7)
     }
+    if self.inputAccess != .unspecified {
+      try visitor.visitSingularEnumField(value: self.inputAccess, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -5689,6 +5751,7 @@ nonisolated extension Openremote_Ui_V1_SetupItem: SwiftProtobuf.Message, SwiftPr
     if lhs.title != rhs.title {return false}
     if lhs.sentence != rhs.sentence {return false}
     if lhs.button != rhs.button {return false}
+    if lhs.inputAccess != rhs.inputAccess {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

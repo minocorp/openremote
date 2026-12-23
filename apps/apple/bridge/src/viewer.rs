@@ -35,6 +35,7 @@ pub(crate) fn platform(shared: &Shared) -> Platform {
             }
         },
         host: None,
+        survey: None,
     }
 }
 
