@@ -569,7 +569,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-ipc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-proto",
@@ -581,7 +581,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-media"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-remote",
@@ -593,7 +593,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-proto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-media",
@@ -603,7 +603,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-remote"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -612,7 +612,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-tailnet"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64",
  "futures",
@@ -628,7 +628,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-testkit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-media",
@@ -641,7 +641,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-transport"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-proto",

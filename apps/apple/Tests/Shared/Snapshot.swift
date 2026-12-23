@@ -79,6 +79,7 @@ extension View {
             .environment(\._accessibilityInvertColors, false)
             .environment(\._colorSchemeContrast, .standard)
             .environment(\.legibilityWeight, .regular)
+            .environment(\.appVersion, "0.1.0")
             .transaction { $0.disablesAnimations = true }
     }
 }

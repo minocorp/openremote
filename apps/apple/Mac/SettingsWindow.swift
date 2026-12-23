@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsWindow: View {
     @Environment(CoreStore.self) private var store
     @Environment(\.labels) private var labels
+    @Environment(\.appVersion) private var appVersion
 
     var body: some View {
         let state = store.state
@@ -26,7 +27,7 @@ struct SettingsWindow: View {
             }
             LabeledContent(labels("settings.version")) {
                 VStack(alignment: .leading) {
-                    Text(verbatim: AppVersion.current)
+                    Text(verbatim: appVersion)
                     Button(labels("settings.copy_diagnostics")) { store.send(.diagnostics) }
                     Button(labels("settings.licenses")) { store.send(.openHelp("settings.licenses")) }
                 }
