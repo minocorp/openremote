@@ -25,6 +25,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 use tokio::time::timeout;
 
 const WAIT: Duration = Duration::from_secs(20);
+const POLL: Duration = Duration::from_millis(5);
 const HOST_CLOCK_START_US: u64 = 7_000_000_000;
 const PHONE_CLOCK_START_US: u64 = 9_000_000_000;
 const WALL_CLOCK_US: i64 = 1_797_612_000_000_000;
@@ -240,7 +241,7 @@ async fn remembered(root: &Path, node: &str) -> openremote_viewer::HostRecord {
             {
                 return record.clone();
             }
-            tokio::task::yield_now().await;
+            tokio::time::sleep(POLL).await;
         }
     })
     .await
