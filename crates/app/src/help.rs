@@ -1,64 +1,76 @@
-use crate::Language;
+use openremote_text::has_guide;
 
-const HELP: &str = "https://minocorp.io/openremote/help";
 const TAILSCALE_DOWNLOAD: &str = "https://tailscale.com/download";
 const UNATTENDED: &str = "https://tailscale.com/docs/how-to/run-unattended";
+const RELEASES: &str = "https://github.com/minocorp/openremote/releases/latest";
+const LICENSE: &str = "https://github.com/minocorp/openremote/blob/main/LICENSE";
 
-pub(crate) fn url(language: Language, key: &str) -> Option<String> {
-    let allowed = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '.';
-    if key.is_empty() || !key.chars().all(allowed) {
-        return None;
-    }
-    Some(match key {
-        "problem.tailscale_not_installed" => TAILSCALE_DOWNLOAD.to_owned(),
-        "problem.unattended_required" | "setup_step.tailscale_unattended" => UNATTENDED.to_owned(),
-        _ => format!("{HELP}/{}/{}", language.code(), key.replace('.', "/")),
-    })
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Help {
+    Url(String),
+    Guide(String),
+}
+
+pub(crate) fn find(key: &str, tailscale_app_url: Option<&str>) -> Option<Help> {
+    let page = match key {
+        "problem.tailscale_stopped" | "problem.tailscale_needs_login" => tailscale_app_url,
+        "problem.tailscale_not_installed" => Some(TAILSCALE_DOWNLOAD),
+        "problem.unattended_required" | "setup_step.tailscale_unattended" => Some(UNATTENDED),
+        "problem.update_required.viewer" | "home.install" => Some(RELEASES),
+        "settings.licenses" => Some(LICENSE),
+        _ => None,
+    };
+    page.map(|url| Help::Url(url.to_owned()))
+        .or_else(|| has_guide(key).then(|| Help::Guide(key.to_owned())))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn help_keys_open_a_page_in_the_chosen_language() {
-        assert_eq!(
-            url(Language::Ko, "problem.host_disabled").as_deref(),
-            Some("https://minocorp.io/openremote/help/ko/problem/host_disabled")
-        );
-        assert_eq!(
-            url(Language::En, "end.access_revoked").as_deref(),
-            Some("https://minocorp.io/openremote/help/en/end/access_revoked")
-        );
+    const TAILSCALE: &str = "file:///Applications/Tailscale.app/";
+
+    fn url(value: &str) -> Help {
+        Help::Url(value.to_owned())
+    }
+
+    fn guide(key: &str) -> Help {
+        Help::Guide(key.to_owned())
     }
 
     #[test]
-    fn tailscale_keys_open_the_tailscale_pages() {
-        assert_eq!(
-            url(Language::En, "problem.tailscale_not_installed").as_deref(),
-            Some(TAILSCALE_DOWNLOAD)
-        );
-        assert_eq!(
-            url(Language::Ko, "problem.unattended_required").as_deref(),
-            Some(UNATTENDED)
-        );
-        assert_eq!(
-            url(Language::Ko, "setup_step.tailscale_unattended").as_deref(),
-            Some(UNATTENDED)
-        );
+    fn what_can_be_explained_in_steps_opens_a_guide() {
+        for key in ["problem.host_disabled", "problem.relayed", "end.access_revoked"] {
+            assert_eq!(find(key, None), Some(guide(key)));
+        }
     }
 
     #[test]
-    fn keys_with_anything_but_lowercase_letters_digits_dots_and_underscores_open_nothing() {
-        for key in [
-            "",
-            "../etc",
-            "problem/host",
-            "Problem.host",
-            "problem.host?x=1",
-            "https://example.com",
+    fn downloads_and_documents_open_their_pages() {
+        for (key, page) in [
+            ("problem.tailscale_not_installed", TAILSCALE_DOWNLOAD),
+            ("problem.unattended_required", UNATTENDED),
+            ("setup_step.tailscale_unattended", UNATTENDED),
+            ("problem.update_required.viewer", RELEASES),
+            ("home.install", RELEASES),
+            ("settings.licenses", LICENSE),
         ] {
-            assert_eq!(url(Language::En, key), None, "{key}");
+            assert_eq!(find(key, Some(TAILSCALE)), Some(url(page)), "{key}");
+        }
+    }
+
+    #[test]
+    fn a_tailscale_that_is_off_opens_its_app_or_explains_how_to_turn_it_on() {
+        for key in ["problem.tailscale_stopped", "problem.tailscale_needs_login"] {
+            assert_eq!(find(key, Some(TAILSCALE)), Some(url(TAILSCALE)));
+            assert_eq!(find(key, None), Some(guide(key)));
+        }
+    }
+
+    #[test]
+    fn unknown_keys_open_nothing() {
+        for key in ["", "../etc", "Problem.host", "https://example.com"] {
+            assert_eq!(find(key, Some(TAILSCALE)), None, "{key}");
         }
     }
 }

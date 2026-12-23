@@ -7,6 +7,7 @@ use openremote_viewer::{KeyboardPrefs, Phase, ProbeOutcome, Problem};
 
 use super::*;
 use crate::fixtures::peer;
+use crate::surroundings::Surroundings;
 
 type MakeIntent = fn(u64) -> ui::intent::Intent;
 
@@ -366,22 +367,39 @@ fn copying_diagnostics_hands_the_driver_a_report_of_this_moment() {
     assert_eq!(report.host, None);
 }
 
+fn help(run: &mut Run, key: &str) -> Vec<Action> {
+    send(run, ui::intent::Intent::OpenHelp(key.to_owned()))
+}
+
 #[test]
-fn help_opens_a_page_and_odd_keys_open_nothing() {
+fn help_opens_a_guide_until_it_is_closed_and_odd_keys_open_nothing() {
     let mut run = viewer(Stored::default());
+    assert_eq!(help(&mut run, "../../secret"), []);
+    assert_eq!(state(&run).guide, None);
+
+    help(&mut run, "problem.host_disabled");
+    let guide = shown(&run).guide.unwrap();
+    assert_eq!(guide.key, "problem.host_disabled");
+    assert_eq!(guide.title, "Turn On Remote Access");
+    assert_eq!(guide.steps.len(), 2);
+
+    send(&mut run, ui::intent::Intent::CloseGuide(()));
+    assert_eq!(state(&run).guide, None);
+}
+
+#[test]
+fn a_tailscale_that_is_off_opens_the_app_that_was_found() {
+    let app = "file:///Applications/Tailscale.app/".to_owned();
+    let mut run = viewer(Stored::default());
+    run.feed(Event::Surveyed(Surroundings {
+        tailscale_app_url: Some(app.clone()),
+        ..Surroundings::default()
+    }));
     assert_eq!(
-        send(
-            &mut run,
-            ui::intent::Intent::OpenHelp("problem.host_disabled".to_owned())
-        ),
-        [Action::OpenUrl(
-            "https://minocorp.io/openremote/help/en/problem/host_disabled".to_owned()
-        )]
+        help(&mut run, "problem.tailscale_stopped"),
+        [Action::OpenUrl(app)]
     );
-    assert_eq!(
-        send(&mut run, ui::intent::Intent::OpenHelp("../../secret".to_owned())),
-        []
-    );
+    assert_eq!(state(&run).guide, None);
 }
 
 #[test]

@@ -7,6 +7,7 @@ const OVERRIDE: (u32, u32) = (27, 3);
 pub struct Surroundings {
     pub os_version: (u32, u32),
     pub controls_some_apps_only: bool,
+    pub tailscale_app_url: Option<String>,
 }
 
 pub type Survey = dyn Fn() -> Surroundings + Send + Sync;

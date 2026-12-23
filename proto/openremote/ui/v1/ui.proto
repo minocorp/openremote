@@ -43,6 +43,7 @@ message AppState {
   string language = 10;                         // Wording language the core chose. A file name in design/strings (en, ko). The shell uses wording in this language
   HostingView hosting = 11;                     // Sentences for host. Only when host is set
   HomeLayout home = 12;                         // The one thing to draw in the home window. The shell chooses by this value only
+  Guide guide = 13;                             // The open help. Empty means none. The shell sends close_guide when the person closes it
 }
 
 // Home window layout. Earlier wins: whole-screen problem, cards, add a computer, empty home
@@ -505,12 +506,13 @@ message Intent {
     openremote.ipc.v1.HostSettings set_host_settings = 27;
     google.protobuf.Empty retry_discovery = 28;
     google.protobuf.Empty copy_diagnostics = 29;
-    string open_help = 30;                  // String key. The core answers with FromCore.open_url
+    string open_help = 30;                  // String key. The core answers with AppState.guide or FromCore.open_url
     uint64 dismiss_session = 31;            // Clears an ended session's wording: the card's ending disappears. Does nothing for a session that hasn't ended
     bool answer_host_question = 32;         // Answer to the first-run question. true also turns on allowing connections
     string pair = 33;                       // QR or pasted openremote://pair?… link. Only without LocalAPI
     string add_machine_by_name = 34;        // MagicDNS name a person typed. Only without LocalAPI
     string forget_machine = 35;             // Forgets a remembered computer: name, address, pin, keyboard prefs, thumbnail
+    google.protobuf.Empty close_guide = 38;
   }
 }
 
@@ -587,4 +589,12 @@ message Input {
     openremote.wire.v1.ScrollPhase phase = 4;
     SurfacePoint at = 5;
   }
+}
+
+// ─── Help ───────────────────────────────────────────────────────
+
+message Guide {
+  string key = 1;             // The open_help key that opened it
+  string title = 2;
+  repeated string steps = 3;  // In order. The shell numbers them
 }

@@ -65,12 +65,14 @@ enum PhoneScene {
             FilesPanel(session: session)
         case .settings:
             NavigationStack { PhoneSettings() }
+        case .guide(let guide):
+            GuideView(guide: guide).padding(Tokens.Space.xl)
         }
     }
 
     static func fitted(_ scene: SnapshotScene) -> Bool {
         switch scene {
-        case .callout, .files: true
+        case .callout, .files, .guide: true
         case .home, .session, .settings, .onboarding, .hostMenu: false
         }
     }

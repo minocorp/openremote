@@ -1,0 +1,93 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "card": {
+        "status": "바로 연결 · 4ms",
+        "label": "Mac mini, macOS, 바로 연결 · 4ms",
+        "tooltip": "Mac mini · 바로 연결 · 4ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      }
+    }
+  ],
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "settings": {
+      "requireBiometric": true
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "settings": {
+    "saveLastScreen": true,
+    "checkForUpdates": true
+  },
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        },
+        "title": "화면 및 시스템 오디오 녹음",
+        "sentence": "다른 기기에서 이 화면을 보려면 OpenRemote를 켜 주세요. macOS가 한 달에 한 번쯤 다시 물을 수 있어요",
+        "button": "허용…"
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        },
+        "title": "시스템 및 앱 보호 기능 오버라이드",
+        "sentence": "OpenRemote를 추가하고 ‘시스템 보호 기능 오버라이드’를 누르세요. ‘앱 선택’을 누르면 고른 앱만 조작할 수 있어요",
+        "button": "허용…"
+      }
+    ]
+  },
+  "language": "ko",
+  "hosting": {
+    "readiness": "준비됨",
+    "activity": "들어와 있는 기기 없음",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID",
+  "guide": {
+    "key": "problem.locked_unviewable",
+    "title": "잠긴 컴퓨터 보기",
+    "steps": [
+      "그 컴퓨터 앞에서 잠금을 푸세요",
+      "연결이 끝날 때마다 잠긴다면 그 컴퓨터의 OpenRemote 설정에서 ‘연결이 끝나면 화면 잠그기’를 끄세요",
+      "Linux에서는 openremote-system 패키지를 설치하면 로그인 화면도 볼 수 있어요"
+    ]
+  }
+}

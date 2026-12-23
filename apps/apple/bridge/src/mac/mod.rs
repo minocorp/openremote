@@ -8,6 +8,7 @@ use openremote_media::ClipboardBackend;
 use openremote_platform_apple::{
     AppleError, EventInputBackend, HostIndicator, MacDisplays, MacSystem, PasteboardClipboard,
     ScreenAudioBackend, ScreenStreamBackend, TailscaleConnector, downloads_folder, os_version, permissions,
+    tailscale_app_url,
 };
 use openremote_proto::ipc::Backend;
 
@@ -41,6 +42,7 @@ fn surroundings() -> Surroundings {
     Surroundings {
         os_version: os_version(),
         controls_some_apps_only: permissions::controls_some_apps_only(),
+        tailscale_app_url: tailscale_app_url(),
     }
 }
 

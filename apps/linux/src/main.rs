@@ -16,6 +16,8 @@ mod generated {
     pub(crate) mod tokens;
 }
 #[cfg(target_os = "linux")]
+mod guide;
+#[cfg(target_os = "linux")]
 mod home;
 #[cfg(target_os = "linux")]
 mod input;

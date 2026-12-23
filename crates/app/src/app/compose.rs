@@ -44,6 +44,10 @@ impl App {
             }),
             pairing: (!self.env.local_api).then(|| self.pairing_view()),
             language: self.env.language.code().to_owned(),
+            guide: self.guide.clone().map(|key| ui::Guide {
+                key,
+                ..ui::Guide::default()
+            }),
             ..ui::AppState::default()
         }
     }

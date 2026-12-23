@@ -151,5 +151,7 @@ extension Intent {
 
     static let rediscover = Intent.with { $0.retryDiscovery = Google_Protobuf_Empty() }
 
+    static let closeGuide = Intent.with { $0.closeGuide = Google_Protobuf_Empty() }
+
     static let diagnostics = Intent.with { $0.copyDiagnostics = Google_Protobuf_Empty() }
 }

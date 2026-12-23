@@ -120,7 +120,7 @@ fn an_intent_crosses_the_boundary_and_its_answer_comes_back() {
     running.inbox.wait_for(is_state);
 
     running.send(&ui::Intent {
-        intent: Some(ui::intent::Intent::OpenHelp("problem.host_disabled".to_owned())),
+        intent: Some(ui::intent::Intent::OpenHelp("home.install".to_owned())),
     });
 
     let answer = running
@@ -129,7 +129,7 @@ fn an_intent_crosses_the_boundary_and_its_answer_comes_back() {
     assert_eq!(
         answer.message,
         Some(ui::from_core::Message::OpenUrl(
-            "https://minocorp.io/openremote/help/en/problem/host_disabled".to_owned()
+            "https://github.com/minocorp/openremote/releases/latest".to_owned()
         ))
     );
 }
@@ -152,7 +152,7 @@ fn malformed_bytes_and_null_pointers_are_ignored() {
     }
 
     running.send(&ui::Intent {
-        intent: Some(ui::intent::Intent::OpenHelp("problem.host_disabled".to_owned())),
+        intent: Some(ui::intent::Intent::OpenHelp("home.install".to_owned())),
     });
     running
         .inbox

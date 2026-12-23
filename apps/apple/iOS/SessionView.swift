@@ -24,6 +24,7 @@ struct SessionView: View {
             .defersSystemGestures(on: .top)
             .statusBarHidden()
             .persistentSystemOverlays(.hidden)
+            .modifier(GuideSheet(shown: true))
             .onChange(of: store.state.session(id), initial: true) { _, listed in
                 if let listed {
                     last = listed

@@ -40,13 +40,16 @@ enum SnapshotScene {
     case settings
     case onboarding
     case hostMenu
+    case guide(Guide)
 
     init(_ fixture: String, state: AppState) {
         let callout =
             state.machines.lazy.compactMap { CardCallout($0, explaining: true)?.callout }.first
             ?? state.hiddenMachines.first.map(Callout.init)
         let live = state.sessions.first
-        if fixture.hasPrefix("settings-") {
+        if state.hasGuide {
+            self = .guide(state.guide)
+        } else if fixture.hasPrefix("settings-") {
             self = .settings
         } else if fixture.hasPrefix("onboarding-") {
             self = .onboarding

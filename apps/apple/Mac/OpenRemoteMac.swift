@@ -5,6 +5,7 @@ enum SceneID {
     static let home = "home"
     static let session = "session"
     static let onboarding = "onboarding"
+    static let guide = "guide"
 }
 
 @main
@@ -52,6 +53,16 @@ struct OpenRemoteMac: App {
         }
         .windowResizability(.contentSize)
 
+        Window("OpenRemote", id: SceneID.guide) {
+            GuideWindow()
+                .environment(store)
+                .labelLanguage(store.state.language)
+        }
+        .windowResizability(.contentSize)
+        .windowLevel(.floating)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+
         Settings {
             SettingsWindow()
                 .environment(store)
@@ -64,6 +75,7 @@ struct OpenRemoteMac: App {
                 .labelLanguage(store.state.language)
         } label: {
             HostMenuIcon(indicator: store.state.hosting.indicator, activity: store.state.hosting.activity)
+                .modifier(GuideOpener(key: store.state.guide.key))
                 .onChange(of: store.state.host.enabled, initial: true) { _, hosting in
                     if CoreFactory.isLive {
                         LoginItem.follow(hosting: hosting)

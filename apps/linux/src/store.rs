@@ -18,6 +18,7 @@ use crate::{
     card::Thumbnails,
     fixture::{self, FixtureError},
     generated::tokens::{card, presence, radius},
+    guide::GuideDialog,
     home::Home,
     link::Link,
     logging, notify, platform,
@@ -89,6 +90,7 @@ pub(crate) struct Store {
     sessions: RefCell<BTreeMap<u64, Rc<SessionWindow>>>,
     closed: RefCell<BTreeSet<u64>>,
     asked: Cell<bool>,
+    guide: RefCell<Option<GuideDialog>>,
     visibility: Cell<Option<(bool, bool)>>,
     state: RefCell<ui::AppState>,
 }
@@ -131,6 +133,7 @@ impl Store {
             sessions: RefCell::default(),
             closed: RefCell::default(),
             asked: Cell::new(false),
+            guide: RefCell::default(),
             visibility: Cell::new(None),
             state: RefCell::default(),
         });
@@ -243,7 +246,25 @@ impl Store {
         if state.setup.as_ref().is_some_and(|setup| setup.ask_hosting) && !self.asked.replace(true) {
             setup::ask(self.words, &self.link, self.home.window());
         }
+        self.sync_guide(state.guide.as_ref());
         self.state.replace(state);
+    }
+
+    fn sync_guide(&self, wanted: Option<&ui::Guide>) {
+        let same =
+            self.guide.borrow().as_ref().map(GuideDialog::key) == wanted.map(|guide| guide.key.as_str());
+        if same {
+            return;
+        }
+        if let Some(open) = self.guide.take() {
+            open.close();
+        }
+        if let Some(guide) = wanted {
+            let active = self.app.active_window();
+            let parent = active.unwrap_or_else(|| self.home.window().clone().upcast());
+            let dialog = GuideDialog::open(self.words, &self.link, guide, parent.upcast_ref());
+            self.guide.replace(Some(dialog));
+        }
     }
 
     fn sync_sessions(self: &Rc<Self>, state: &ui::AppState) {

@@ -44,6 +44,8 @@ pub struct AppState {
     pub hosting: ::core::option::Option<HostingView>,
     #[prost(enumeration = "HomeLayout", tag = "12")]
     pub home: i32,
+    #[prost(message, optional, tag = "13")]
+    pub guide: ::core::option::Option<Guide>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Machine {
@@ -664,7 +666,7 @@ pub struct SurfacePoint {
 pub struct Intent {
     #[prost(
         oneof = "intent::Intent",
-        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35"
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 38"
     )]
     pub intent: ::core::option::Option<intent::Intent>,
 }
@@ -742,6 +744,8 @@ pub mod intent {
         AddMachineByName(::prost::alloc::string::String),
         #[prost(string, tag = "35")]
         ForgetMachine(::prost::alloc::string::String),
+        #[prost(message, tag = "38")]
+        CloseGuide(()),
     }
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -860,6 +864,15 @@ pub mod input {
         #[prost(message, tag = "6")]
         ReleaseAll(()),
     }
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Guide {
+    #[prost(string, tag = "1")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "3")]
+    pub steps: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

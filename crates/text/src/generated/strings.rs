@@ -79,6 +79,138 @@ const EN: &[(&str, &str)] = &[
         "View-only sessions can’t send files",
     ),
     ("file_refusal.unavailable.title", "{name} doesn’t accept files"),
+    (
+        "help.access_revoked.step1",
+        "In OpenRemote settings on that computer, check that this device is among the approved devices",
+    ),
+    (
+        "help.access_revoked.step2",
+        "If it is, ask your administrator whether the Tailscale policy changed",
+    ),
+    ("help.access_revoked.title", "Get Back In"),
+    (
+        "help.host_disabled.step1",
+        "On that computer, open OpenRemote and go to Settings",
+    ),
+    (
+        "help.host_disabled.step2",
+        "Turn on “Allow other devices to connect to this computer”",
+    ),
+    ("help.host_disabled.title", "Turn On Remote Access"),
+    (
+        "help.host_not_manageable.step1",
+        "Open OpenRemote from the account that is signed in at this computer’s own screen",
+    ),
+    ("help.host_not_manageable.title", "Where to Change Remote Access"),
+    (
+        "help.input_permission.step1",
+        "On that computer, open OpenRemote and go to Settings",
+    ),
+    (
+        "help.input_permission.step2",
+        "Under Permissions, click Allow next to the item that isn’t allowed yet",
+    ),
+    (
+        "help.input_permission.step3",
+        "When System Settings opens, let OpenRemote control the computer",
+    ),
+    ("help.input_permission.title", "Allow Control"),
+    ("help.locked.step1", "Unlock that computer in person"),
+    (
+        "help.locked.step2",
+        "If it locks after every session, turn off “Lock the screen when a session ends” in its OpenRemote settings",
+    ),
+    (
+        "help.locked.step3",
+        "On Linux, install the openremote-system package to see the sign-in screen too",
+    ),
+    ("help.locked.title", "View a Locked Computer"),
+    (
+        "help.no_access.step1",
+        "If it’s your computer, check that both devices are signed in to the same Tailscale account",
+    ),
+    (
+        "help.no_access.step2",
+        "If it’s someone else’s, ask the owner to let you in with their Tailscale policy",
+    ),
+    ("help.no_access.title", "Get Access"),
+    (
+        "help.other_owner.step1",
+        "Ask the owner to let you in with their Tailscale policy",
+    ),
+    (
+        "help.other_owner.step2",
+        "Once they do, you can connect from this list",
+    ),
+    ("help.other_owner.title", "Connect to Someone Else’s Computer"),
+    (
+        "help.relayed.step1",
+        "Tailscale couldn’t link the two devices directly, so traffic goes through a relay",
+    ),
+    (
+        "help.relayed.step2",
+        "On a work or public network, try another network",
+    ),
+    (
+        "help.relayed.step3",
+        "At home, try turning on UPnP or NAT-PMP on your router",
+    ),
+    ("help.relayed.title", "Connect Without a Relay"),
+    (
+        "help.screen_permission.step1",
+        "On that computer, open OpenRemote and go to Settings",
+    ),
+    (
+        "help.screen_permission.step2",
+        "Under Permissions, click Allow next to the screen item",
+    ),
+    (
+        "help.screen_permission.step3",
+        "When System Settings opens, turn on OpenRemote",
+    ),
+    ("help.screen_permission.title", "Allow Showing the Screen"),
+    (
+        "help.screen_sharing.step1",
+        "At that computer, open OpenRemote and go to Settings",
+    ),
+    (
+        "help.screen_sharing.step2",
+        "Click Allow next to Screen sharing consent and choose the screen to share",
+    ),
+    ("help.screen_sharing.title", "Allow Screen Sharing Again"),
+    (
+        "help.tailscale_needs_login.step1",
+        "On Windows, click the Tailscale icon in the taskbar and sign in",
+    ),
+    (
+        "help.tailscale_needs_login.step2",
+        "On Linux, run sudo tailscale up in a terminal and open the address it prints",
+    ),
+    ("help.tailscale_needs_login.title", "Sign In to Tailscale"),
+    (
+        "help.tailscale_stopped.step1",
+        "On Windows, click the Tailscale icon in the taskbar and connect",
+    ),
+    (
+        "help.tailscale_stopped.step2",
+        "On Linux, run sudo tailscale up in a terminal",
+    ),
+    ("help.tailscale_stopped.title", "Turn On Tailscale"),
+    (
+        "help.update_host.step1",
+        "On that computer, open github.com/minocorp/openremote/releases",
+    ),
+    (
+        "help.update_host.step2",
+        "Download the latest version and install it",
+    ),
+    ("help.update_host.title", "Update OpenRemote on That Computer"),
+    ("help.video_format.step1", "Update OpenRemote on both devices"),
+    (
+        "help.video_format.step2",
+        "If that doesn’t help, update the graphics driver on that computer",
+    ),
+    ("help.video_format.title", "Find a Shared Video Format"),
     ("home.add", "Add Computer"),
     ("home.card", "{name}, {os}, {status}"),
     ("home.connect", "Connect"),
@@ -500,6 +632,138 @@ const KO: &[(&str, &str)] = &[
         "file_refusal.unavailable.title",
         "{name:은/는} 파일을 받지 않아요",
     ),
+    (
+        "help.access_revoked.step1",
+        "그 컴퓨터의 OpenRemote 설정에서 이 기기가 승인된 기기에 있는지 확인하세요",
+    ),
+    (
+        "help.access_revoked.step2",
+        "목록에 있다면 관리자에게 Tailscale 정책이 바뀌었는지 물어보세요",
+    ),
+    ("help.access_revoked.title", "다시 들어가기"),
+    (
+        "help.host_disabled.step1",
+        "그 컴퓨터에서 OpenRemote를 열고 설정으로 가세요",
+    ),
+    (
+        "help.host_disabled.step2",
+        "‘다른 기기에서 이 컴퓨터에 접속 허용’을 켜세요",
+    ),
+    ("help.host_disabled.title", "접속 허용 켜기"),
+    (
+        "help.host_not_manageable.step1",
+        "이 컴퓨터의 화면에 직접 로그인한 계정에서 OpenRemote를 여세요",
+    ),
+    ("help.host_not_manageable.title", "접속 허용을 바꿀 수 있는 곳"),
+    (
+        "help.input_permission.step1",
+        "그 컴퓨터에서 OpenRemote를 열고 설정으로 가세요",
+    ),
+    (
+        "help.input_permission.step2",
+        "권한에서 아직 허용하지 않은 항목 옆의 허용을 누르세요",
+    ),
+    (
+        "help.input_permission.step3",
+        "시스템 설정이 열리면 OpenRemote가 컴퓨터를 조작하도록 허용하세요",
+    ),
+    ("help.input_permission.title", "조작 허용하기"),
+    ("help.locked.step1", "그 컴퓨터 앞에서 잠금을 푸세요"),
+    (
+        "help.locked.step2",
+        "연결이 끝날 때마다 잠긴다면 그 컴퓨터의 OpenRemote 설정에서 ‘연결이 끝나면 화면 잠그기’를 끄세요",
+    ),
+    (
+        "help.locked.step3",
+        "Linux에서는 openremote-system 패키지를 설치하면 로그인 화면도 볼 수 있어요",
+    ),
+    ("help.locked.title", "잠긴 컴퓨터 보기"),
+    (
+        "help.no_access.step1",
+        "내 컴퓨터라면 두 기기가 같은 Tailscale 계정으로 로그인되어 있는지 확인하세요",
+    ),
+    (
+        "help.no_access.step2",
+        "다른 사람의 컴퓨터라면 주인에게 Tailscale 정책에서 접속을 허용해 달라고 부탁하세요",
+    ),
+    ("help.no_access.title", "들어갈 권한 얻기"),
+    (
+        "help.other_owner.step1",
+        "컴퓨터 주인에게 Tailscale 정책에서 내 접속을 허용해 달라고 부탁하세요",
+    ),
+    (
+        "help.other_owner.step2",
+        "허용되면 이 목록에서 바로 연결할 수 있어요",
+    ),
+    ("help.other_owner.title", "다른 사람의 컴퓨터에 들어가기"),
+    (
+        "help.relayed.step1",
+        "지금은 Tailscale이 두 기기를 바로 잇지 못해 중계 서버를 거치고 있어요",
+    ),
+    (
+        "help.relayed.step2",
+        "회사나 공용 네트워크라면 다른 네트워크에서 연결해 보세요",
+    ),
+    (
+        "help.relayed.step3",
+        "집이라면 공유기에서 UPnP나 NAT-PMP를 켜 보세요",
+    ),
+    ("help.relayed.title", "중계 없이 연결하기"),
+    (
+        "help.screen_permission.step1",
+        "그 컴퓨터에서 OpenRemote를 열고 설정으로 가세요",
+    ),
+    (
+        "help.screen_permission.step2",
+        "권한에서 화면 항목 옆의 허용을 누르세요",
+    ),
+    (
+        "help.screen_permission.step3",
+        "시스템 설정이 열리면 OpenRemote를 켜세요",
+    ),
+    ("help.screen_permission.title", "화면 보내기 허용하기"),
+    (
+        "help.screen_sharing.step1",
+        "그 컴퓨터 앞에서 OpenRemote를 열고 설정으로 가세요",
+    ),
+    (
+        "help.screen_sharing.step2",
+        "화면 공유 동의 옆의 허용을 누르고 보여 줄 화면을 고르세요",
+    ),
+    ("help.screen_sharing.title", "화면 공유 다시 허용하기"),
+    (
+        "help.tailscale_needs_login.step1",
+        "Windows에서는 작업 표시줄의 Tailscale 아이콘을 눌러 로그인하세요",
+    ),
+    (
+        "help.tailscale_needs_login.step2",
+        "Linux에서는 터미널에 sudo tailscale up을 입력하고 나오는 주소를 여세요",
+    ),
+    ("help.tailscale_needs_login.title", "Tailscale에 로그인하기"),
+    (
+        "help.tailscale_stopped.step1",
+        "Windows에서는 작업 표시줄의 Tailscale 아이콘을 눌러 연결을 켜세요",
+    ),
+    (
+        "help.tailscale_stopped.step2",
+        "Linux에서는 터미널에 sudo tailscale up을 입력하세요",
+    ),
+    ("help.tailscale_stopped.title", "Tailscale 켜기"),
+    (
+        "help.update_host.step1",
+        "그 컴퓨터에서 github.com/minocorp/openremote/releases를 여세요",
+    ),
+    ("help.update_host.step2", "새 버전을 받아 설치하세요"),
+    ("help.update_host.title", "그 컴퓨터의 OpenRemote 업데이트하기"),
+    (
+        "help.video_format.step1",
+        "두 기기의 OpenRemote를 모두 최신 버전으로 업데이트하세요",
+    ),
+    (
+        "help.video_format.step2",
+        "그래도 안 되면 그 컴퓨터의 그래픽 드라이버를 업데이트하세요",
+    ),
+    ("help.video_format.title", "영상 형식 맞추기"),
     ("home.add", "컴퓨터 추가"),
     ("home.card", "{name}, {os}, {status}"),
     ("home.connect", "연결"),
