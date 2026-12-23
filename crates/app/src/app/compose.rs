@@ -25,7 +25,7 @@ enum Status {
 impl App {
     pub(super) fn snapshot(&self) -> ui::AppState {
         ui::AppState {
-            tailnet: self.tailnet_status.into(),
+            tailnet: self.tailnet().0.into(),
             machines: self.cards(),
             hidden_machines: self.hidden(),
             sessions: self.sessions(),

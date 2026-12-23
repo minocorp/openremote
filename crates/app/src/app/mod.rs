@@ -872,7 +872,7 @@ impl App {
             app_version: self.env.device.app_version.clone(),
             os: self.env.device.os,
             decode_caps: self.env.device.decode_caps.clone(),
-            tailnet: self.tailnet_status,
+            tailnet: self.tailnet().0,
             problem: self.screen_problem().map(|kind| remedy_key(&kind)),
             machines: self.cards().len(),
             hidden: self.hidden().len(),
@@ -888,9 +888,17 @@ impl App {
         }
     }
 
+    fn tailnet(&self) -> (ui::TailnetStatus, Option<Kind>) {
+        let installed = self.surroundings.tailscale_app_url.is_some();
+        if installed && self.tailnet_status == ui::TailnetStatus::NotInstalled {
+            return (ui::TailnetStatus::Stopped, Some(Kind::TailscaleStopped(())));
+        }
+        (self.tailnet_status, self.tailnet_problem.clone())
+    }
+
     fn screen_problem(&self) -> Option<Kind> {
-        self.tailnet_problem
-            .clone()
+        self.tailnet()
+            .1
             .or_else(|| self.screen_problem.clone())
             .or_else(|| self.host_problem.clone())
     }
