@@ -52,7 +52,12 @@ impl HostMachine {
                 found(self.approval(now_us, event, out))
             }
             Request::RemoveApprovedDevice { key } => {
-                found(self.approval(now_us, ApprovalEvent::Remove(Fingerprint(key)), out))
+                let key = Fingerprint(key);
+                let removed = self.approval(now_us, ApprovalEvent::Remove(key), out);
+                if removed && self.config.require_biometric {
+                    self.revoke(key, out);
+                }
+                found(removed)
             }
             Request::EndSession => {
                 let active = self.session.is_some();
@@ -138,12 +143,7 @@ impl HostMachine {
         let waiting: Vec<ConnId> = self
             .conns
             .iter()
-            .filter(|(_, conn)| {
-                !conn.closing
-                    && conn.viewer.as_ref().is_some_and(|viewer| {
-                        !viewer.biometric_key.is_empty() && Fingerprint::of(&viewer.biometric_key) == key
-                    })
-            })
+            .filter(|(_, conn)| !conn.closing && conn.viewer.as_ref().is_some_and(|viewer| viewer.holds(key)))
             .map(|(&id, _)| id)
             .collect();
         for conn in waiting {

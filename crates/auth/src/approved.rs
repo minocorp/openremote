@@ -33,7 +33,7 @@ impl ApprovedDevices {
         self.devices.iter().any(|device| device.public_key == public_key)
     }
 
-    pub(crate) fn add(&mut self, device: ApprovedDevice) {
+    pub fn add(&mut self, device: ApprovedDevice) {
         self.devices.retain(|known| known.public_key != device.public_key);
         self.devices.push(device);
     }

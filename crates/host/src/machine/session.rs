@@ -110,6 +110,23 @@ impl HostMachine {
         self.end_processing(&session, reason != Some(EndReason::RoleChanged), out);
     }
 
+    pub(super) fn revoke(&mut self, key: Fingerprint, out: &mut Vec<HostCommand>) {
+        if self
+            .session
+            .as_ref()
+            .is_some_and(|session| session.viewer.holds(key))
+        {
+            self.end_session(Some(EndReason::AccessRevoked), out);
+        }
+        if let Some(Starting::Fresh { start, .. }) = self.starting.as_ref()
+            && start.viewer.holds(key)
+        {
+            let conn = start.conn;
+            send(conn, ended(EndReason::AccessRevoked, String::new()), out);
+            self.close(conn, out);
+        }
+    }
+
     pub(super) fn end_processing(&mut self, session: &Session, lock: bool, out: &mut Vec<HostCommand>) {
         if session.conn.is_some() {
             out.push(HostCommand::Detach);

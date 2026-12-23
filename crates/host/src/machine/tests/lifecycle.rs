@@ -1,4 +1,4 @@
-use openremote_auth::Fingerprint;
+use openremote_auth::{ApprovedDevice, Fingerprint};
 use openremote_media::{CallError, HostCondition, Role as MediaRole};
 use openremote_proto::wire::{
     ApprovalOutcome, EndReason, Goodbye, PermissionKind, Purpose, Role, StartRefusedReason, client_message,
@@ -654,6 +654,106 @@ fn biometric_start_checks_and_the_approval_flow() {
         StartRefusedReason::BiometricInvalid
     );
     assert!(request(&host.start(1, signed(1))).is_some());
+}
+
+fn approved_host(key: &SoftwareKey, require_biometric: bool) -> Host {
+    let mut setup = setup();
+    setup.config.require_biometric = require_biometric;
+    setup.approved.add(ApprovedDevice {
+        public_key: key.public_key.clone(),
+        device_name: "iPad".to_owned(),
+        user_name: "Alice".to_owned(),
+        approved_unix_s: 1,
+    });
+    Host::with(setup)
+}
+
+fn signed_start(host: &mut Host, conn: u8, key: &SoftwareKey) -> Vec<HostCommand> {
+    host.connect(conn.into(), Some(alice()));
+    host.hello(
+        conn.into(),
+        Hello {
+            biometric_public_key: key.public_key.clone().into(),
+            ..hello(Purpose::Session)
+        },
+    );
+    host.start(
+        conn.into(),
+        Start {
+            biometric_signature: key.sign(&[conn; 32]).into(),
+            ..Start::default()
+        },
+    )
+}
+
+fn remove_approval(host: &mut Host, key: &SoftwareKey) -> Vec<HostCommand> {
+    control(
+        host,
+        Request::RemoveApprovedDevice {
+            key: Fingerprint::of(&key.public_key).0,
+        },
+    )
+}
+
+fn revoked(out: &[HostCommand], conn: u64) -> bool {
+    ended(out, conn).is_some_and(|ended| ended.reason == i32::from(EndReason::AccessRevoked))
+        && closes(out, conn)
+}
+
+#[test]
+fn removing_an_approved_device_ends_its_session_and_its_resume_token_stops_working() {
+    let key = SoftwareKey::generate();
+    let mut host = approved_host(&key, true);
+    let out = signed_start(&mut host, 1, &key);
+    let token = session_started(&host.started(&out), 1).resume_token;
+    assert!(revoked(&remove_approval(&mut host, &key), 1));
+    host.connect_as(2, device(1), Some(alice()));
+    let out = host.hello(
+        2,
+        Hello {
+            resume_token: token,
+            biometric_public_key: key.public_key.clone().into(),
+            ..hello(Purpose::Session)
+        },
+    );
+    assert!(!welcome(&out, 2).resumed);
+}
+
+#[test]
+fn removing_an_approved_device_voids_a_session_that_lost_its_link() {
+    let key = SoftwareKey::generate();
+    let mut host = approved_host(&key, true);
+    let out = signed_start(&mut host, 1, &key);
+    host.started(&out);
+    host.feed(HostSignal::Closed(ConnId(1)));
+    let out = remove_approval(&mut host, &key);
+    assert!(out.contains(&HostCommand::System(SystemOp::LockScreen)));
+}
+
+#[test]
+fn removing_an_approved_device_stops_a_session_that_is_still_starting() {
+    let key = SoftwareKey::generate();
+    let mut host = approved_host(&key, true);
+    let starting = signed_start(&mut host, 1, &key);
+    assert!(revoked(&remove_approval(&mut host, &key), 1));
+    let out = host.started(&starting);
+    assert!(out.contains(&HostCommand::Stream(StreamOp::Stop)));
+    assert_eq!(sent(&out, 1), []);
+}
+
+#[test]
+fn removing_an_approved_device_leaves_other_sessions_alone() {
+    let key = SoftwareKey::generate();
+    let mut unprotected = approved_host(&key, false);
+    let out = signed_start(&mut unprotected, 1, &key);
+    unprotected.started(&out);
+    assert_eq!(ended(&remove_approval(&mut unprotected, &key), 1), None);
+
+    let other = SoftwareKey::generate();
+    let mut shared = approved_host(&key, true);
+    let out = signed_start(&mut shared, 1, &key);
+    shared.started(&out);
+    assert_eq!(ended(&remove_approval(&mut shared, &other), 1), None);
 }
 
 #[test]
