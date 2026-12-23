@@ -2273,7 +2273,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "openremote-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "futures",
@@ -2297,7 +2297,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-apple-bridge"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "objc2",
  "objc2-app-kit",
@@ -2321,7 +2321,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-auth"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "openremote-store",
@@ -2336,7 +2336,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-ffi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "openremote-app",
  "openremote-media",
@@ -2349,7 +2349,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-host"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "futures",
@@ -2373,7 +2373,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-hostd"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "futures",
  "openremote-host",
@@ -2398,7 +2398,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-integration"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arbitrary",
  "bytes",
@@ -2423,7 +2423,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-ipc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-proto",
@@ -2435,7 +2435,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-linux"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "futures",
  "gtk4",
@@ -2457,7 +2457,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-media"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-remote",
@@ -2469,7 +2469,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-platform-apple"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "block2",
  "bytes",
@@ -2512,7 +2512,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-platform-linux"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ashpd",
  "bytes",
@@ -2555,7 +2555,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-platform-windows"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "futures",
@@ -2579,7 +2579,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-proto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-media",
@@ -2589,7 +2589,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-remote"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2598,7 +2598,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2609,7 +2609,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-tailnet"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "futures",
@@ -2625,7 +2625,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-testkit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-media",
@@ -2639,7 +2639,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-text"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "openremote-proto",
  "toml 1.2.3+spec-1.1.0",
@@ -2647,7 +2647,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-transport"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-proto",
@@ -2662,7 +2662,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-viewer"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "openremote-auth",
@@ -2683,7 +2683,7 @@ dependencies = [
 
 [[package]]
 name = "openremote-windows-bridge"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "futures",
  "openremote-app",
@@ -4600,7 +4600,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "cargo_metadata",
