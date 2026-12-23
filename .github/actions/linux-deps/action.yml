@@ -5,12 +5,18 @@ runs:
   steps:
     - shell: bash
       run: |
-        sudo apt-get update -q
-        sudo apt-get install -y -q --no-install-recommends \
-          build-essential pkg-config clang libclang-dev \
-          libpipewire-0.3-dev libspa-0.2-dev libgtk-4-dev libadwaita-1-dev \
-          libva-dev libdrm-dev libei-dev libegl-dev libgbm-dev libvulkan-dev \
-          libxcb1-dev libx11-dev libxext-dev libxfixes-dev libxtst-dev libxdamage-dev libxrandr-dev \
-          libxcb-shm0-dev libxcb-xfixes0-dev libxcb-damage0-dev libxcb-randr0-dev libxcb-xtest0-dev \
-          libdbus-1-dev libudev-dev libsystemd-dev \
+        packages=(
+          build-essential pkg-config clang libclang-dev
+          libpipewire-0.3-dev libspa-0.2-dev libgtk-4-dev libadwaita-1-dev
+          libva-dev libdrm-dev libei-dev libegl-dev libgbm-dev libvulkan-dev
+          libxcb1-dev libx11-dev libxext-dev libxfixes-dev libxtst-dev libxdamage-dev libxrandr-dev
+          libxcb-shm0-dev libxcb-xfixes0-dev libxcb-damage0-dev libxcb-randr0-dev libxcb-xtest0-dev
+          libdbus-1-dev libudev-dev libsystemd-dev
           libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libffmpeg-nvenc-dev
+        )
+        if ! sudo timeout 90 sh -c 'apt-get update -q && apt-get install -y -q --no-install-recommends --download-only "$@"' sh "${packages[@]}"; then
+          echo "::warning::The nearest package server is too slow, so the rest comes from the next one"
+          sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+          sudo apt-get update -q
+        fi
+        sudo apt-get install -y -q --no-install-recommends "${packages[@]}"
