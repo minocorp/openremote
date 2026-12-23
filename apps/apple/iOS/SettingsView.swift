@@ -3,6 +3,7 @@ import SwiftUI
 struct PhoneSettings: View {
     @Environment(CoreStore.self) private var store
     @Environment(\.labels) private var labels
+    @Environment(\.appVersion) private var appVersion
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -12,7 +13,7 @@ struct PhoneSettings: View {
                 Toggle(labels("settings.data_saver"), isOn: dataSaver)
             }
             Section(labels("settings.version")) {
-                LabeledContent(labels("settings.version"), value: AppVersion.current)
+                LabeledContent(labels("settings.version"), value: appVersion)
                 Button(labels("settings.copy_diagnostics")) { store.send(.diagnostics) }
                 Button(labels("settings.licenses")) { store.send(.openHelp("settings.licenses")) }
             }
