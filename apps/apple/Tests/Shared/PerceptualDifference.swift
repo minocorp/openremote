@@ -13,8 +13,21 @@ struct SnapshotPixels: Sendable {
     }
 
     init(_ image: CGImage) throws {
-        let width = image.width
-        let height = image.height
+        try self.init(width: image.width, height: image.height) { context in
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        }
+    }
+
+    init(size: CGSize, scale: CGFloat, draw: (CGContext) -> Void) throws {
+        let width = Int((size.width * scale).rounded())
+        let height = Int((size.height * scale).rounded())
+        try self.init(width: width, height: height) { context in
+            context.scaleBy(x: scale, y: scale)
+            draw(context)
+        }
+    }
+
+    private init(width: Int, height: Int, draw: (CGContext) -> Void) throws {
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
             guard let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -28,10 +41,10 @@ struct SnapshotPixels: Sendable {
                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
                 )
             else { return false }
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            draw(context)
             return true
         }
-        guard drawn else { throw SnapshotFailure(description: "Cannot read a \(width)×\(height) image as sRGB") }
+        guard drawn else { throw SnapshotFailure(description: "Cannot draw \(width)×\(height) pixels as sRGB") }
         self.init(width: width, height: height, bytes: bytes)
     }
 
