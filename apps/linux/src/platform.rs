@@ -40,6 +40,7 @@ pub(crate) fn live(language: Language) -> Result<(Platform, Arc<GtkPresenterFact
         secrets,
         biometric: None,
         host: Some(Box::new(IpcHost::new(UnixSocketTransport::for_app()?))),
+        survey: None,
     };
     Ok((platform, presenters))
 }

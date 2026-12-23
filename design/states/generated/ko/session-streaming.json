@@ -163,8 +163,8 @@
         "action": {
           "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
         },
-        "title": "화면 기록",
-        "sentence": "다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요",
+        "title": "화면 및 시스템 오디오 녹음",
+        "sentence": "다른 기기에서 이 화면을 보려면 OpenRemote를 켜 주세요. macOS가 한 달에 한 번쯤 다시 물을 수 있어요",
         "button": "허용…"
       },
       {
@@ -173,19 +173,9 @@
         "action": {
           "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
         },
-        "title": "손쉬운 사용",
-        "sentence": "다른 기기에서 조작하려면 손쉬운 사용을 허용해 주세요",
+        "title": "시스템 및 앱 보호 기능 오버라이드",
+        "sentence": "OpenRemote를 추가하고 ‘시스템 보호 기능 오버라이드’를 누르세요. ‘앱 선택’을 누르면 고른 앱만 조작할 수 있어요",
         "button": "허용…"
-      },
-      {
-        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
-        "done": true,
-        "action": {
-          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
-        },
-        "title": "원격 데스크톱",
-        "sentence": "사람이 없을 때도 접속하려면 시스템 설정에서 원격 데스크톱을 켜 주세요",
-        "button": "했어요"
       }
     ]
   },

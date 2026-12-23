@@ -1,5 +1,5 @@
 use objc2_app_kit::NSWorkspace;
-use objc2_foundation::{NSString, NSURL};
+use objc2_foundation::{NSProcessInfo, NSString, NSURL};
 
 use crate::error::AppleError;
 
@@ -36,9 +36,20 @@ pub fn open_settings(pane: SettingsPane) -> Result<(), AppleError> {
     }
 }
 
+pub fn os_version() -> (u32, u32) {
+    let version = NSProcessInfo::processInfo().operatingSystemVersion();
+    let part = |number| u32::try_from(number).unwrap_or_default();
+    (part(version.majorVersion), part(version.minorVersion))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn this_macos_has_a_version() {
+        assert!(os_version() >= (15, 0), "{:?}", os_version());
+    }
 
     #[test]
     fn each_pane_opens_its_privacy_anchor() {

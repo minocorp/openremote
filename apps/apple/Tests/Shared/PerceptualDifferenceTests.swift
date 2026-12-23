@@ -88,10 +88,11 @@ private struct Specimen: View {
     func pixels() throws -> SnapshotPixels {
         let renderer = ImageRenderer(content: self)
         renderer.scale = SnapshotStore.scale
-        guard let image = renderer.cgImage else {
-            throw SnapshotFailure(description: "Cannot render the specimen")
+        var drawn: Result<SnapshotPixels, Error> = .failure(SnapshotFailure(description: "Cannot render the specimen"))
+        renderer.render { size, draw in
+            drawn = Result { try SnapshotPixels(size: size, scale: SnapshotStore.scale, draw: draw) }
         }
-        return try SnapshotPixels(image)
+        return try drawn.get()
     }
 
     @MainActor

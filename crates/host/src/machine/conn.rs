@@ -48,6 +48,10 @@ impl Viewer {
     pub(super) fn has(&self, feature: Feature) -> bool {
         self.features.contains(&feature)
     }
+
+    pub(super) fn holds(&self, key: Fingerprint) -> bool {
+        !self.biometric_key.is_empty() && Fingerprint::of(&self.biometric_key) == key
+    }
 }
 
 pub(super) fn user_name(peer: &Peer) -> String {

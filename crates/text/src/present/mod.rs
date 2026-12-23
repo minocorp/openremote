@@ -8,6 +8,7 @@ mod session;
 use openremote_proto::{ipc, ui};
 
 use crate::Language;
+use crate::guide;
 use crate::person::Visitor;
 use crate::since::Clock;
 use crate::words::Words;
@@ -39,6 +40,9 @@ pub fn present(state: &mut ui::AppState, language: Language, now_unix_s: i64) ->
     }
     if let Some(pairing) = &mut state.pairing {
         host::pairing(words, pairing);
+    }
+    if let Some(guide) = &mut state.guide {
+        guide::fill(words, guide);
     }
     state.hosting = state.host.as_ref().map(|host| host::hosting(words, host));
     state.set_home(home::layout(state));

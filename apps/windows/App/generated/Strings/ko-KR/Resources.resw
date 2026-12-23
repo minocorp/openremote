@@ -141,6 +141,141 @@
   <data name="file_refusal.unavailable.title" xml:space="preserve">
     <value>{name:은/는} 파일을 받지 않아요</value>
   </data>
+  <data name="help.access_revoked.step1" xml:space="preserve">
+    <value>그 컴퓨터의 OpenRemote 설정에서 이 기기가 승인된 기기에 있는지 확인하세요</value>
+  </data>
+  <data name="help.access_revoked.step2" xml:space="preserve">
+    <value>목록에 있다면 관리자에게 Tailscale 정책이 바뀌었는지 물어보세요</value>
+  </data>
+  <data name="help.access_revoked.title" xml:space="preserve">
+    <value>다시 들어가기</value>
+  </data>
+  <data name="help.host_disabled.step1" xml:space="preserve">
+    <value>그 컴퓨터에서 OpenRemote를 열고 설정으로 가세요</value>
+  </data>
+  <data name="help.host_disabled.step2" xml:space="preserve">
+    <value>‘다른 기기에서 이 컴퓨터에 접속 허용’을 켜세요</value>
+  </data>
+  <data name="help.host_disabled.title" xml:space="preserve">
+    <value>접속 허용 켜기</value>
+  </data>
+  <data name="help.host_not_manageable.step1" xml:space="preserve">
+    <value>이 컴퓨터의 화면에 직접 로그인한 계정에서 OpenRemote를 여세요</value>
+  </data>
+  <data name="help.host_not_manageable.title" xml:space="preserve">
+    <value>접속 허용을 바꿀 수 있는 곳</value>
+  </data>
+  <data name="help.input_permission.step1" xml:space="preserve">
+    <value>그 컴퓨터에서 OpenRemote를 열고 설정으로 가세요</value>
+  </data>
+  <data name="help.input_permission.step2" xml:space="preserve">
+    <value>권한에서 아직 허용하지 않은 항목 옆의 허용을 누르세요</value>
+  </data>
+  <data name="help.input_permission.step3" xml:space="preserve">
+    <value>시스템 설정이 열리면 OpenRemote가 컴퓨터를 조작하도록 허용하세요</value>
+  </data>
+  <data name="help.input_permission.title" xml:space="preserve">
+    <value>조작 허용하기</value>
+  </data>
+  <data name="help.locked.step1" xml:space="preserve">
+    <value>그 컴퓨터 앞에서 잠금을 푸세요</value>
+  </data>
+  <data name="help.locked.step2" xml:space="preserve">
+    <value>연결이 끝날 때마다 잠긴다면 그 컴퓨터의 OpenRemote 설정에서 ‘연결이 끝나면 화면 잠그기’를 끄세요</value>
+  </data>
+  <data name="help.locked.step3" xml:space="preserve">
+    <value>Linux에서는 openremote-system 패키지를 설치하면 로그인 화면도 볼 수 있어요</value>
+  </data>
+  <data name="help.locked.title" xml:space="preserve">
+    <value>잠긴 컴퓨터 보기</value>
+  </data>
+  <data name="help.no_access.step1" xml:space="preserve">
+    <value>내 컴퓨터라면 두 기기가 같은 Tailscale 계정으로 로그인되어 있는지 확인하세요</value>
+  </data>
+  <data name="help.no_access.step2" xml:space="preserve">
+    <value>다른 사람의 컴퓨터라면 주인에게 Tailscale 정책에서 접속을 허용해 달라고 부탁하세요</value>
+  </data>
+  <data name="help.no_access.title" xml:space="preserve">
+    <value>들어갈 권한 얻기</value>
+  </data>
+  <data name="help.other_owner.step1" xml:space="preserve">
+    <value>컴퓨터 주인에게 Tailscale 정책에서 내 접속을 허용해 달라고 부탁하세요</value>
+  </data>
+  <data name="help.other_owner.step2" xml:space="preserve">
+    <value>허용되면 이 목록에서 바로 연결할 수 있어요</value>
+  </data>
+  <data name="help.other_owner.title" xml:space="preserve">
+    <value>다른 사람의 컴퓨터에 들어가기</value>
+  </data>
+  <data name="help.relayed.step1" xml:space="preserve">
+    <value>지금은 Tailscale이 두 기기를 바로 잇지 못해 중계 서버를 거치고 있어요</value>
+  </data>
+  <data name="help.relayed.step2" xml:space="preserve">
+    <value>회사나 공용 네트워크라면 다른 네트워크에서 연결해 보세요</value>
+  </data>
+  <data name="help.relayed.step3" xml:space="preserve">
+    <value>집이라면 공유기에서 UPnP나 NAT-PMP를 켜 보세요</value>
+  </data>
+  <data name="help.relayed.title" xml:space="preserve">
+    <value>중계 없이 연결하기</value>
+  </data>
+  <data name="help.screen_permission.step1" xml:space="preserve">
+    <value>그 컴퓨터에서 OpenRemote를 열고 설정으로 가세요</value>
+  </data>
+  <data name="help.screen_permission.step2" xml:space="preserve">
+    <value>권한에서 화면 항목 옆의 허용을 누르세요</value>
+  </data>
+  <data name="help.screen_permission.step3" xml:space="preserve">
+    <value>시스템 설정이 열리면 OpenRemote를 켜세요</value>
+  </data>
+  <data name="help.screen_permission.title" xml:space="preserve">
+    <value>화면 보내기 허용하기</value>
+  </data>
+  <data name="help.screen_sharing.step1" xml:space="preserve">
+    <value>그 컴퓨터 앞에서 OpenRemote를 열고 설정으로 가세요</value>
+  </data>
+  <data name="help.screen_sharing.step2" xml:space="preserve">
+    <value>화면 공유 동의 옆의 허용을 누르고 보여 줄 화면을 고르세요</value>
+  </data>
+  <data name="help.screen_sharing.title" xml:space="preserve">
+    <value>화면 공유 다시 허용하기</value>
+  </data>
+  <data name="help.tailscale_needs_login.step1" xml:space="preserve">
+    <value>Windows에서는 작업 표시줄의 Tailscale 아이콘을 눌러 로그인하세요</value>
+  </data>
+  <data name="help.tailscale_needs_login.step2" xml:space="preserve">
+    <value>Linux에서는 터미널에 sudo tailscale up을 입력하고 나오는 주소를 여세요</value>
+  </data>
+  <data name="help.tailscale_needs_login.title" xml:space="preserve">
+    <value>Tailscale에 로그인하기</value>
+  </data>
+  <data name="help.tailscale_stopped.step1" xml:space="preserve">
+    <value>Windows에서는 작업 표시줄의 Tailscale 아이콘을 눌러 연결을 켜세요</value>
+  </data>
+  <data name="help.tailscale_stopped.step2" xml:space="preserve">
+    <value>Linux에서는 터미널에 sudo tailscale up을 입력하세요</value>
+  </data>
+  <data name="help.tailscale_stopped.title" xml:space="preserve">
+    <value>Tailscale 켜기</value>
+  </data>
+  <data name="help.update_host.step1" xml:space="preserve">
+    <value>그 컴퓨터에서 github.com/minocorp/openremote/releases를 여세요</value>
+  </data>
+  <data name="help.update_host.step2" xml:space="preserve">
+    <value>새 버전을 받아 설치하세요</value>
+  </data>
+  <data name="help.update_host.title" xml:space="preserve">
+    <value>그 컴퓨터의 OpenRemote 업데이트하기</value>
+  </data>
+  <data name="help.video_format.step1" xml:space="preserve">
+    <value>두 기기의 OpenRemote를 모두 최신 버전으로 업데이트하세요</value>
+  </data>
+  <data name="help.video_format.step2" xml:space="preserve">
+    <value>그래도 안 되면 그 컴퓨터의 그래픽 드라이버를 업데이트하세요</value>
+  </data>
+  <data name="help.video_format.title" xml:space="preserve">
+    <value>영상 형식 맞추기</value>
+  </data>
   <data name="home.add" xml:space="preserve">
     <value>컴퓨터 추가</value>
   </data>
@@ -690,8 +825,23 @@
   <data name="setup_step.input_permission.sentence" xml:space="preserve">
     <value>다른 기기에서 조작하려면 손쉬운 사용을 허용해 주세요</value>
   </data>
+  <data name="setup_step.input_permission.sentence_device_control" xml:space="preserve">
+    <value>다른 기기에서 조작하려면 기기 제어 및 데이터 접근에서 OpenRemote를 켜 주세요</value>
+  </data>
+  <data name="setup_step.input_permission.sentence_override" xml:space="preserve">
+    <value>OpenRemote를 추가하고 ‘시스템 보호 기능 오버라이드’를 누르세요. ‘앱 선택’을 누르면 고른 앱만 조작할 수 있어요</value>
+  </data>
+  <data name="setup_step.input_permission.sentence_override_limited" xml:space="preserve">
+    <value>지금은 고른 앱만 조작할 수 있어요. OpenRemote의 권한을 ‘Mac 전체 및 모든 앱 제어’로 바꿔 주세요</value>
+  </data>
   <data name="setup_step.input_permission.title" xml:space="preserve">
     <value>손쉬운 사용</value>
+  </data>
+  <data name="setup_step.input_permission.title_device_control" xml:space="preserve">
+    <value>기기 제어 및 데이터 접근</value>
+  </data>
+  <data name="setup_step.input_permission.title_override" xml:space="preserve">
+    <value>시스템 및 앱 보호 기능 오버라이드</value>
   </data>
   <data name="setup_step.portal_consent.action" xml:space="preserve">
     <value>허용…</value>
@@ -715,10 +865,10 @@
     <value>허용…</value>
   </data>
   <data name="setup_step.screen_permission.sentence" xml:space="preserve">
-    <value>다른 기기에서 이 화면을 보려면 화면 기록을 허용해 주세요</value>
+    <value>다른 기기에서 이 화면을 보려면 OpenRemote를 켜 주세요. macOS가 한 달에 한 번쯤 다시 물을 수 있어요</value>
   </data>
   <data name="setup_step.screen_permission.title" xml:space="preserve">
-    <value>화면 기록</value>
+    <value>화면 및 시스템 오디오 녹음</value>
   </data>
   <data name="setup_step.service.action" xml:space="preserve">
     <value>다시 시작</value>

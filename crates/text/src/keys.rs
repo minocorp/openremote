@@ -74,6 +74,15 @@ pub(crate) fn setup_step_key(step: ipc::SetupStep) -> &'static str {
     }
 }
 
+pub(crate) fn setup_step_fields(access: ui::InputAccess) -> (&'static str, &'static str) {
+    match access {
+        ui::InputAccess::Unspecified => ("title", "sentence"),
+        ui::InputAccess::DeviceControl => ("title_device_control", "sentence_device_control"),
+        ui::InputAccess::Override => ("title_override", "sentence_override"),
+        ui::InputAccess::OverrideLimited => ("title_override", "sentence_override_limited"),
+    }
+}
+
 pub(crate) fn readiness_key(host: &ipc::HostStatus) -> Option<&'static str> {
     if !host.enabled {
         return None;

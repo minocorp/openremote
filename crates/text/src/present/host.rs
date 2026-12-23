@@ -48,8 +48,9 @@ pub(super) fn busy_of(current: &ipc::CurrentSession) -> wire::Busy {
 
 pub(super) fn setup_item(words: Words, item: &mut ui::SetupItem) {
     let key = keys::setup_step_key(item.step());
-    item.title = words.get(&format!("{key}.title"));
-    item.sentence = words.get(&format!("{key}.sentence"));
+    let (title, sentence) = keys::setup_step_fields(item.input_access());
+    item.title = words.get(&format!("{key}.{title}"));
+    item.sentence = words.get(&format!("{key}.{sentence}"));
     item.button = if item.action.is_some() {
         words.get(&format!("{key}.action"))
     } else {

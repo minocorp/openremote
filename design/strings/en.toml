@@ -363,13 +363,18 @@ done = "Done"
 warning = "What the system will show"
 
 [setup_step.screen_permission]
-title = "Screen Recording"
-sentence = "Allow screen recording so your other devices can see this screen"
+title = "Screen & System Audio Recording"
+sentence = "Turn on OpenRemote so your other devices can see this screen. macOS may ask again about once a month"
 action = "Allow…"
 
 [setup_step.input_permission]
 title = "Accessibility"
 sentence = "Allow Accessibility so your other devices can control this computer"
+title_device_control = "Device Control and Data Access"
+sentence_device_control = "Turn on OpenRemote in Device Control and Data Access so your other devices can control this computer"
+title_override = "System & App Protection Override"
+sentence_override = "Add OpenRemote and click Override System Protections. Choose Apps would limit it to the apps you pick"
+sentence_override_limited = "OpenRemote can control only some apps. Change its access to Control Your Entire Mac and All Apps"
 action = "Allow…"
 
 [setup_step.remote_desktop_permission]
@@ -420,6 +425,79 @@ device_title = "{device} wants to connect · {code}"
 
 [notice.transfer_done]
 title = "Files received: {count}"
+
+[help.tailscale_stopped]
+title = "Turn On Tailscale"
+step1 = "On Windows, click the Tailscale icon in the taskbar and connect"
+step2 = "On Linux, run sudo tailscale up in a terminal"
+
+[help.tailscale_needs_login]
+title = "Sign In to Tailscale"
+step1 = "On Windows, click the Tailscale icon in the taskbar and sign in"
+step2 = "On Linux, run sudo tailscale up in a terminal and open the address it prints"
+
+[help.other_owner]
+title = "Connect to Someone Else’s Computer"
+step1 = "Ask the owner to let you in with their Tailscale policy"
+step2 = "Once they do, you can connect from this list"
+
+[help.no_access]
+title = "Get Access"
+step1 = "If it’s your computer, check that both devices are signed in to the same Tailscale account"
+step2 = "If it’s someone else’s, ask the owner to let you in with their Tailscale policy"
+
+[help.host_disabled]
+title = "Turn On Remote Access"
+step1 = "On that computer, open OpenRemote and go to Settings"
+step2 = "Turn on “Allow other devices to connect to this computer”"
+
+[help.update_host]
+title = "Update OpenRemote on That Computer"
+step1 = "On that computer, open github.com/minocorp/openremote/releases"
+step2 = "Download the latest version and install it"
+
+[help.screen_permission]
+title = "Allow Showing the Screen"
+step1 = "On that computer, open OpenRemote and go to Settings"
+step2 = "Under Permissions, click Allow next to the screen item"
+step3 = "When System Settings opens, turn on OpenRemote"
+
+[help.input_permission]
+title = "Allow Control"
+step1 = "On that computer, open OpenRemote and go to Settings"
+step2 = "Under Permissions, click Allow next to the item that isn’t allowed yet"
+step3 = "When System Settings opens, let OpenRemote control the computer"
+
+[help.locked]
+title = "View a Locked Computer"
+step1 = "Unlock that computer in person"
+step2 = "If it locks after every session, turn off “Lock the screen when a session ends” in its OpenRemote settings"
+step3 = "On Linux, install the openremote-system package to see the sign-in screen too"
+
+[help.screen_sharing]
+title = "Allow Screen Sharing Again"
+step1 = "At that computer, open OpenRemote and go to Settings"
+step2 = "Click Allow next to Screen sharing consent and choose the screen to share"
+
+[help.video_format]
+title = "Find a Shared Video Format"
+step1 = "Update OpenRemote on both devices"
+step2 = "If that doesn’t help, update the graphics driver on that computer"
+
+[help.relayed]
+title = "Connect Without a Relay"
+step1 = "Tailscale couldn’t link the two devices directly, so traffic goes through a relay"
+step2 = "On a work or public network, try another network"
+step3 = "At home, try turning on UPnP or NAT-PMP on your router"
+
+[help.host_not_manageable]
+title = "Where to Change Remote Access"
+step1 = "Open OpenRemote from the account that is signed in at this computer’s own screen"
+
+[help.access_revoked]
+title = "Get Back In"
+step1 = "In OpenRemote settings on that computer, check that this device is among the approved devices"
+step2 = "If it is, ask your administrator whether the Tailscale policy changed"
 
 [common]
 close = "Close"

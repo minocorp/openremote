@@ -66,6 +66,8 @@ enum MacScene {
             Onboarding()
         case .hostMenu:
             HostMenu()
+        case .guide:
+            GuideWindow()
         }
     }
 
@@ -77,6 +79,7 @@ enum MacScene {
         case .onboarding: 520
         case .callout, .files: 340
         case .hostMenu: 300
+        case .guide: 420
         }
     }
 
@@ -84,7 +87,7 @@ enum MacScene {
         switch scene {
         case .home: 600
         case .session: 600
-        case .callout, .files, .settings, .onboarding, .hostMenu: nil
+        case .callout, .files, .settings, .onboarding, .hostMenu, .guide: nil
         }
     }
 }

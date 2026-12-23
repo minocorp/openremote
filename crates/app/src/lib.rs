@@ -18,6 +18,7 @@ mod publish;
 mod remedy;
 mod settings;
 mod setup;
+mod surroundings;
 
 pub use boundary::Core;
 pub use error::{AppError, HostControlError, SurfaceError};
@@ -26,3 +27,4 @@ pub use host_control::InProcessHost;
 pub use host_control::{HostConnection, HostConnector, HostControl, HostFuture, IpcHost};
 pub use openremote_text::{Language, preferred_language, text};
 pub use platform::{ClipboardFactory, Device, Network, Platform, ResolveFuture, SystemNetwork, WallClock};
+pub use surroundings::{Surroundings, Survey};

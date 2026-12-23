@@ -11,6 +11,7 @@ pub use openremote_viewer::{Network, ResolveFuture, SystemNetwork};
 
 use crate::Language;
 use crate::host_control::HostConnector;
+use crate::surroundings::Survey;
 
 pub trait ClipboardFactory: Send + Sync {
     fn open(&self) -> Box<dyn ClipboardBackend>;
@@ -48,6 +49,7 @@ pub struct Platform {
     pub secrets: Arc<dyn SecretStore>,
     pub biometric: Option<Arc<dyn BiometricKey>>,
     pub host: Option<Box<dyn HostConnector>>,
+    pub survey: Option<Arc<Survey>>,
 }
 
 #[derive(Clone)]

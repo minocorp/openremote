@@ -282,6 +282,57 @@ nonisolated enum Openremote_Ui_V1_StageBackdrop: SwiftProtobuf.Enum, Swift.CaseI
 
 }
 
+/// What this macOS calls the permission to control the Mac, and how much of it was given
+nonisolated enum Openremote_Ui_V1_InputAccess: SwiftProtobuf.Enum, Swift.CaseIterable {
+  typealias RawValue = Int
+
+  /// Accessibility, up to macOS 26
+  case unspecified // = 0
+
+  /// Device Control and Data Access, macOS 27.0 to 27.2
+  case deviceControl // = 1
+
+  /// System & App Protection Override, from macOS 27.3
+  case override // = 2
+
+  /// The same, allowed for some apps only
+  case overrideLimited // = 3
+  case UNRECOGNIZED(Int)
+
+  init() {
+    self = .unspecified
+  }
+
+  init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .deviceControl
+    case 2: self = .override
+    case 3: self = .overrideLimited
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .deviceControl: return 1
+    case .override: return 2
+    case .overrideLimited: return 3
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  static let allCases: [Openremote_Ui_V1_InputAccess] = [
+    .unspecified,
+    .deviceControl,
+    .override,
+    .overrideLimited,
+  ]
+
+}
+
 /// Whether another device is connected to this device. An indicator that can't be hidden
 nonisolated enum Openremote_Ui_V1_HostIndicator: SwiftProtobuf.Enum, Swift.CaseIterable {
   typealias RawValue = Int
@@ -525,6 +576,16 @@ nonisolated struct Openremote_Ui_V1_AppState: @unchecked Sendable {
     get {_storage._home}
     set {_uniqueStorage()._home = newValue}
   }
+
+  /// The open help. Empty means none. The shell sends close_guide when the person closes it
+  var guide: Openremote_Ui_V1_Guide {
+    get {_storage._guide ?? Openremote_Ui_V1_Guide()}
+    set {_uniqueStorage()._guide = newValue}
+  }
+  /// Returns true if `guide` has been explicitly set.
+  var hasGuide: Bool {_storage._guide != nil}
+  /// Clears the value of `guide`. Subsequent reads from it will return its default value.
+  mutating func clearGuide() {_uniqueStorage()._guide = nil}
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -2025,6 +2086,9 @@ nonisolated struct Openremote_Ui_V1_SetupItem: Sendable {
   /// Step button name
   var button: String = String()
 
+  /// Wording input for the macOS input step; empty when it reaches the shell
+  var inputAccess: Openremote_Ui_V1_InputAccess = .unspecified
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
@@ -2570,7 +2634,7 @@ nonisolated struct Openremote_Ui_V1_Intent: Sendable {
     set {intent = .copyDiagnostics(newValue)}
   }
 
-  /// String key. The core answers with FromCore.open_url
+  /// String key. The core answers with AppState.guide or FromCore.open_url
   var openHelp: String {
     get {
       if case .openHelp(let v)? = intent {return v}
@@ -2624,6 +2688,14 @@ nonisolated struct Openremote_Ui_V1_Intent: Sendable {
     set {intent = .forgetMachine(newValue)}
   }
 
+  var closeGuide: SwiftProtobuf.Google_Protobuf_Empty {
+    get {
+      if case .closeGuide(let v)? = intent {return v}
+      return SwiftProtobuf.Google_Protobuf_Empty()
+    }
+    set {intent = .closeGuide(newValue)}
+  }
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   nonisolated enum OneOf_Intent: Equatable, Sendable {
@@ -2662,7 +2734,7 @@ nonisolated struct Openremote_Ui_V1_Intent: Sendable {
     case setHostSettings(Openremote_Ipc_V1_HostSettings)
     case retryDiscovery(SwiftProtobuf.Google_Protobuf_Empty)
     case copyDiagnostics(SwiftProtobuf.Google_Protobuf_Empty)
-    /// String key. The core answers with FromCore.open_url
+    /// String key. The core answers with AppState.guide or FromCore.open_url
     case openHelp(String)
     /// Clears an ended session's wording: the card's ending disappears. Does nothing for a session that hasn't ended
     case dismissSession(UInt64)
@@ -2674,6 +2746,7 @@ nonisolated struct Openremote_Ui_V1_Intent: Sendable {
     case addMachineByName(String)
     /// Forgets a remembered computer: name, address, pin, keyboard prefs, thumbnail
     case forgetMachine(String)
+    case closeGuide(SwiftProtobuf.Google_Protobuf_Empty)
 
   }
 
@@ -2970,6 +3043,24 @@ nonisolated struct Openremote_Ui_V1_Input: Sendable {
   init() {}
 }
 
+nonisolated struct Openremote_Ui_V1_Guide: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The open_help key that opened it
+  var key: String = String()
+
+  var title: String = String()
+
+  /// In order. The shell numbers them
+  var steps: [String] = []
+
+  var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  init() {}
+}
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "openremote.ui.v1"
@@ -2992,6 +3083,10 @@ nonisolated extension Openremote_Ui_V1_InputCapture: SwiftProtobuf._ProtoNamePro
 
 nonisolated extension Openremote_Ui_V1_StageBackdrop: SwiftProtobuf._ProtoNameProviding {
   static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0STAGE_BACKDROP_UNSPECIFIED\0\u{1}STAGE_BACKDROP_CLEAR\0\u{1}STAGE_BACKDROP_BLURRED\0\u{1}STAGE_BACKDROP_FADED\0")
+}
+
+nonisolated extension Openremote_Ui_V1_InputAccess: SwiftProtobuf._ProtoNameProviding {
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0INPUT_ACCESS_UNSPECIFIED\0\u{1}INPUT_ACCESS_DEVICE_CONTROL\0\u{1}INPUT_ACCESS_OVERRIDE\0\u{1}INPUT_ACCESS_OVERRIDE_LIMITED\0")
 }
 
 nonisolated extension Openremote_Ui_V1_HostIndicator: SwiftProtobuf._ProtoNameProviding {
@@ -3100,7 +3195,7 @@ nonisolated extension Openremote_Ui_V1_FromCore: SwiftProtobuf.Message, SwiftPro
 
 nonisolated extension Openremote_Ui_V1_AppState: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".AppState"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}tailnet\0\u{1}machines\0\u{3}hidden_machines\0\u{1}sessions\0\u{1}host\0\u{1}settings\0\u{1}problem\0\u{1}setup\0\u{1}pairing\0\u{1}language\0\u{1}hosting\0\u{1}home\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}tailnet\0\u{1}machines\0\u{3}hidden_machines\0\u{1}sessions\0\u{1}host\0\u{1}settings\0\u{1}problem\0\u{1}setup\0\u{1}pairing\0\u{1}language\0\u{1}hosting\0\u{1}home\0\u{1}guide\0")
 
   fileprivate class _StorageClass {
     var _tailnet: Openremote_Ui_V1_TailnetStatus = .unspecified
@@ -3115,6 +3210,7 @@ nonisolated extension Openremote_Ui_V1_AppState: SwiftProtobuf.Message, SwiftPro
     var _language: String = String()
     var _hosting: Openremote_Ui_V1_HostingView? = nil
     var _home: Openremote_Ui_V1_HomeLayout = .unspecified
+    var _guide: Openremote_Ui_V1_Guide? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -3137,6 +3233,7 @@ nonisolated extension Openremote_Ui_V1_AppState: SwiftProtobuf.Message, SwiftPro
       _language = source._language
       _hosting = source._hosting
       _home = source._home
+      _guide = source._guide
     }
   }
 
@@ -3167,6 +3264,7 @@ nonisolated extension Openremote_Ui_V1_AppState: SwiftProtobuf.Message, SwiftPro
         case 10: try { try decoder.decodeSingularStringField(value: &_storage._language) }()
         case 11: try { try decoder.decodeSingularMessageField(value: &_storage._hosting) }()
         case 12: try { try decoder.decodeSingularEnumField(value: &_storage._home) }()
+        case 13: try { try decoder.decodeSingularMessageField(value: &_storage._guide) }()
         default: break
         }
       }
@@ -3215,6 +3313,9 @@ nonisolated extension Openremote_Ui_V1_AppState: SwiftProtobuf.Message, SwiftPro
       if _storage._home != .unspecified {
         try visitor.visitSingularEnumField(value: _storage._home, fieldNumber: 12)
       }
+      try { if let v = _storage._guide {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 13)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -3236,6 +3337,7 @@ nonisolated extension Openremote_Ui_V1_AppState: SwiftProtobuf.Message, SwiftPro
         if _storage._language != rhs_storage._language {return false}
         if _storage._hosting != rhs_storage._hosting {return false}
         if _storage._home != rhs_storage._home {return false}
+        if _storage._guide != rhs_storage._guide {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -5632,7 +5734,7 @@ nonisolated extension Openremote_Ui_V1_Pairing: SwiftProtobuf.Message, SwiftProt
 
 nonisolated extension Openremote_Ui_V1_SetupItem: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".SetupItem"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}step\0\u{1}done\0\u{1}warning\0\u{1}action\0\u{1}title\0\u{1}sentence\0\u{1}button\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}step\0\u{1}done\0\u{1}warning\0\u{1}action\0\u{1}title\0\u{1}sentence\0\u{1}button\0\u{3}input_access\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -5647,6 +5749,7 @@ nonisolated extension Openremote_Ui_V1_SetupItem: SwiftProtobuf.Message, SwiftPr
       case 5: try { try decoder.decodeSingularStringField(value: &self.title) }()
       case 6: try { try decoder.decodeSingularStringField(value: &self.sentence) }()
       case 7: try { try decoder.decodeSingularStringField(value: &self.button) }()
+      case 8: try { try decoder.decodeSingularEnumField(value: &self.inputAccess) }()
       default: break
       }
     }
@@ -5678,6 +5781,9 @@ nonisolated extension Openremote_Ui_V1_SetupItem: SwiftProtobuf.Message, SwiftPr
     if !self.button.isEmpty {
       try visitor.visitSingularStringField(value: self.button, fieldNumber: 7)
     }
+    if self.inputAccess != .unspecified {
+      try visitor.visitSingularEnumField(value: self.inputAccess, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -5689,6 +5795,7 @@ nonisolated extension Openremote_Ui_V1_SetupItem: SwiftProtobuf.Message, SwiftPr
     if lhs.title != rhs.title {return false}
     if lhs.sentence != rhs.sentence {return false}
     if lhs.button != rhs.button {return false}
+    if lhs.inputAccess != rhs.inputAccess {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -6236,7 +6343,7 @@ nonisolated extension Openremote_Ui_V1_SurfacePoint: SwiftProtobuf.Message, Swif
 
 nonisolated extension Openremote_Ui_V1_Intent: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".Intent"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}visibility\0\u{3}focus_machine\0\u{1}connect\0\u{3}connect_view_only\0\u{3}cancel_connect\0\u{3}take_over\0\u{1}disconnect\0\u{3}switch_display\0\u{3}set_follow_window\0\u{3}set_separate_display\0\u{3}set_full_keyboard\0\u{3}set_keyboard_prefs\0\u{3}send_ctrl_alt_del\0\u{3}send_files\0\u{3}receive_files\0\u{3}paste_to_remote\0\u{3}copy_grant\0\u{3}forget_host_key\0\u{3}notify_when_online\0\u{3}set_host_enabled\0\u{3}run_setup_step\0\u{3}mark_setup_step_done\0\u{3}decide_approval\0\u{3}remove_approved_device\0\u{3}end_remote_session\0\u{3}set_settings\0\u{3}set_host_settings\0\u{3}retry_discovery\0\u{3}copy_diagnostics\0\u{3}open_help\0\u{3}dismiss_session\0\u{3}answer_host_question\0\u{1}pair\0\u{3}add_machine_by_name\0\u{3}forget_machine\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}visibility\0\u{3}focus_machine\0\u{1}connect\0\u{3}connect_view_only\0\u{3}cancel_connect\0\u{3}take_over\0\u{1}disconnect\0\u{3}switch_display\0\u{3}set_follow_window\0\u{3}set_separate_display\0\u{3}set_full_keyboard\0\u{3}set_keyboard_prefs\0\u{3}send_ctrl_alt_del\0\u{3}send_files\0\u{3}receive_files\0\u{3}paste_to_remote\0\u{3}copy_grant\0\u{3}forget_host_key\0\u{3}notify_when_online\0\u{3}set_host_enabled\0\u{3}run_setup_step\0\u{3}mark_setup_step_done\0\u{3}decide_approval\0\u{3}remove_approved_device\0\u{3}end_remote_session\0\u{3}set_settings\0\u{3}set_host_settings\0\u{3}retry_discovery\0\u{3}copy_diagnostics\0\u{3}open_help\0\u{3}dismiss_session\0\u{3}answer_host_question\0\u{1}pair\0\u{3}add_machine_by_name\0\u{3}forget_machine\0\u{4}\u{3}close_guide\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -6599,6 +6706,19 @@ nonisolated extension Openremote_Ui_V1_Intent: SwiftProtobuf.Message, SwiftProto
           self.intent = .forgetMachine(v)
         }
       }()
+      case 38: try {
+        var v: SwiftProtobuf.Google_Protobuf_Empty?
+        var hadOneofValue = false
+        if let current = self.intent {
+          hadOneofValue = true
+          if case .closeGuide(let m) = current {v = m; self.intent = nil}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.intent = .closeGuide(v)
+        }
+      }()
       default: break
       }
     }
@@ -6749,6 +6869,10 @@ nonisolated extension Openremote_Ui_V1_Intent: SwiftProtobuf.Message, SwiftProto
     case .forgetMachine?: try {
       guard case .forgetMachine(let v)? = self.intent else { preconditionFailure() }
       try visitor.visitSingularStringField(value: v, fieldNumber: 35)
+    }()
+    case .closeGuide?: try {
+      guard case .closeGuide(let v)? = self.intent else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 38)
     }()
     case nil: break
     }
@@ -7344,6 +7468,46 @@ nonisolated extension Openremote_Ui_V1_Input.Scroll: SwiftProtobuf.Message, Swif
     if lhs.unit != rhs.unit {return false}
     if lhs.phase != rhs.phase {return false}
     if lhs._at != rhs._at {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Openremote_Ui_V1_Guide: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  static let protoMessageName: String = _protobuf_package + ".Guide"
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}key\0\u{1}title\0\u{1}steps\0")
+
+  mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.key) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.title) }()
+      case 3: try { try decoder.decodeRepeatedStringField(value: &self.steps) }()
+      default: break
+      }
+    }
+  }
+
+  func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.key.isEmpty {
+      try visitor.visitSingularStringField(value: self.key, fieldNumber: 1)
+    }
+    if !self.title.isEmpty {
+      try visitor.visitSingularStringField(value: self.title, fieldNumber: 2)
+    }
+    if !self.steps.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.steps, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  static func ==(lhs: Openremote_Ui_V1_Guide, rhs: Openremote_Ui_V1_Guide) -> Bool {
+    if lhs.key != rhs.key {return false}
+    if lhs.title != rhs.title {return false}
+    if lhs.steps != rhs.steps {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

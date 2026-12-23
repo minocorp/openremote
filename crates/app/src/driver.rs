@@ -28,6 +28,7 @@ use crate::host_control::{HostConnection, HostConnector, HostControl};
 use crate::platform::{ClipboardFactory, WallClock};
 use crate::publish::Publisher;
 use crate::settings::ViewerSettings;
+use crate::surroundings::Survey;
 
 const LOG_CAPACITY: usize = 512;
 
@@ -77,6 +78,7 @@ pub(crate) struct Deps {
     pub(crate) clipboard: Option<Arc<dyn ClipboardFactory>>,
     pub(crate) audio: Option<Arc<dyn AudioOutputFactory>>,
     pub(crate) biometric: Option<Arc<dyn BiometricKey>>,
+    pub(crate) survey: Option<Arc<Survey>>,
 }
 
 pub(crate) struct Driver {
@@ -181,6 +183,7 @@ impl Driver {
     fn execute(&mut self, action: Action) {
         match action {
             Action::Emit(state) => self.publisher.show(*state),
+            Action::Survey => self.survey(),
             Action::Reword => self.publisher.reword(),
             Action::Notify(notice) => self.send(ui::from_core::Message::Notice(*notice)),
             Action::OpenUrl(url) => self.send(ui::from_core::Message::OpenUrl(url)),
@@ -232,6 +235,16 @@ impl Driver {
             Action::DeleteThumbnails(nodes) => self.delete_thumbnails(&nodes),
             Action::CopyDiagnostics(report) => self.copy_diagnostics(&report),
         }
+    }
+
+    fn survey(&self) {
+        let Some(survey) = self.deps.survey.clone() else {
+            return;
+        };
+        let events = self.events.clone();
+        tokio::task::spawn_blocking(move || {
+            let _ = events.send(Event::Surveyed(survey()));
+        });
     }
 
     fn refresh_tailnet(&mut self) {

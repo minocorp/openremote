@@ -15,7 +15,8 @@ const STRINGS: [(Language, &str); 2] = [
     (Language::En, include_str!("../../../../design/strings/en.toml")),
     (Language::Ko, include_str!("../../../../design/strings/ko.toml")),
 ];
-const PASS_KEYS: [&str; 31] = [
+const PASS_KEYS: [&str; 32] = [
+    "help.",
     "problem.",
     "end.",
     "phase.",
@@ -1931,8 +1932,13 @@ fn every_host() -> Vec<ipc::HostStatus> {
 
 fn every_state() -> Vec<ui::AppState> {
     let steps = (1..=7)
-        .map(|step| ui::SetupItem {
+        .flat_map(|step| (0..=3).map(move |input_access| (step, input_access)))
+        .filter(|&(step, input_access)| {
+            input_access == 0 || step == i32::from(ipc::SetupStep::InputPermission)
+        })
+        .map(|(step, input_access)| ui::SetupItem {
             step,
+            input_access,
             action: Some(ui::Intent::default()),
             ..ui::SetupItem::default()
         })
@@ -1977,8 +1983,32 @@ fn every_state() -> Vec<ui::AppState> {
         }),
         ..ui::AppState::default()
     });
+    states.extend(GUIDES.map(|key| ui::AppState {
+        guide: Some(ui::Guide {
+            key: key.to_owned(),
+            ..ui::Guide::default()
+        }),
+        ..ui::AppState::default()
+    }));
     states
 }
+
+const GUIDES: [&str; 14] = [
+    "problem.tailscale_stopped",
+    "problem.tailscale_needs_login",
+    "problem.not_allowed.other_owner",
+    "problem.not_allowed.unknown",
+    "problem.host_disabled",
+    "problem.update_required.host",
+    "problem.permission_missing.screen",
+    "problem.permission_missing.input",
+    "problem.locked_unviewable",
+    "problem.host_needs_consent",
+    "problem.no_usable_codec",
+    "problem.relayed",
+    "problem.host_not_manageable",
+    "end.access_revoked",
+];
 
 fn every_notice() -> Vec<ui::Notice> {
     let approval = |request| ui::Notice {

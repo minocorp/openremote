@@ -172,6 +172,7 @@ fn viewer_platform(loopback: &Arc<Loopback>, clock: &Clock, root: &Path) -> Resu
         secrets: Arc::new(MemorySecretStore::default()),
         biometric: None,
         host: None,
+        survey: None,
     })
 }
 

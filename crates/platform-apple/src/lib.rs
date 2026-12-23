@@ -98,6 +98,6 @@ pub use probe::codec_caps;
 pub use speaker::EngineAudioOutputFactory;
 pub use system::monotonic_us;
 #[cfg(target_os = "macos")]
-pub use system_settings::{SettingsPane, open_settings};
+pub use system_settings::{SettingsPane, open_settings, os_version};
 #[cfg(target_os = "macos")]
-pub use tailscale::TailscaleConnector;
+pub use tailscale::{TailscaleConnector, tailscale_app_url};

@@ -79,6 +79,7 @@ impl Core {
             paths: platform.paths.clone(),
             local_api: platform.local_api.is_some(),
             host: platform.host.is_some(),
+            surveys: platform.survey.is_some(),
         };
         let entered = runtime.enter();
         let viewer = viewer(&*platform.network, &*platform.secrets, &info, &platform.clock);
@@ -100,6 +101,7 @@ impl Core {
             clipboard: platform.clipboard,
             audio: platform.audio,
             biometric: platform.biometric,
+            survey: platform.survey,
         };
         let _ = events.send(Event::Start { failure });
         let driver = Driver::new(

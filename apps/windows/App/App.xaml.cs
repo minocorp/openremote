@@ -7,6 +7,7 @@ using OpenRemote.App.Views;
 using OpenRemote.Core;
 using OpenRemote.Core.Native;
 using Openremote.Ui.V1;
+using Windows.Graphics;
 using Windows.System;
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
 
@@ -25,11 +26,13 @@ public partial class App : Application
     private MainWindow? home;
     private HostWindow? settings;
     private HostWindow? setup;
+    private HostWindow? guide;
     private Tray? tray;
     private Notifications? notifications;
     private Window? active;
     private (bool Active, bool Home)? reported;
     private bool asked;
+    private string? shownGuide;
 
     public App(AppInstance instance, string[] arguments)
     {
@@ -89,6 +92,7 @@ public partial class App : Application
         home?.Render();
         settings?.Render();
         setup?.Render();
+        RenderGuide(store, core);
         tray?.Render();
         if (store.State.Setup?.AskHosting == true && !asked)
         {
@@ -132,6 +136,31 @@ public partial class App : Application
         }
         setup ??= Hosted(new SetupPage(store, core), labels => labels.Label("onboarding.title"), () => setup = null);
         setup.Activate();
+    }
+
+    private void RenderGuide(CoreStore store, ICoreChannel core)
+    {
+        if (store.State.Guide is not { } wanted)
+        {
+            shownGuide = null;
+            guide?.Close();
+            return;
+        }
+        if (shownGuide != wanted.Key)
+        {
+            shownGuide = wanted.Key;
+            guide ??= OpenGuide(store, core);
+            guide.Activate();
+        }
+        guide?.Render();
+    }
+
+    private HostWindow OpenGuide(CoreStore store, ICoreChannel core)
+    {
+        var window = Hosted(new GuidePage(store), _ => "OpenRemote", () => guide = null);
+        window.Closed += (_, _) => core.Send(new Intent { CloseGuide = new() });
+        window.AppWindow.Resize(new SizeInt32(520, 480));
+        return window;
     }
 
     private HostWindow Hosted(Page page, Func<Labels, string> title, Action closed)

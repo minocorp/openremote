@@ -1,0 +1,93 @@
+{
+  "tailnet": "TAILNET_STATUS_READY",
+  "machines": [
+    {
+      "id": "nMacMiniCNTRL",
+      "name": "Mac mini",
+      "thumbnailPath": "../../thumbnails/code.png",
+      "thumbnailVersion": "1",
+      "primaryAction": {
+        "connect": "nMacMiniCNTRL"
+      },
+      "card": {
+        "status": "Direct · 4 ms",
+        "label": "Mac mini, macOS, Direct · 4 ms",
+        "tooltip": "Mac mini · Direct · 4 ms"
+      },
+      "menu": {
+        "viewOnly": {
+          "connectViewOnly": "nMacMiniCNTRL"
+        },
+        "forgetHostKey": {
+          "forgetHostKey": "nMacMiniCNTRL"
+        }
+      }
+    }
+  ],
+  "host": {
+    "enabled": true,
+    "backend": "BACKEND_MACOS",
+    "settings": {
+      "requireBiometric": true
+    },
+    "approvedDevices": [
+      {
+        "keySha256": "YXBwcm92ZWQtaXBob25lLWtleS1zaGEyNTYtMDAwMDA=",
+        "deviceName": "iPhone 16 Pro",
+        "userName": "지은",
+        "approvedUnixS": "1795008000"
+      },
+      {
+        "keySha256": "YXBwcm92ZWQtbWFjYm9vay1rZXktc2hhMjU2LTAwMDA=",
+        "deviceName": "MacBook Air",
+        "userName": "민수",
+        "approvedUnixS": "1797340800"
+      }
+    ],
+    "pairingUrl": "openremote://pair?n=Mac%20Studio&id=nMacStudioCNTRL&a=100.64.0.1&k=q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA"
+  },
+  "settings": {
+    "saveLastScreen": true,
+    "checkForUpdates": true
+  },
+  "setup": {
+    "steps": [
+      {
+        "step": "SETUP_STEP_SCREEN_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
+        },
+        "title": "Screen & System Audio Recording",
+        "sentence": "Turn on OpenRemote so your other devices can see this screen. macOS may ask again about once a month",
+        "button": "Allow…"
+      },
+      {
+        "step": "SETUP_STEP_INPUT_PERMISSION",
+        "done": true,
+        "action": {
+          "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
+        },
+        "title": "System & App Protection Override",
+        "sentence": "Add OpenRemote and click Override System Protections. Choose Apps would limit it to the apps you pick",
+        "button": "Allow…"
+      }
+    ]
+  },
+  "language": "en",
+  "hosting": {
+    "readiness": "Ready",
+    "activity": "No devices connected",
+    "indicator": "HOST_INDICATOR_IDLE"
+  },
+  "home": "HOME_LAYOUT_GRID",
+  "guide": {
+    "key": "problem.locked_unviewable",
+    "title": "View a Locked Computer",
+    "steps": [
+      "Unlock that computer in person",
+      "If it locks after every session, turn off “Lock the screen when a session ends” in its OpenRemote settings",
+      "On Linux, install the openremote-system package to see the sign-in screen too"
+    ]
+  }
+}

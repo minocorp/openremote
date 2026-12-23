@@ -80,8 +80,8 @@
         "action": {
           "runSetupStep": "SETUP_STEP_SCREEN_PERMISSION"
         },
-        "title": "Screen Recording",
-        "sentence": "Allow screen recording so your other devices can see this screen",
+        "title": "Screen & System Audio Recording",
+        "sentence": "Turn on OpenRemote so your other devices can see this screen. macOS may ask again about once a month",
         "button": "Allow…"
       },
       {
@@ -90,19 +90,9 @@
         "action": {
           "runSetupStep": "SETUP_STEP_INPUT_PERMISSION"
         },
-        "title": "Accessibility",
-        "sentence": "Allow Accessibility so your other devices can control this computer",
+        "title": "System & App Protection Override",
+        "sentence": "Add OpenRemote and click Override System Protections. Choose Apps would limit it to the apps you pick",
         "button": "Allow…"
-      },
-      {
-        "step": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION",
-        "done": true,
-        "action": {
-          "markSetupStepDone": "SETUP_STEP_REMOTE_DESKTOP_PERMISSION"
-        },
-        "title": "Remote Desktop",
-        "sentence": "To connect when nobody is here, turn on Remote Desktop in System Settings",
-        "button": "Done It"
       }
     ]
   },

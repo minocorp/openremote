@@ -1,3 +1,4 @@
+mod app;
 mod proof;
 
 use std::{
@@ -8,6 +9,8 @@ use std::{
 
 use openremote_tailnet::{ConnectFuture, LocalApiConnection, LocalApiConnector};
 use tokio::net::{TcpStream, UnixStream};
+
+pub use app::tailscale_app_url;
 
 const STANDALONE: &str = "/Library/Tailscale";
 const OPEN_SOURCE_SOCKET: &str = "/var/run/tailscaled.socket";

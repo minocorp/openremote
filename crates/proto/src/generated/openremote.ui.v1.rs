@@ -44,6 +44,8 @@ pub struct AppState {
     pub hosting: ::core::option::Option<HostingView>,
     #[prost(enumeration = "HomeLayout", tag = "12")]
     pub home: i32,
+    #[prost(message, optional, tag = "13")]
+    pub guide: ::core::option::Option<Guide>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Machine {
@@ -541,6 +543,8 @@ pub struct SetupItem {
     pub sentence: ::prost::alloc::string::String,
     #[prost(string, tag = "7")]
     pub button: ::prost::alloc::string::String,
+    #[prost(enumeration = "InputAccess", tag = "8")]
+    pub input_access: i32,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct HostingView {
@@ -662,7 +666,7 @@ pub struct SurfacePoint {
 pub struct Intent {
     #[prost(
         oneof = "intent::Intent",
-        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35"
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 38"
     )]
     pub intent: ::core::option::Option<intent::Intent>,
 }
@@ -740,6 +744,8 @@ pub mod intent {
         AddMachineByName(::prost::alloc::string::String),
         #[prost(string, tag = "35")]
         ForgetMachine(::prost::alloc::string::String),
+        #[prost(message, tag = "38")]
+        CloseGuide(()),
     }
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -858,6 +864,15 @@ pub mod input {
         #[prost(message, tag = "6")]
         ReleaseAll(()),
     }
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Guide {
+    #[prost(string, tag = "1")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "3")]
+    pub steps: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -1021,6 +1036,38 @@ impl StageBackdrop {
             "STAGE_BACKDROP_CLEAR" => Some(Self::Clear),
             "STAGE_BACKDROP_BLURRED" => Some(Self::Blurred),
             "STAGE_BACKDROP_FADED" => Some(Self::Faded),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum InputAccess {
+    Unspecified = 0,
+    DeviceControl = 1,
+    Override = 2,
+    OverrideLimited = 3,
+}
+impl InputAccess {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INPUT_ACCESS_UNSPECIFIED",
+            Self::DeviceControl => "INPUT_ACCESS_DEVICE_CONTROL",
+            Self::Override => "INPUT_ACCESS_OVERRIDE",
+            Self::OverrideLimited => "INPUT_ACCESS_OVERRIDE_LIMITED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INPUT_ACCESS_UNSPECIFIED" => Some(Self::Unspecified),
+            "INPUT_ACCESS_DEVICE_CONTROL" => Some(Self::DeviceControl),
+            "INPUT_ACCESS_OVERRIDE" => Some(Self::Override),
+            "INPUT_ACCESS_OVERRIDE_LIMITED" => Some(Self::OverrideLimited),
             _ => None,
         }
     }

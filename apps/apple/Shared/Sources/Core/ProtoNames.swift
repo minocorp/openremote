@@ -31,6 +31,7 @@ typealias EndCause = Openremote_Ui_V1_EndCause
 typealias Remedy = Openremote_Ui_V1_Remedy
 typealias HostKeyDetails = Openremote_Ui_V1_HostKeyDetails
 typealias SetupItem = Openremote_Ui_V1_SetupItem
+typealias Guide = Openremote_Ui_V1_Guide
 typealias Pairing = Openremote_Ui_V1_Pairing
 typealias HomeLayout = Openremote_Ui_V1_HomeLayout
 typealias HostIndicator = Openremote_Ui_V1_HostIndicator

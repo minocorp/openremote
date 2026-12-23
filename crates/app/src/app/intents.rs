@@ -9,7 +9,7 @@ use super::directory::Via;
 use super::node::Reach;
 use super::slot::Slot;
 use super::{Action, App, Focus, notify};
-use crate::help;
+use crate::help::{self, Help};
 use crate::remedy;
 use crate::settings::ViewerSettings;
 
@@ -82,10 +82,14 @@ impl App {
             Intent::RetryDiscovery(()) => self.retry_discovery(out),
             Intent::CopyDiagnostics(()) => out.push(Action::CopyDiagnostics(Box::new(self.report()))),
             Intent::OpenHelp(key) => {
-                if let Some(url) = help::url(self.env.language, &key) {
-                    out.push(Action::OpenUrl(url));
+                let app = self.surroundings.tailscale_app_url.as_deref();
+                match help::find(&key, app) {
+                    Some(Help::Url(url)) => out.push(Action::OpenUrl(url)),
+                    Some(Help::Guide(key)) => self.guide = Some(key),
+                    None => {}
                 }
             }
+            Intent::CloseGuide(()) => self.guide = None,
             Intent::DismissSession(id) => self.dismiss(id),
             Intent::AnswerHostQuestion(enable) => self.answer_host_question(enable, out),
             Intent::Pair(link) => self.pair(link, out),
@@ -108,6 +112,7 @@ impl App {
         }
         if next.app_active && !previous.app_active {
             self.auto_preconnect = true;
+            self.survey(out);
             self.refresh_tailnet(out);
             self.host_request(app_message::Msg::Subscribe(ipc::Subscribe {}), out);
         }

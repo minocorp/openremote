@@ -24,6 +24,11 @@ pub(super) fn clear(state: &mut ui::AppState) {
             clear_problem(problem);
         }
     }
+    if let Some(setup) = &mut state.setup {
+        for item in &mut setup.steps {
+            item.set_input_access(ui::InputAccess::Unspecified);
+        }
+    }
     if let Some(host) = &mut state.host {
         clear_host(host);
     }

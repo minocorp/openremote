@@ -141,6 +141,141 @@
   <data name="file_refusal.unavailable.title" xml:space="preserve">
     <value>{name} doesn’t accept files</value>
   </data>
+  <data name="help.access_revoked.step1" xml:space="preserve">
+    <value>In OpenRemote settings on that computer, check that this device is among the approved devices</value>
+  </data>
+  <data name="help.access_revoked.step2" xml:space="preserve">
+    <value>If it is, ask your administrator whether the Tailscale policy changed</value>
+  </data>
+  <data name="help.access_revoked.title" xml:space="preserve">
+    <value>Get Back In</value>
+  </data>
+  <data name="help.host_disabled.step1" xml:space="preserve">
+    <value>On that computer, open OpenRemote and go to Settings</value>
+  </data>
+  <data name="help.host_disabled.step2" xml:space="preserve">
+    <value>Turn on “Allow other devices to connect to this computer”</value>
+  </data>
+  <data name="help.host_disabled.title" xml:space="preserve">
+    <value>Turn On Remote Access</value>
+  </data>
+  <data name="help.host_not_manageable.step1" xml:space="preserve">
+    <value>Open OpenRemote from the account that is signed in at this computer’s own screen</value>
+  </data>
+  <data name="help.host_not_manageable.title" xml:space="preserve">
+    <value>Where to Change Remote Access</value>
+  </data>
+  <data name="help.input_permission.step1" xml:space="preserve">
+    <value>On that computer, open OpenRemote and go to Settings</value>
+  </data>
+  <data name="help.input_permission.step2" xml:space="preserve">
+    <value>Under Permissions, click Allow next to the item that isn’t allowed yet</value>
+  </data>
+  <data name="help.input_permission.step3" xml:space="preserve">
+    <value>When System Settings opens, let OpenRemote control the computer</value>
+  </data>
+  <data name="help.input_permission.title" xml:space="preserve">
+    <value>Allow Control</value>
+  </data>
+  <data name="help.locked.step1" xml:space="preserve">
+    <value>Unlock that computer in person</value>
+  </data>
+  <data name="help.locked.step2" xml:space="preserve">
+    <value>If it locks after every session, turn off “Lock the screen when a session ends” in its OpenRemote settings</value>
+  </data>
+  <data name="help.locked.step3" xml:space="preserve">
+    <value>On Linux, install the openremote-system package to see the sign-in screen too</value>
+  </data>
+  <data name="help.locked.title" xml:space="preserve">
+    <value>View a Locked Computer</value>
+  </data>
+  <data name="help.no_access.step1" xml:space="preserve">
+    <value>If it’s your computer, check that both devices are signed in to the same Tailscale account</value>
+  </data>
+  <data name="help.no_access.step2" xml:space="preserve">
+    <value>If it’s someone else’s, ask the owner to let you in with their Tailscale policy</value>
+  </data>
+  <data name="help.no_access.title" xml:space="preserve">
+    <value>Get Access</value>
+  </data>
+  <data name="help.other_owner.step1" xml:space="preserve">
+    <value>Ask the owner to let you in with their Tailscale policy</value>
+  </data>
+  <data name="help.other_owner.step2" xml:space="preserve">
+    <value>Once they do, you can connect from this list</value>
+  </data>
+  <data name="help.other_owner.title" xml:space="preserve">
+    <value>Connect to Someone Else’s Computer</value>
+  </data>
+  <data name="help.relayed.step1" xml:space="preserve">
+    <value>Tailscale couldn’t link the two devices directly, so traffic goes through a relay</value>
+  </data>
+  <data name="help.relayed.step2" xml:space="preserve">
+    <value>On a work or public network, try another network</value>
+  </data>
+  <data name="help.relayed.step3" xml:space="preserve">
+    <value>At home, try turning on UPnP or NAT-PMP on your router</value>
+  </data>
+  <data name="help.relayed.title" xml:space="preserve">
+    <value>Connect Without a Relay</value>
+  </data>
+  <data name="help.screen_permission.step1" xml:space="preserve">
+    <value>On that computer, open OpenRemote and go to Settings</value>
+  </data>
+  <data name="help.screen_permission.step2" xml:space="preserve">
+    <value>Under Permissions, click Allow next to the screen item</value>
+  </data>
+  <data name="help.screen_permission.step3" xml:space="preserve">
+    <value>When System Settings opens, turn on OpenRemote</value>
+  </data>
+  <data name="help.screen_permission.title" xml:space="preserve">
+    <value>Allow Showing the Screen</value>
+  </data>
+  <data name="help.screen_sharing.step1" xml:space="preserve">
+    <value>At that computer, open OpenRemote and go to Settings</value>
+  </data>
+  <data name="help.screen_sharing.step2" xml:space="preserve">
+    <value>Click Allow next to Screen sharing consent and choose the screen to share</value>
+  </data>
+  <data name="help.screen_sharing.title" xml:space="preserve">
+    <value>Allow Screen Sharing Again</value>
+  </data>
+  <data name="help.tailscale_needs_login.step1" xml:space="preserve">
+    <value>On Windows, click the Tailscale icon in the taskbar and sign in</value>
+  </data>
+  <data name="help.tailscale_needs_login.step2" xml:space="preserve">
+    <value>On Linux, run sudo tailscale up in a terminal and open the address it prints</value>
+  </data>
+  <data name="help.tailscale_needs_login.title" xml:space="preserve">
+    <value>Sign In to Tailscale</value>
+  </data>
+  <data name="help.tailscale_stopped.step1" xml:space="preserve">
+    <value>On Windows, click the Tailscale icon in the taskbar and connect</value>
+  </data>
+  <data name="help.tailscale_stopped.step2" xml:space="preserve">
+    <value>On Linux, run sudo tailscale up in a terminal</value>
+  </data>
+  <data name="help.tailscale_stopped.title" xml:space="preserve">
+    <value>Turn On Tailscale</value>
+  </data>
+  <data name="help.update_host.step1" xml:space="preserve">
+    <value>On that computer, open github.com/minocorp/openremote/releases</value>
+  </data>
+  <data name="help.update_host.step2" xml:space="preserve">
+    <value>Download the latest version and install it</value>
+  </data>
+  <data name="help.update_host.title" xml:space="preserve">
+    <value>Update OpenRemote on That Computer</value>
+  </data>
+  <data name="help.video_format.step1" xml:space="preserve">
+    <value>Update OpenRemote on both devices</value>
+  </data>
+  <data name="help.video_format.step2" xml:space="preserve">
+    <value>If that doesn’t help, update the graphics driver on that computer</value>
+  </data>
+  <data name="help.video_format.title" xml:space="preserve">
+    <value>Find a Shared Video Format</value>
+  </data>
   <data name="home.add" xml:space="preserve">
     <value>Add Computer</value>
   </data>
@@ -690,8 +825,23 @@
   <data name="setup_step.input_permission.sentence" xml:space="preserve">
     <value>Allow Accessibility so your other devices can control this computer</value>
   </data>
+  <data name="setup_step.input_permission.sentence_device_control" xml:space="preserve">
+    <value>Turn on OpenRemote in Device Control and Data Access so your other devices can control this computer</value>
+  </data>
+  <data name="setup_step.input_permission.sentence_override" xml:space="preserve">
+    <value>Add OpenRemote and click Override System Protections. Choose Apps would limit it to the apps you pick</value>
+  </data>
+  <data name="setup_step.input_permission.sentence_override_limited" xml:space="preserve">
+    <value>OpenRemote can control only some apps. Change its access to Control Your Entire Mac and All Apps</value>
+  </data>
   <data name="setup_step.input_permission.title" xml:space="preserve">
     <value>Accessibility</value>
+  </data>
+  <data name="setup_step.input_permission.title_device_control" xml:space="preserve">
+    <value>Device Control and Data Access</value>
+  </data>
+  <data name="setup_step.input_permission.title_override" xml:space="preserve">
+    <value>System &amp; App Protection Override</value>
   </data>
   <data name="setup_step.portal_consent.action" xml:space="preserve">
     <value>Allow…</value>
@@ -715,10 +865,10 @@
     <value>Allow…</value>
   </data>
   <data name="setup_step.screen_permission.sentence" xml:space="preserve">
-    <value>Allow screen recording so your other devices can see this screen</value>
+    <value>Turn on OpenRemote so your other devices can see this screen. macOS may ask again about once a month</value>
   </data>
   <data name="setup_step.screen_permission.title" xml:space="preserve">
-    <value>Screen Recording</value>
+    <value>Screen &amp; System Audio Recording</value>
   </data>
   <data name="setup_step.service.action" xml:space="preserve">
     <value>Restart</value>

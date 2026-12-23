@@ -25,7 +25,7 @@ enum Status {
 impl App {
     pub(super) fn snapshot(&self) -> ui::AppState {
         ui::AppState {
-            tailnet: self.tailnet_status.into(),
+            tailnet: self.tailnet().0.into(),
             machines: self.cards(),
             hidden_machines: self.hidden(),
             sessions: self.sessions(),
@@ -35,12 +35,19 @@ impl App {
                 .screen_problem()
                 .map(|kind| remedy::problem(kind, &Subject::SCREEN)),
             setup: self.host.as_ref().map(|host| {
-                setup(host, self.settings.host_question_answered, |step| {
-                    self.settings.marked(step)
-                })
+                setup(
+                    host,
+                    self.settings.host_question_answered,
+                    self.surroundings.input_access(),
+                    |step| self.settings.marked(step),
+                )
             }),
             pairing: (!self.env.local_api).then(|| self.pairing_view()),
             language: self.env.language.code().to_owned(),
+            guide: self.guide.clone().map(|key| ui::Guide {
+                key,
+                ..ui::Guide::default()
+            }),
             ..ui::AppState::default()
         }
     }

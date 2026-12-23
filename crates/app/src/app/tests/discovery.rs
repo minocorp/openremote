@@ -1,5 +1,6 @@
-use std::time::Duration;
+use std::{io, time::Duration};
 
+use crate::surroundings::Surroundings;
 use openremote_tailnet::{Route, TailnetError};
 use openremote_viewer::{ProbeOutcome, Problem, WatchUpdate};
 
@@ -218,6 +219,41 @@ fn a_tailnet_error_covers_the_screen_and_is_retried_after_five_seconds() {
     tailnet(&mut run, Vec::new());
     assert_eq!(state(&run).problem, None);
     assert_eq!(state(&run).tailnet, i32::from(ui::TailnetStatus::Ready));
+}
+
+#[test]
+fn a_tailscale_that_cannot_be_found_is_off_when_its_app_is_installed_and_missing_otherwise() {
+    let unreachable = || {
+        let error = io::Error::from(io::ErrorKind::NotFound);
+        Event::Tailnet(Box::new(Err(TailnetError::Unreachable(error))))
+    };
+    let installed = || {
+        Event::Surveyed(Surroundings {
+            tailscale_app_url: Some("file:///Applications/Tailscale.app/".to_owned()),
+            ..Surroundings::default()
+        })
+    };
+    let off = (
+        i32::from(ui::TailnetStatus::Stopped),
+        Some(ui::problem::Problem::TailscaleStopped(())),
+    );
+    let missing = (
+        i32::from(ui::TailnetStatus::NotInstalled),
+        Some(ui::problem::Problem::TailscaleNotInstalled(())),
+    );
+    let cases = [
+        (vec![unreachable()], missing),
+        (vec![unreachable(), installed()], off.clone()),
+        (vec![installed(), unreachable()], off),
+    ];
+    for (events, expected) in cases {
+        let mut run = viewer(Stored::default());
+        for event in events {
+            run.feed(event);
+        }
+        let shown = state(&run);
+        assert_eq!((shown.tailnet, problem_of(shown.problem.as_ref())), expected);
+    }
 }
 
 #[test]

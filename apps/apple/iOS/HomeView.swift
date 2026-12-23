@@ -36,6 +36,13 @@ struct HomeView: View {
                     PhoneSettings()
                 }
             }
+            .modifier(GuideSheet(shown: store.state.sessions.isEmpty))
+            .onChange(of: store.state.hasGuide) { _, opened in
+                if opened {
+                    adding = false
+                    settings = false
+                }
+            }
     }
 }
 

@@ -9,6 +9,7 @@ use openremote_proto::ipc::{
 use super::*;
 use crate::app::RETRY_US;
 use crate::error::HostControlError;
+use crate::surroundings::Surroundings;
 
 fn host() -> Run {
     started(env(true, true), Stored::default()).0
@@ -85,9 +86,30 @@ fn host_status_shows_with_its_setup_steps() {
         [
             (SetupStep::ScreenPermission.into(), true),
             (SetupStep::InputPermission.into(), false),
-            (SetupStep::RemoteDesktopPermission.into(), false),
         ]
     );
+}
+
+#[test]
+fn the_input_step_is_worded_for_the_permission_this_macos_has() {
+    let mut run = host();
+    let given = status(true, &[SetupStep::InputPermission]);
+    run.feed(Event::HostStatus(Box::new(given)));
+    run.feed(Event::Surveyed(Surroundings {
+        os_version: (27, 3),
+        ..Surroundings::default()
+    }));
+    let input = shown(&run).setup.unwrap().steps.remove(1);
+    assert_eq!(input.title, "System & App Protection Override");
+    assert_eq!(input.input_access(), ui::InputAccess::Unspecified);
+}
+
+#[test]
+fn a_step_the_person_marks_stays_done() {
+    let mut run = host();
+    let given = status(true, &[SetupStep::RemoteDesktopPermission]);
+    run.feed(Event::HostStatus(Box::new(given)));
+    assert_eq!(steps(&run)[2], (SetupStep::RemoteDesktopPermission.into(), false));
     send(
         &mut run,
         ui::intent::Intent::MarkSetupStepDone(SetupStep::RemoteDesktopPermission.into()),
@@ -100,11 +122,11 @@ fn the_setup_steps_leave_when_hosting_is_turned_off_and_return_when_it_is_on() {
     let mut run = host();
     let pending = [SetupStep::InputPermission];
     run.feed(Event::HostStatus(Box::new(status(true, &pending))));
-    assert_eq!(steps(&run).len(), 3);
+    assert_eq!(steps(&run).len(), 2);
     run.feed(Event::HostStatus(Box::new(status(false, &pending))));
     assert_eq!(steps(&run), []);
     run.feed(Event::HostStatus(Box::new(status(true, &pending))));
-    assert_eq!(steps(&run).len(), 3);
+    assert_eq!(steps(&run).len(), 2);
 }
 
 #[test]

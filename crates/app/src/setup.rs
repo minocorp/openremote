@@ -3,9 +3,14 @@ use openremote_proto::ui;
 
 use crate::remedy::intent;
 
-pub(crate) fn setup(host: &HostStatus, answered: bool, marked: impl Fn(SetupStep) -> bool) -> ui::Setup {
+pub(crate) fn setup(
+    host: &HostStatus,
+    answered: bool,
+    input: ui::InputAccess,
+    marked: impl Fn(SetupStep) -> bool,
+) -> ui::Setup {
     let steps = if host.enabled {
-        items(host, &marked)
+        items(host, input, &marked)
     } else {
         Vec::new()
     };
@@ -17,11 +22,7 @@ pub(crate) fn setup(host: &HostStatus, answered: bool, marked: impl Fn(SetupStep
 
 fn steps_for(backend: Backend) -> &'static [SetupStep] {
     match backend {
-        Backend::Macos => &[
-            SetupStep::ScreenPermission,
-            SetupStep::InputPermission,
-            SetupStep::RemoteDesktopPermission,
-        ],
+        Backend::Macos => &[SetupStep::ScreenPermission, SetupStep::InputPermission],
         Backend::Windows => &[SetupStep::Service, SetupStep::TailscaleUnattended],
         Backend::LinuxPortal => &[SetupStep::PortalConsent],
         Backend::LinuxSystem => &[SetupStep::VirtualMonitor],
@@ -29,7 +30,11 @@ fn steps_for(backend: Backend) -> &'static [SetupStep] {
     }
 }
 
-fn items(host: &HostStatus, marked: &impl Fn(SetupStep) -> bool) -> Vec<ui::SetupItem> {
+fn items(
+    host: &HostStatus,
+    input: ui::InputAccess,
+    marked: &impl Fn(SetupStep) -> bool,
+) -> Vec<ui::SetupItem> {
     let pending: Vec<SetupStep> = host
         .pending_steps
         .iter()
@@ -45,11 +50,16 @@ fn items(host: &HostStatus, marked: &impl Fn(SetupStep) -> bool) -> Vec<ui::Setu
     }
     steps
         .into_iter()
-        .map(|step| item(step, pending.contains(&step), marked(step)))
+        .map(|step| item(step, input, pending.contains(&step), marked(step)))
         .collect()
 }
 
-fn item(step: SetupStep, pending: bool, marked: bool) -> ui::SetupItem {
+fn item(step: SetupStep, input: ui::InputAccess, pending: bool, marked: bool) -> ui::SetupItem {
+    let input_access = if step == SetupStep::InputPermission {
+        input
+    } else {
+        ui::InputAccess::Unspecified
+    };
     let done = if step == SetupStep::RemoteDesktopPermission {
         marked
     } else {
@@ -60,6 +70,7 @@ fn item(step: SetupStep, pending: bool, marked: bool) -> ui::SetupItem {
         done,
         warning: !done && step == SetupStep::InputPermission,
         action: Some(intent(action(step))),
+        input_access: input_access.into(),
         ..ui::SetupItem::default()
     }
 }
@@ -77,6 +88,10 @@ fn action(step: SetupStep) -> ui::intent::Intent {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn setup(host: &HostStatus, answered: bool, marked: impl Fn(SetupStep) -> bool) -> ui::Setup {
+        super::setup(host, answered, ui::InputAccess::Unspecified, marked)
+    }
 
     fn host(backend: Backend, enabled: bool, pending: &[SetupStep]) -> HostStatus {
         HostStatus {
@@ -127,11 +142,7 @@ mod tests {
         let cases: [(Backend, &[SetupStep]); 6] = [
             (
                 Backend::Macos,
-                &[
-                    SetupStep::ScreenPermission,
-                    SetupStep::InputPermission,
-                    SetupStep::RemoteDesktopPermission,
-                ],
+                &[SetupStep::ScreenPermission, SetupStep::InputPermission],
             ),
             (
                 Backend::Windows,
@@ -159,25 +170,30 @@ mod tests {
             [
                 (SetupStep::ScreenPermission, true, false),
                 (SetupStep::InputPermission, false, true),
-                (SetupStep::RemoteDesktopPermission, true, false),
             ]
         );
     }
 
     #[test]
     fn remote_desktop_is_done_only_after_the_person_says_so() {
-        let status = host(Backend::Macos, true, &[]);
-        let before = summary(&setup(&status, true, |_| false));
-        assert_eq!(before[2], (SetupStep::RemoteDesktopPermission, false, false));
-        let after = summary(&setup(&status, true, |step| {
-            step == SetupStep::RemoteDesktopPermission
-        }));
-        assert_eq!(after[2], (SetupStep::RemoteDesktopPermission, true, false));
         let reported = host(Backend::Macos, true, &[SetupStep::RemoteDesktopPermission]);
+        let before = summary(&setup(&reported, true, |_| false));
+        assert_eq!(before[2], (SetupStep::RemoteDesktopPermission, false, false));
         let marked = summary(&setup(&reported, true, |step| {
             step == SetupStep::RemoteDesktopPermission
         }));
         assert_eq!(marked[2], (SetupStep::RemoteDesktopPermission, true, false));
+    }
+
+    #[test]
+    fn only_the_input_step_says_how_much_control_was_given() {
+        let status = host(Backend::Macos, true, &[SetupStep::InputPermission]);
+        let limited = super::setup(&status, true, ui::InputAccess::OverrideLimited, |_| false);
+        let given: Vec<ui::InputAccess> = limited.steps.iter().map(ui::SetupItem::input_access).collect();
+        assert_eq!(
+            given,
+            [ui::InputAccess::Unspecified, ui::InputAccess::OverrideLimited]
+        );
     }
 
     #[test]
@@ -201,7 +217,8 @@ mod tests {
             action_of(&windows, SetupStep::TailscaleUnattended),
             ui::intent::Intent::OpenHelp("setup_step.tailscale_unattended".to_owned())
         );
-        let mac = setup(&host(Backend::Macos, true, &[]), true, |_| false);
+        let reported = host(Backend::Macos, true, &[SetupStep::RemoteDesktopPermission]);
+        let mac = setup(&reported, true, |_| false);
         assert_eq!(
             action_of(&mac, SetupStep::RemoteDesktopPermission),
             ui::intent::Intent::MarkSetupStepDone(SetupStep::RemoteDesktopPermission.into())
