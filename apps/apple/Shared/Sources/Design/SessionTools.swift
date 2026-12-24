@@ -17,7 +17,9 @@ struct SessionToolButtons: View {
         if !tools.files.isEmpty {
             FilesTool(session: session)
         }
-        ConnectionTool(session: session)
+        if session.hasNotice {
+            ConnectionTool(session: session)
+        }
     }
 }
 

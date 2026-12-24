@@ -64,7 +64,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{user}의 {device}에서 들어오려고 해요"
+            "value" : "{user}의 {device}에서 연결하려고 해요"
           }
         }
       }
@@ -81,7 +81,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{device}에서 들어오려고 해요"
+            "value" : "{device}에서 연결하려고 해요"
           }
         }
       }
@@ -285,7 +285,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{ago} 꺼짐"
+            "value" : "마지막 접속 {ago}"
           }
         }
       }
@@ -302,7 +302,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "꺼짐"
+            "value" : "오프라인"
           }
         }
       }
@@ -370,7 +370,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정책 필요"
+            "value" : "접근 규칙 필요"
           }
         }
       }
@@ -1577,7 +1577,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 접속할 수 없는 기기"
+            "value" : "연결할 수 없는 컴퓨터"
           }
         }
       }
@@ -1594,7 +1594,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 기기에 설치하기…"
+            "value" : "다른 컴퓨터에 설치할 다운로드 링크 복사"
           }
         }
       }
@@ -2172,7 +2172,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "코드 찍기"
+            "value" : "코드 스캔"
           }
         }
       }
@@ -4195,7 +4195,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기기 추가"
+            "value" : "iPhone·iPad 연결…"
           }
         }
       }
@@ -4467,7 +4467,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "접속할 때 생체 인증"
+            "value" : "새 기기는 이 컴퓨터에서 승인"
           }
         }
       }
@@ -4484,7 +4484,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막 화면 저장"
+            "value" : "목록에 마지막 화면 보여 주기"
           }
         }
       }
@@ -4535,7 +4535,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "확인"
+            "value" : "보안"
           }
         }
       }

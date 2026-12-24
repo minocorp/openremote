@@ -17,9 +17,9 @@
       },
       "card": {
         "dimmed": {},
-        "status": "3시간 전 꺼짐",
-        "label": "게임 PC, Windows, 3시간 전 꺼짐",
-        "tooltip": "게임 PC · 3시간 전 꺼짐"
+        "status": "마지막 접속 3시간 전",
+        "label": "게임 PC, Windows, 마지막 접속 3시간 전",
+        "tooltip": "게임 PC · 마지막 접속 3시간 전"
       },
       "menu": {
         "forgetHostKey": {

@@ -40,17 +40,26 @@ struct Onboarding: View {
         }
     }
 
+    private var ready: Bool {
+        store.state.setup.steps.allSatisfy(\.done)
+    }
+
     private var steps: some View {
         VStack(alignment: .leading, spacing: Tokens.Space.xl) {
-            Text(verbatim: labels("onboarding.title"))
+            Text(verbatim: "이 컴퓨터에 연결할 수 있게 준비하기")
                 .font(.title2.bold())
-            StepList(items: store.state.setup.steps) { store.send($0) }
+            SetupChecklist(items: store.state.setup.steps) { store.send($0) }
             HStack {
-                Text(verbatim: store.state.hosting.readiness)
-                    .foregroundStyle(.secondary)
+                if ready {
+                    Text(verbatim: "이제 다른 기기에서 OpenRemote를 여세요")
+                }
                 Spacer()
-                Button(labels("common.close")) { dismiss() }
-                    .keyboardShortcut(.defaultAction)
+                if ready {
+                    Button { dismiss() } label: { Text(verbatim: "완료") }
+                        .keyboardShortcut(.defaultAction)
+                } else {
+                    Button(labels("onboarding.later")) { dismiss() }
+                }
             }
         }
     }

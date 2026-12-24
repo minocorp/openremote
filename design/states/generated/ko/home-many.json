@@ -83,9 +83,9 @@
       },
       "card": {
         "dimmed": {},
-        "status": "3시간 전 꺼짐",
-        "label": "홈서버, Linux, 3시간 전 꺼짐",
-        "tooltip": "홈서버 · 3시간 전 꺼짐"
+        "status": "마지막 접속 3시간 전",
+        "label": "홈서버, Linux, 마지막 접속 3시간 전",
+        "tooltip": "홈서버 · 마지막 접속 3시간 전"
       }
     }
   ],
@@ -101,7 +101,7 @@
         "text": "정책 복사"
       },
       "title": "회의실 서버에 들어가려면 Tailscale 정책에 한 줄이 필요해요",
-      "reason": "정책 필요"
+      "reason": "접근 규칙 필요"
     },
     {
       "id": "nMinsuDesktopCNTRL",

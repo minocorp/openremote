@@ -11,7 +11,7 @@ use crate::error::ViewerError;
 use crate::session::SessionEvent;
 use crate::stream::{PresentCommand, PresentReport};
 
-const THUMBNAIL_EDGE: u32 = 480;
+const THUMBNAIL_EDGE: u32 = 2000;
 const NOBODY: u64 = 0;
 
 enum MediaInput {

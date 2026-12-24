@@ -197,6 +197,22 @@ impl Session {
                 height: logical(size.h),
             });
             wanted.window_scale_milli = scale_milli;
+            if let Some(width) = shaped_width() {
+                let points = width.max(1);
+                wanted.window_size = Some(wire::Size {
+                    width: points,
+                    height: u32::try_from(u64::from(points) * u64::from(size.h) / u64::from(size.w.max(1)))
+                        .unwrap_or(points)
+                        & !1,
+                });
+                wanted.window_scale_milli = 2_000;
+                wanted.separate_display = true;
+                wanted.follow_window = true;
+            }
         });
     }
+}
+
+fn shaped_width() -> Option<u32> {
+    std::env::var("OPENREMOTE_SHAPE").ok()?.parse().ok()
 }

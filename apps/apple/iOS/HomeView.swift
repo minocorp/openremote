@@ -7,7 +7,7 @@ struct HomeView: View {
     @State private var settings = false
 
     var body: some View {
-        HomeContent(state: store.state)
+        content
             .navigationTitle(labels("home.title"))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -18,7 +18,7 @@ struct HomeView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
+                    if store.state.home != .pairing { Button {
                         adding = true
                     } label: {
                         Label(labels("home.add"), systemImage: "plus")
@@ -28,7 +28,7 @@ struct HomeView: View {
                             .padding(Tokens.Space.l)
                             .frame(minWidth: 300)
                             .presentationCompactAdaptation(.popover)
-                    }
+                    } }
                 }
             }
             .sheet(isPresented: $settings) {
@@ -43,6 +43,17 @@ struct HomeView: View {
                     settings = false
                 }
             }
+    }
+}
+
+extension HomeView {
+    @ViewBuilder
+    private var content: some View {
+        if store.state.home == .pairing {
+            FirstRun()
+        } else {
+            HomeContent(state: store.state)
+        }
     }
 }
 

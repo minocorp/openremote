@@ -22,34 +22,10 @@ final class CardFrames {
 
 @MainActor
 enum CardZoom {
-    static func open(_ window: NSWindow, from machine: String) {
-        guard let card = CardFrames.shared.screenFrame(of: machine), animates else { return }
-        let target = window.frame
-        window.setFrame(card, display: false)
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Tokens.Motion.Open.duration
-            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            window.animator().setFrame(target, display: true)
-        }
-    }
+    static func open(_ window: NSWindow, from machine: String) {}
 
     static func close(_ window: NSWindow, to machine: String, then finish: @escaping @MainActor () -> Void) {
-        guard let card = CardFrames.shared.screenFrame(of: machine), animates else {
-            finish()
-            return
-        }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Tokens.Motion.Open.duration
-            context.timingFunction = CAMediaTimingFunction(name: .easeIn)
-            window.animator().setFrame(card, display: true)
-            window.animator().alphaValue = 0
-        } completionHandler: {
-            MainActor.assumeIsolated { finish() }
-        }
-    }
-
-    private static var animates: Bool {
-        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        finish()
     }
 }
 

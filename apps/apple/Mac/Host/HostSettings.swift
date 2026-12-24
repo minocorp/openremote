@@ -38,34 +38,19 @@ struct HostSettingsRows: View {
     @State private var pairing = false
 
     var body: some View {
-        LabeledContent(labels("settings.remote_access")) {
-            Toggle(labels("settings.allow_remote_access"), isOn: HostBinding.enabled(store))
-        }
-        if !permissions.isEmpty {
-            LabeledContent(labels("settings.permissions")) {
-                VStack(alignment: .leading, spacing: Tokens.Space.s) {
-                    ForEach(permissions, id: \.step) { item in
-                        PermissionRow(item: item)
+        if host.enabled {
+            Section(labels("settings.verify")) {
+                Toggle(isOn: HostBinding.requireBiometric(store)) {
+                    Text(verbatim: labels("settings.require_biometric"))
+                    Text(verbatim: "생체 인증이 없는 기기는 연결할 수 없어요")
+                }
+                if host.settings.requireBiometric {
+                    ForEach(host.approvedDevices, id: \.keySha256) { device in
+                        ApprovedDeviceRow(device: device)
                     }
                 }
-            }
-        }
-        LabeledContent(labels("settings.verify")) {
-            VStack(alignment: .leading) {
-                Toggle(labels("settings.require_biometric"), isOn: HostBinding.requireBiometric(store))
                 Toggle(labels("settings.lock_on_end"), isOn: HostBinding.lockOnEnd(store))
             }
-        }
-        LabeledContent(labels("settings.approved_devices")) {
-            VStack(alignment: .leading, spacing: Tokens.Space.s) {
-                ForEach(host.approvedDevices, id: \.keySha256) { device in
-                    ApprovedDeviceRow(device: device)
-                }
-                Button(labels("settings.add_device")) { pairing = true }
-            }
-        }
-        .sheet(isPresented: $pairing) {
-            PairingCode(url: host.pairingURL)
         }
     }
 }
@@ -76,8 +61,7 @@ private struct PermissionRow: View {
     @Environment(\.labels) private var labels
 
     var body: some View {
-        HStack(spacing: Tokens.Space.s) {
-            Text(verbatim: item.title)
+        LabeledContent(item.title) {
             if item.done {
                 Image(systemName: "checkmark")
                     .foregroundStyle(.tint)
@@ -95,17 +79,11 @@ private struct ApprovedDeviceRow: View {
     @Environment(\.labels) private var labels
 
     var body: some View {
-        HStack(spacing: Tokens.Space.s) {
-            Text(verbatim: device.deviceName)
-            Text(verbatim: device.userName)
-                .foregroundStyle(.secondary)
-            Button {
-                store.send(.removeApprovedDevice(device.keySha256))
-            } label: {
-                Image(systemName: "minus.circle")
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(labels("settings.remove_device"))
+        LabeledContent {
+            Button(role: .destructive) { store.send(.removeApprovedDevice(device.keySha256)) } label: { Text(verbatim: "승인 취소…") }
+        } label: {
+            Text(verbatim: "\(device.userName)의 \(device.deviceName)")
+            Text(verbatim: "\(Date(timeIntervalSince1970: TimeInterval(device.approvedUnixS)).formatted(.dateTime.month().day().locale(.init(identifier: "ko"))))에 승인")
         }
     }
 }
@@ -126,7 +104,7 @@ struct PairingCode: View {
                     .frame(width: 200, height: 200)
                     .accessibilityLabel(labels("settings.pairing"))
             }
-            Text(verbatim: labels("settings.pairing_hint"))
+            Text(verbatim: "OpenRemote를 열고 이 코드를 스캔하세요")
                 .foregroundStyle(.secondary)
             Button(labels("common.close")) { dismiss() }
                 .keyboardShortcut(.defaultAction)

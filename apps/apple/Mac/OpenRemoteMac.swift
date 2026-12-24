@@ -46,13 +46,6 @@ struct OpenRemoteMac: App {
         }
         .defaultSize(width: 1280, height: 800)
 
-        Window("OpenRemote", id: SceneID.onboarding) {
-            Onboarding()
-                .environment(store)
-                .labelLanguage(store.state.language)
-        }
-        .windowResizability(.contentSize)
-
         Window("OpenRemote", id: SceneID.guide) {
             GuideWindow()
                 .environment(store)
@@ -87,6 +80,6 @@ struct OpenRemoteMac: App {
                     }
                 }
         }
-        .menuBarExtraStyle(.window)
+        .menuBarExtraStyle(.menu)
     }
 }

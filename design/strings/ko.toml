@@ -1,8 +1,8 @@
 [home]
 title = "컴퓨터"
 add = "컴퓨터 추가"
-hidden = "아직 접속할 수 없는 기기"
-install = "다른 기기에 설치하기…"
+hidden = "연결할 수 없는 컴퓨터"
+install = "다른 컴퓨터에 설치할 다운로드 링크 복사"
 empty = "다른 컴퓨터에도 설치하면 여기 나타나요"
 connect = "연결"
 card = "{name}, {os}, {status}"
@@ -11,14 +11,14 @@ tooltip = "{name} · {status}"
 [pairing]
 title = "컴퓨터 추가"
 hint = "컴퓨터의 OpenRemote 설정에서 iPhone·iPad에서 연결을 여세요"
-scan = "코드 찍기"
+scan = "코드 스캔"
 name = "컴퓨터 이름"
 add = "추가"
 checking = "{name} 확인하는 중…"
 
 [card]
-offline = "{ago} 꺼짐"
-offline_unknown = "꺼짐"
+offline = "마지막 접속 {ago}"
+offline_unknown = "오프라인"
 locked = "잠겨 있음"
 
 [card.busy]
@@ -69,7 +69,7 @@ peer_relay = "가까운 중계"
 derp = "중계 연결"
 
 [deny_hint.host_tagged]
-short = "정책 필요"
+short = "접근 규칙 필요"
 
 [deny_hint.other_owner]
 short = "{owner}의 허용 필요"
@@ -328,14 +328,14 @@ allow_remote_access = "다른 기기에서 이 컴퓨터에 접속 허용"
 permissions = "권한"
 permission_granted = "허용됨"
 permission_allow = "허용…"
-verify = "확인"
-require_biometric = "접속할 때 생체 인증"
+verify = "보안"
+require_biometric = "새 기기는 이 컴퓨터에서 승인"
 lock_on_end = "연결이 끝나면 화면 잠그기"
 approved_devices = "승인된 기기"
-add_device = "기기 추가"
+add_device = "iPhone·iPad 연결…"
 remove_device = "승인 취소"
 view = "보기"
-save_last_screen = "마지막 화면 저장"
+save_last_screen = "목록에 마지막 화면 보여 주기"
 data_saver = "데이터 절약"
 updates = "업데이트"
 check_for_updates = "업데이트 자동 확인"
@@ -351,8 +351,8 @@ header = "승인 요청"
 subtitle = "생체 인증으로 들어오려고 해요"
 approve = "승인"
 deny = "거절"
-request = "{user}의 {device}에서 들어오려고 해요"
-request_from_device = "{device}에서 들어오려고 해요"
+request = "{user}의 {device}에서 연결하려고 해요"
+request_from_device = "{device}에서 연결하려고 해요"
 
 [onboarding]
 ask = "이 컴퓨터에도 다른 기기로 접속할까요?"

@@ -20,6 +20,9 @@ struct SessionScreen<TopBar: View>: View {
             )
             SessionSurface(session: session.id, capture: session.capture)
                 .accessibilityLabel(session.screenLabel)
+            if session.phase.phase != .streaming(.init()) {
+                Color.black.opacity(0.45)
+            }
             StageOverlay(session: session)
         }
         .overlay(alignment: .bottomLeading) {
@@ -42,22 +45,47 @@ struct SessionScreen<TopBar: View>: View {
 
 private struct StageOverlay: View {
     let session: Session
+    @Environment(CoreStore.self) private var store
     @Environment(\.progressDelay) private var delay
 
     var body: some View {
         let stage = session.stage
         switch session.phase.phase {
         case .starting, .authenticating, nil:
-            DelayedProgress(text: stage.text, delay: delay)
+            ReconnectingPill(text: stage.text, close: session.close)
         case .awaitingApproval:
             ApprovalWait(stage: stage, close: session.close)
         case .awaitingTakeOver:
-            TakeOverPrompt(text: stage.text, session: session.id, close: session.close)
+            Color.clear.onAppear { store.send(.takeOver(session.id)) }
         case .reconnecting:
             ReconnectingPill(text: stage.text, close: session.close)
         case .streaming:
             EmptyView()
         }
+    }
+}
+
+private struct ConnectingPanel: View {
+    let text: String
+    let close: Intent
+    let delay: TimeInterval
+    @Environment(CoreStore.self) private var store
+    @Environment(\.labels) private var labels
+
+    var body: some View {
+        VStack(spacing: Tokens.Space.l) {
+            DelayedProgress(text: text, delay: delay)
+            Text(verbatim: text)
+                .font(.title3)
+                .multilineTextAlignment(.center)
+            #if os(macOS)
+            Button(labels("phase.awaiting_approval.action")) { store.send(close) }
+                .keyboardShortcut(.cancelAction)
+            #endif
+        }
+        .padding(Tokens.Space.xxl)
+        .background(.regularMaterial, in: .rect(cornerRadius: 24))
+        .padding(Tokens.Space.xl)
     }
 }
 
@@ -95,15 +123,18 @@ private struct ApprovalWait: View {
             Text(verbatim: stage.text)
                 .font(.title3)
                 .multilineTextAlignment(.center)
+                .frame(maxWidth: 280)
             Text(verbatim: stage.code.grouped)
                 .font(.system(Tokens.Typography.approvalCode, design: .monospaced, weight: .semibold))
                 .monospacedDigit()
                 .accessibilityLabel(stage.code.spoken)
+            #if os(macOS)
             Button(labels("phase.awaiting_approval.action")) { store.send(close) }
                 .keyboardShortcut(.cancelAction)
+            #endif
         }
         .padding(Tokens.Space.xxl)
-        .background(.regularMaterial, in: .rect(cornerRadius: Tokens.Radius.popover))
+        .background(.regularMaterial, in: .rect(cornerRadius: 24))
         .padding(Tokens.Space.xl)
     }
 }
@@ -137,6 +168,7 @@ private struct TakeOverPrompt: View {
 private struct ReconnectingPill: View {
     let text: String
     let close: Intent
+    @State private var late = false
     @Environment(CoreStore.self) private var store
     @Environment(\.labels) private var labels
 
@@ -150,6 +182,11 @@ private struct ReconnectingPill: View {
         .padding(.horizontal, Tokens.Space.l)
         .padding(.vertical, Tokens.Space.s)
         .background(.regularMaterial, in: .capsule)
+        .opacity(late ? 1 : 0)
+        .task {
+            try? await Task.sleep(for: .seconds(1))
+            late = true
+        }
     }
 }
 

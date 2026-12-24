@@ -5,7 +5,13 @@ import UIKit
 final class SurfaceView: UIView, UIKeyInput {
     let link: SurfaceLink
     private let cursor = CursorLayer()
-    private var touch: TouchInput?
+    var showsCursor = false {
+        didSet { cursor.layer.opacity = showsCursor ? 1 : 0 }
+    }
+
+    func moveCursor(to point: CGPoint) {
+        cursor.move(to: point)
+    }
 
     override class var layerClass: AnyClass {
         CAMetalLayer.self
@@ -18,16 +24,26 @@ final class SurfaceView: UIView, UIKeyInput {
         backgroundColor = .clear
         layer.isOpaque = false
         layer.addSublayer(cursor.layer)
-        let cursor = cursor
-        touch = TouchInput(view: self, link: link) { cursor.move(to: $0) }
+        cursor.layer.opacity = 0
     }
 
     required init?(coder: NSCoder) {
         nil
     }
 
+    override var inputAccessoryView: UIView? {
+        KeyRow.view
+    }
+
+    var typing = false
+
+    func type(_ on: Bool) {
+        typing = on
+        if on { becomeFirstResponder() } else { resignFirstResponder() }
+    }
+
     override var canBecomeFirstResponder: Bool {
-        true
+        typing
     }
 
     override func didMoveToWindow() {
@@ -35,7 +51,7 @@ final class SurfaceView: UIView, UIKeyInput {
         CursorRouter.shared.register(self, for: link.session)
         sync()
         if window != nil {
-            becomeFirstResponder()
+            SoftKeyboard.surface = self
         }
     }
 
@@ -61,19 +77,34 @@ final class SurfaceView: UIView, UIKeyInput {
     }
 
     func insertText(_ text: String) {
+        if text == "\n" { return press(.keyboardReturnOrEnter) }
+        if KeyRowModel.shared.active, let usage = Self.usage(text) { return press(usage) }
         link.send(.text(text))
     }
 
     func deleteBackward() {
-        let backspace = UInt32(UIKeyboardHIDUsage.keyboardDeleteOrBackspace.rawValue)
-        link.send(.key(backspace, down: true))
-        link.send(.key(backspace, down: false))
+        press(.keyboardDeleteOrBackspace)
+    }
+
+    func press(_ usage: UIKeyboardHIDUsage) {
+        let held = KeyRowModel.shared.take()
+        held.forEach { link.send(.key(UInt32($0.rawValue), down: true)) }
+        link.send(.key(UInt32(usage.rawValue), down: true))
+        link.send(.key(UInt32(usage.rawValue), down: false))
+        held.reversed().forEach { link.send(.key(UInt32($0.rawValue), down: false)) }
+    }
+
+    private static func usage(_ text: String) -> UIKeyboardHIDUsage? {
+        let jamo = Array("ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ"), latin = Array("qwertyuiopasdfghjklzxcvbnm")
+        let text = text.first.flatMap { jamo.firstIndex(of: $0) }.map { String(latin[$0]) } ?? text
+        guard text.count == 1, let c = text.lowercased().unicodeScalars.first else { return nil }
+        if ("a"..."z").contains(c) { return UIKeyboardHIDUsage(rawValue: 4 + Int(c.value) - 97) }
+        if ("1"..."9").contains(c) { return UIKeyboardHIDUsage(rawValue: 30 + Int(c.value) - 49) }
+        return [" ": .keyboardSpacebar, "0": .keyboard0, ",": .keyboardComma, ".": .keyboardPeriod, "/": .keyboardSlash][text]
     }
 
     func apply(_ update: CursorUpdate) {
-        guard let target = cursor.apply(update) else { return }
-        let scale = traitCollection.displayScale
-        touch?.warp(to: CGPoint(x: CGFloat(target.x) / scale, y: CGFloat(target.y) / scale))
+        _ = cursor.apply(update)
     }
 
     private func sync() {

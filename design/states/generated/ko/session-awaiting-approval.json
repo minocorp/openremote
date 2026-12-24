@@ -53,7 +53,7 @@
       "keyboard": {},
       "screenLabel": "원격 화면, Mac mini",
       "stage": {
-        "text": "Mac mini에서 이 기기를 승인해 주세요",
+        "text": "Mac mini에서 같은 번호인지 확인하고 승인해 주세요",
         "code": {
           "grouped": "482 913",
           "spoken": "승인 코드 4 8 2 9 1 3"

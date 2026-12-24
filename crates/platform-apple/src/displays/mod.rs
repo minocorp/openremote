@@ -76,7 +76,23 @@ impl DisplayBackend for MacDisplays {
         let serial = virtual_mode::free_serial(self.virtuals.iter().map(|display| display.serial));
         let display = VirtualDisplay::create(mode, serial)?;
         let id = display_ids::wire_id(display.native).ok_or(CallError::Unsupported)?;
+        let native = display.native;
         self.virtuals.push(display);
+        if std::env::var_os("OPENREMOTE_SOLE").is_some() {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            self.set_mode(id, mode)?;
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            query::configure(|config| {
+                for other in display_ids::online_displays() {
+                    if other != native {
+                        status("CGConfigureDisplayMirrorOfDisplay", unsafe {
+                            CGConfigureDisplayMirrorOfDisplay(config, other, native)
+                        })?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
         Ok(id)
     }
 

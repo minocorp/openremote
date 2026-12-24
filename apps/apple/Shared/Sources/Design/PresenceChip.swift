@@ -19,6 +19,7 @@ struct PresenceChip: View {
             Circle()
                 .fill(.white)
                 .frame(width: Tokens.Presence.chip, height: Tokens.Presence.chip)
+                .shadow(color: .black.opacity(0.35), radius: 2)
             PresenceMark(face: presence.face)
         }
         .frame(width: outer, height: outer)

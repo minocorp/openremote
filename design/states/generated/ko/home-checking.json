@@ -39,9 +39,9 @@
       },
       "card": {
         "dimmed": {},
-        "status": "3시간 전 꺼짐",
-        "label": "홈서버, Linux, 3시간 전 꺼짐",
-        "tooltip": "홈서버 · 3시간 전 꺼짐"
+        "status": "마지막 접속 3시간 전",
+        "label": "홈서버, Linux, 마지막 접속 3시간 전",
+        "tooltip": "홈서버 · 마지막 접속 3시간 전"
       },
       "menu": {
         "forgetHostKey": {

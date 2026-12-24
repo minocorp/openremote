@@ -29,9 +29,11 @@ private struct EmptyHome: View {
 
     var body: some View {
         VStack(spacing: Tokens.Space.xl) {
-            Text(verbatim: labels("home.empty"))
-                .font(.title3)
-                .multilineTextAlignment(.center)
+            if hidden.isEmpty {
+                Text(verbatim: labels("home.empty"))
+                    .font(.title3)
+                    .multilineTextAlignment(.center)
+            }
             HiddenMachineList(hidden: hidden)
                 .frame(maxWidth: 360)
         }
@@ -55,8 +57,9 @@ struct HiddenMachineList: View {
                 }
                 Divider()
             }
-            Button(labels("home.install")) { store.send(.openHelp("home.install")) }
-                .buttonStyle(.borderless)
+            Button { store.send(.openHelp("home.install")) } label: { Text(verbatim: "다운로드 링크 복사") }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
         }
     }
 }
@@ -75,6 +78,8 @@ private struct HiddenRow: View {
                     Spacer(minLength: Tokens.Space.m)
                     Text(verbatim: machine.reason)
                         .foregroundStyle(.secondary)
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(.tint)
                 }
                 .contentShape(.rect)
             }
@@ -116,10 +121,23 @@ struct HomeGrid: View {
                     .focused($focused, equals: machine.id)
                 }
             }
+            #if os(iOS)
+            .padding(.vertical, Tokens.Space.l)
+            .scenePadding(.horizontal)
+            #else
             .padding(Tokens.Space.xl)
+            #endif
             .onGeometryChange(for: Int.self) { proxy in
                 GridFocus.columns(width: proxy.size.width - 2 * Tokens.Space.xl)
             } action: { columns = $0 }
+            #if os(macOS)
+            if !state.hiddenMachines.isEmpty {
+                HiddenMachineList(hidden: state.hiddenMachines)
+                    .frame(maxWidth: 420, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding([.horizontal, .bottom], Tokens.Space.xl)
+            }
+            #endif
         }
         .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
             focused = GridFocus.move(from: focused, key: press.key, in: state.machines.map(\.id), columns: columns)
@@ -155,33 +173,29 @@ private struct CardCell: View {
     @Environment(\.labels) private var labels
 
     var body: some View {
-        MachineCard(machine: machine)
-            .modifier(ZoomSource(machine: machine.id))
-            .onTapGesture(perform: tap)
-            .onKeyPress(.return) {
-                tap()
-                return .handled
-            }
-            .onHover { inside in store.send(.focus(inside ? machine.id : "")) }
-            .accessibilityAction(named: labels("home.connect"), tap)
-            .contextMenu { CardMenuItems(machine: machine) }
-            .popover(isPresented: presented, arrowEdge: .bottom) {
-                if let callout {
-                    ProblemView(callout: callout.callout, done: close)
-                        .presentationDetents([.medium])
+        VStack(alignment: .leading, spacing: Tokens.Space.m) {
+            MachineCard(machine: machine, note: note)
+                .modifier(ZoomSource(machine: machine.id))
+                .onTapGesture(perform: tap)
+                .onKeyPress(.return) {
+                    tap()
+                    return .handled
                 }
+                .onHover { inside in store.send(.focus(inside ? machine.id : "")) }
+                .accessibilityAction(named: labels("home.connect"), tap)
+                .contextMenu { CardMenuItems(machine: machine) }
+            if let callout, let remedy = callout.callout.remedy {
+                Button(remedy.text) { if store.perform(remedy) == .finished { close() } }
+                    .buttonStyle(.bordered)
+                    .transition(.opacity)
             }
+        }
     }
 
-    private var presented: Binding<Bool> {
-        Binding(
-            get: { callout != nil },
-            set: { shown in
-                if !shown {
-                    close()
-                }
-            }
-        )
+    private var note: String? {
+        callout.map { found in
+            ["가 ", "이 ", "는 ", "은 "].reduce(found.callout.title) { $0.replacingOccurrences(of: machine.name + $1, with: "") }
+        }
     }
 
     private func close() {
@@ -192,7 +206,9 @@ private struct CardCell: View {
     }
 
     private func tap() {
-        if machine.hasProblem {
+        if machine.hasEnding, machine.ending.cause.hasRemedy {
+            _ = store.perform(machine.ending.cause.remedy)
+        } else if machine.hasProblem {
             explained = machine.id
         } else if machine.hasPrimaryAction {
             store.send(machine.primaryAction)

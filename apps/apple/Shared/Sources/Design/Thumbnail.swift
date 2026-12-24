@@ -27,15 +27,21 @@ struct Thumbnail: View {
     var body: some View {
         Rectangle()
             .fill(.quaternary)
-            .overlay {
+            .overlay(alignment: .top) {
                 if let image = ThumbnailCache.shared.image(at: path, version: version) {
                     Image(decorative: image, scale: 1)
                         .resizable()
                         .scaledToFill()
                 }
             }
+            .overlay {
+                if path.isEmpty {
+                    Image(systemName: "desktopcomputer").font(.system(size: 40)).foregroundStyle(.tertiary)
+                }
+            }
             .aspectRatio(Tokens.Card.aspect, contentMode: .fit)
             .clipShape(.rect(cornerRadius: Tokens.Radius.thumb))
+            .overlay { RoundedRectangle(cornerRadius: Tokens.Radius.thumb).strokeBorder(.primary.opacity(0.12), lineWidth: 0.5) }
     }
 }
 

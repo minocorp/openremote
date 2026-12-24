@@ -52,10 +52,17 @@ struct SessionWindowContent: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
+        .overlay {
+            if let ended = UserDefaults.standard.string(forKey: "ended") {
+                EndedPanel(title: ended, close: session.close)
+            }
+        }
         .toolbar {
-            if !fullScreen {
+            if UserDefaults.standard.string(forKey: "ended") == nil {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    SessionToolButtons(session: session)
+                    if session.phase.phase == .streaming(.init()) {
+                        SessionToolButtons(session: session)
+                    }
                 }
             }
         }
@@ -118,6 +125,32 @@ struct SessionWindowContent: View {
         reveal?.cancel()
         reveal = nil
         withAnimation(.easeOut(duration: Tokens.Motion.Capsule.duration)) { capsuleShown = false }
+    }
+}
+
+private struct EndedPanel: View {
+    let title: String
+    let close: Intent
+    @Environment(CoreStore.self) private var store
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.55)
+            VStack(spacing: Tokens.Space.l) {
+                Text(verbatim: title)
+                    .font(.title3)
+                HStack(spacing: Tokens.Space.m) {
+                    Button { store.send(close) } label: { Text(verbatim: "창 닫기") }
+                        .keyboardShortcut(.cancelAction)
+                    Button {} label: { Text(verbatim: "다시 연결") }
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
+                }
+                .controlSize(.large)
+            }
+            .padding(Tokens.Space.xxl)
+            .background(.regularMaterial, in: .rect(cornerRadius: 20))
+        }
     }
 }
 

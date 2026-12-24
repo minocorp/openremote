@@ -8,35 +8,28 @@ struct SettingsWindow: View {
     var body: some View {
         let state = store.state
         Form {
-            ForEach(state.approvals, id: \.key) { pending in
-                ApprovalPanel(key: pending.key, approval: pending.approval)
-            }
             HostSettingsRows(host: state.host, permissions: state.setup.steps)
-            LabeledContent(labels("settings.view")) {
-                VStack(alignment: .leading) {
-                    Toggle(labels("settings.save_last_screen"), isOn: saveLastScreen)
-                    Toggle(labels("settings.data_saver"), isOn: dataSaver)
-                }
+            Section(labels("settings.view")) {
+                Toggle(labels("settings.save_last_screen"), isOn: saveLastScreen)
+                Toggle(labels("settings.data_saver"), isOn: dataSaver)
             }
-            LabeledContent(labels("settings.updates")) {
-                VStack(alignment: .leading) {
-                    Toggle(labels("settings.check_for_updates"), isOn: checkForUpdates)
+            Section(labels("settings.updates")) {
+                Toggle(labels("settings.check_for_updates"), isOn: checkForUpdates)
+                LabeledContent("OpenRemote \(appVersion)") {
                     Button(labels("settings.check_now")) { Updates.checkNow() }
-                        .buttonStyle(.link)
                 }
             }
-            LabeledContent(labels("settings.version")) {
-                VStack(alignment: .leading) {
-                    Text(verbatim: appVersion)
+            Section {
+                HStack {
                     Button(labels("settings.copy_diagnostics")) { store.send(.diagnostics) }
+                    Spacer()
                     Button(labels("settings.licenses")) { store.send(.openHelp("settings.licenses")) }
                 }
                 .buttonStyle(.link)
             }
         }
-        .formStyle(.columns)
-        .padding(Tokens.Space.xl)
-        .frame(width: 560)
+        .formStyle(.grouped)
+        .frame(width: 520, height: 640)
         .navigationTitle(labels("settings.title"))
     }
 
