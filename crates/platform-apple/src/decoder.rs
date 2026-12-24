@@ -101,7 +101,7 @@ impl Decoder {
 impl Session {
     fn new(codec: Codec, pixel_format: u32, parameter_sets: Vec<Vec<u8>>) -> Result<Self, AppleError> {
         let format = format_description(codec, &parameter_sets)?;
-        let specification = cf::dictionary(&[(key_require_hardware_decoder(), cf::boolean(true))]);
+        let specification = cf::dictionary(&[(key_require_hardware_decoder(), cf::boolean(false))]);
         let attributes = pixels::surface_attributes(pixel_format);
         let mut session: *mut VTDecompressionSession = ptr::null_mut();
         let status = create_decompression_session(

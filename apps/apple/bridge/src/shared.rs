@@ -1,17 +1,16 @@
 use std::env;
 use std::sync::Arc;
 
-use openremote_app::SystemNetwork;
+use openremote_transport::Network;
 use openremote_media::Clock;
 use openremote_platform_apple::{ApplePaths, KeychainSecretStore, keychain_access_group, monotonic_us};
 
 const KEYCHAIN_GROUP: &str = "ai.minocorp.openremote";
 
-#[derive(Debug)]
 pub(crate) struct Shared {
     pub(crate) paths: Arc<ApplePaths>,
     pub(crate) secrets: Arc<KeychainSecretStore>,
-    pub(crate) network: Arc<SystemNetwork>,
+    pub(crate) network: Arc<dyn Network>,
     pub(crate) clock: Clock,
 }
 
@@ -24,7 +23,7 @@ impl Shared {
             secrets: Arc::new(KeychainSecretStore::new(
                 keychain_access_group().unwrap_or_else(|| KEYCHAIN_GROUP.to_owned()),
             )),
-            network: Arc::new(SystemNetwork),
+            network: crate::lab::network(),
             clock: Clock::new(monotonic_us),
         }
     }

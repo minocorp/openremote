@@ -3,6 +3,7 @@
 
 #[cfg(target_os = "ios")]
 mod ios;
+mod lab;
 mod logging;
 #[cfg(target_os = "macos")]
 mod mac;

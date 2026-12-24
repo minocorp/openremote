@@ -2312,6 +2312,7 @@ dependencies = [
  "openremote-store",
  "openremote-tailnet",
  "openremote-testkit",
+ "openremote-transport",
  "quinn",
  "tempfile",
  "tokio",
